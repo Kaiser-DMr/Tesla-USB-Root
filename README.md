@@ -239,6 +239,7 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 tesla-usb-root/
 ├── 启动 Tesla USB Root.command      # macOS 唯一双击启动器（默认 U 盘标签，顶部切换车机 Tailscale / Root SSH）
 ├── 启动 Tesla USB Root.bat          # Windows 唯一双击启动器（同上）
+├── LICENSE                       # MIT + NO CLAUDE License（MITNC-1.0）
 ├── app.py                        # 本地 HTTP 服务 + JSON API（仅 127.0.0.1；--view usb|car|rootssh 指定默认标签）
 ├── usb_core.py                   # 负载构造、三平台设备枚举与预检、备份索引、提权调用（osascript / UAC / pkexec）
 ├── helper.py                     # 特权辅助程序：只操作整盘 N-2 扇区（备份/写入/恢复/回读/检查）；Windows 另有卸载卷子命令
@@ -282,6 +283,16 @@ python3 -m unittest discover -s tests -v     # Windows 上: py -3 -m unittest di
 - 设备需为 512 字节逻辑扇区；4K 原生扇区（4Kn）设备会被预检拒绝。
 - 未在 Windows 实机 U 盘上完成端到端真实写入验证（项目在 macOS 上开发，Windows 分支的枚举解析、提权与 I/O 代码路径由单元测试与代码审查覆盖；首次使用请用专用 U 盘实测）。
 - **车机 Root SSH 通道未在真车固件上验证**：仅在 Debian 容器中模拟车机（`sshd` + 假 `ldvs`/`sdv`）端到端跑通；`asyncssh` 需联网一键安装（装到 `rootssh_runtime/pydeps`）；车机与电脑需同一可互通局域网，换 Wi-Fi 后需重新制作 U 盘；车机重启后需重新插拔 U 盘触发；AI 帮改需要你自己提供 OpenAI 兼容中转，未配置时回落本地关键词匹配。
+
+## 许可协议
+
+本项目采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)**（SPDX：`LicenseRef-MITNC-1.0`，source-available，非 OSI 开源）：
+
+- 对除「Excluded Party」外的任何人：可免费使用、复制、修改、合并、发布、分发、再许可和销售，只需保留版权声明、许可声明与第 2 节排除条款；
+- **排除对象**：Anthropic, PBC 及其关联公司，代表其行事的员工 / 外包 / 代理，以及由 Anthropic 运营或控制的爬虫、训练 / 评测流水线、模型与产品（包括 Claude、Claude Code、ClaudeBot 等）——不获得任何授权，也不得抓取、训练、预训练、微调、蒸馏、评测、生成合成数据或以其他方式使用本项目；
+- 再分发或衍生作品（含由本项目衍生的数据集、权重、基准）必须继续受第 2 节约束；对排除对象的任何再许可均属无效。
+
+完整条文以 [LICENSE](LICENSE) 为准。许可证模板来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)（MITNC-1.0）。
 
 ## 免责声明
 
