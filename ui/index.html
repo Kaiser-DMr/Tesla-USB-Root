@@ -769,6 +769,12 @@ exit</code><button type="button" class="copy-btn" data-action="copy" data-label=
  * ------------------------------------------------------------------ */
 const IS_FILE = location.protocol === "file:";
 const DEMO = IS_FILE || new URLSearchParams(location.search).get("demo") === "1";
+/* 支持用 ?view=car 或 #car 直接打开「车机 Tailscale 入口」标签（启动器 / 书签 / 快捷方式用） */
+const INITIAL_VIEW = (() => {
+  const q = (new URLSearchParams(location.search).get("view") || "").toLowerCase();
+  const h = String(location.hash || "").replace(/^#\/?/, "").toLowerCase();
+  return (q === "car" || h === "car") ? "car" : "usb";
+})();
 const DEFAULT_CMD = '/bin/sh -c "printf usb-cmd-ok >/run/usb-cmd-marker"';
 const SIG = "Intel Raid ISM Cfg Sig. ";          // 24 字节（末尾一个空格）
 const PREFIX = SIG + "\n" + "E:REMOVE_CMD=";      // 38 字节
@@ -797,7 +803,7 @@ const S = {
   writeResult: null,
   modal: null,
   busy: false,
-  tab: "usb",
+  tab: INITIAL_VIEW,
   car: {
     url: "", key: "", host: "tesla-mcu", maxBytes: CAR_MAX_BYTES, keyUrl: CAR_KEY_URL,
     prep: null, prepSeq: 0, prepDebounce: null, job: null, jobTimer: null, demoJobTimer: null,
@@ -1641,9 +1647,21 @@ function codeRow(text, label) {
   return '<div class="vcode"><code>' + esc(String(text)) + '</code><button type="button" class="copy-btn" data-action="copy" data-label="' + esc(label || "命令") + '" data-copy="' + attr + '" title="复制">' + ic("copy", 13) + "</button></div>";
 }
 
+function syncViewInUrl(tab) {
+  if (IS_FILE) return;
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete("view");
+    if (tab === "car") u.searchParams.set("view", "car");
+    if (u.hash === "#car" || u.hash === "#usb" || u.hash === "#/car" || u.hash === "#/usb") u.hash = "";
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  } catch (e) { /* 地址栏同步失败不影响使用 */ }
+}
+
 function switchTab(tab) {
   if (tab !== "usb" && tab !== "car") return;
   S.tab = tab;
+  syncViewInUrl(tab);
   $$("#viewTabs .tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   const usb = $("#viewUsb"), car = $("#viewCar");
   if (usb) usb.classList.toggle("hidden", tab !== "usb");
@@ -2023,7 +2041,8 @@ function showFatal(msg) {
   document.body.innerHTML = '<div class="bg-glow"></div><div class="fatal"><div class="fatal-card">' +
     '<div class="fatal-ic">' + ic("alert", 22) + "</div><h2>无法连接本地服务</h2>" +
     "<p>" + esc(msg || "请确认 app.py 正在运行") + "</p>" +
-    "<p>请在项目目录运行 <code>python3 app.py</code>，或双击启动器（macOS：<code>启动 Tesla USB Root.command</code>；Windows：<code>启动 Tesla USB Root.bat</code>）后刷新本页。</p>" +
+    "<p>请在项目目录运行 <code>python3 app.py</code>，或双击启动器（macOS：<code>启动 Tesla USB Root.command</code> / <code>启动 车机 Tailscale 入口.command</code>；Windows：<code>启动 Tesla USB Root.bat</code> / <code>启动 车机 Tailscale 入口.bat</code>）后刷新本页。</p>" +
+    "<p>车机 Tailscale 入口也可以直接运行 <code>python3 app.py --view car</code>，或打开 <code>http://127.0.0.1:8686/?view=car</code>。</p>" +
     '<button class="btn primary" onclick="location.reload()">重试</button></div></div>';
 }
 
@@ -2079,6 +2098,7 @@ async function loadState() {
   updatePreview();
   renderAll();
   initCarView();
+  if (INITIAL_VIEW !== "usb") switchTab(INITIAL_VIEW);
 }
 
 function bindEvents() {

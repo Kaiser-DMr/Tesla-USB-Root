@@ -512,13 +512,32 @@ def find_port(preferred: int) -> int:
     return 0
 
 
-def main(argv=None) -> int:
-    global VERBOSE
+VIEW_LABELS = {"usb": "U 盘 Root 写入", "car": "车机 Tailscale 入口"}
+
+
+def page_url(port: int, view: str = "usb") -> str:
+    """返回浏览器打开的地址；view=car 时带上 ?view=car 直接进入车机 Tailscale 标签。"""
+    url = f"http://127.0.0.1:{port}/"
+    if view == "car":
+        url += "?view=car"
+    return url
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Tesla USB Root local UI")
     parser.add_argument("--port", type=int, default=8686)
+    parser.add_argument(
+        "--view", choices=tuple(VIEW_LABELS), default="usb",
+        help="启动后默认打开的标签页：usb=U 盘 Root 写入（默认），car=车机 Tailscale 入口",
+    )
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--verbose", action="store_true")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv=None) -> int:
+    global VERBOSE
+    args = build_parser().parse_args(argv)
     VERBOSE = args.verbose
 
     if not UI_INDEX.exists():
@@ -527,11 +546,12 @@ def main(argv=None) -> int:
 
     port = find_port(args.port)
     server = Server(("127.0.0.1", port), Handler)
-    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    url = page_url(server.server_address[1], args.view)
 
     print("=" * 62)
     print("  Tesla USB Root · 一键 U 盘 Root 工具")
     print(f"  界面地址 : {url}")
+    print(f"  默认标签 : {VIEW_LABELS[args.view]}")
     print(f"  运行平台 : {core.platform_label()}")
     print(f"  提权方式 : {core.elevation_info()['label']}")
     print(f"  备份目录 : {core.BACKUP_ROOT}")

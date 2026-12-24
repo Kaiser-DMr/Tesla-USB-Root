@@ -1,6 +1,6 @@
 # Tesla USB Root · 一键 U 盘 Root 工具（带界面）
 
-基于 [Kaiser-DMr/Tesla-CMD](https://github.com/Kaiser-DMr/Tesla-CMD) 仓库思路制作的本地图形化启动工具，支持 **macOS / Windows / Linux**：自动识别 U 盘、按仓库要求逐项预检、构造 512 字节 Intel ISM 负载、一键备份原扇区并写入整盘 `N-2` 扇区，写入后逐字节回读校验，并支持一键恢复。
+基于 [Kaiser-DMr/Tesla-CMD](https://github.com/Kaiser-DMr/Tesla-CMD) 仓库思路制作的本地图形化启动工具，支持 **macOS / Windows / Linux**：自动识别 U 盘、按仓库要求逐项预检、构造 512 字节 Intel ISM 负载、一键备份原扇区并写入整盘 `N-2` 扇区，写入后逐字节回读校验，并支持一键恢复。工具同时内置 **「车机 Tailscale 入口」** 标签页：车机 root 之后，生成安装命令、打包离线包、给出三种安装方式，全部在界面里点按钮完成。
 
 > **仅限自有车辆与授权安全研究使用。** 该命令执行路径在 `2026.38.5.13` 已修复；仓库只在隔离虚拟机（原厂 `2026.26.6.5` 用户空间）中验证了固定标记命令以 UID 0 执行，**不代表某版本以下的所有实车都能直接获得 root**，请以实车固件规则核对为准。
 
@@ -44,11 +44,23 @@
 
 环境要求：Python 3.9+（macOS / Linux 通常自带；Windows 请从 python.org 安装并勾选 Add to PATH）。Windows 还需要系统自带的 `powershell.exe`（Windows 10/11 默认都有）。
 
+## 一键启动（双击）
+
+| 想做什么 | macOS 双击 | Windows 双击 | 打开后 |
+| --- | --- | --- | --- |
+| U 盘 Root 写入 | `启动 Tesla USB Root.command` | `启动 Tesla USB Root.bat` | 默认进入「U 盘 Root 写入」标签 |
+| 车机 Tailscale 入口 | `启动 车机 Tailscale 入口.command` | `启动 车机 Tailscale 入口.bat` | **直接进入**「车机 Tailscale 入口」标签（地址带 `?view=car`） |
+
+- 双击即可：启动本地服务（仅监听 `127.0.0.1`，**不需要**管理员权限）并自动用默认浏览器打开界面；关闭终端窗口或按 `Ctrl+C` 即停止服务。
+- macOS 首次双击若被系统拦截：右键 → 打开（或在终端 `chmod +x` 后运行）。Windows 上双击 `.bat` 即可；启动脚本本身不需要管理员身份，只有真正写入 U 盘时才弹 UAC。
+- 不想双击时等价命令：`python3 app.py`（U 盘标签）或 `python3 app.py --view car`（车机 Tailscale 标签，对应 `http://127.0.0.1:8686/?view=car`，也支持 `#car`）。在界面里切换标签会同步地址栏，刷新或收藏都会停在当前标签。
+- 两个启动器可以同时打开：端口被占用时会自动顺延（8686 → 8687 → …），互不影响。
+
 ## 快速开始
 
 ### Windows
 
-双击 **`启动 Tesla USB Root.bat`**（或在终端执行 `py -3 app.py` / `python app.py`）。脚本会启动本地服务并自动用默认浏览器打开界面；启动本身**不需要**管理员权限。
+双击 **`启动 Tesla USB Root.bat`**（或在终端执行 `py -3 app.py` / `python app.py`）。脚本会启动本地服务并自动用默认浏览器打开界面；启动本身**不需要**管理员权限。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.bat`** 即可。
 
 1. 插入 U 盘，在「① 选择 U 盘」中选中它，确认四枚预检标记全部为绿色（页面会显示 `\\.\PhysicalDriveN` 与盘符，如 `E:\`）。
 2. 选择「固定标记测试」或输入自定义命令，检查负载预览。若提示卷已挂载，可点「卸载卷」——会弹出 UAC 授权并临时移除该磁盘的盘符（**重新插拔后恢复**），不会改动任何分区数据；不卸载直接写入未分配扇区通常也可以。
@@ -61,13 +73,14 @@
 
 ### macOS（推荐）
 
-双击 **`启动 Tesla USB Root.command`**（首次可能需在「系统设置 → 隐私与安全性」允许；或在终端 `chmod +x` 后运行）。脚本会启动本地服务并自动用默认浏览器打开界面。
+双击 **`启动 Tesla USB Root.command`**（首次可能需在「系统设置 → 隐私与安全性」允许；或在终端 `chmod +x` 后运行）。脚本会启动本地服务并自动用默认浏览器打开界面。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.command`** 即可。
 
 或在终端：
 
 ```bash
 cd tesla-usb-root
 python3 app.py            # 默认 http://127.0.0.1:8686/ ，端口被占用会自动顺延
+python3 app.py --view car # 直接打开「车机 Tailscale 入口」标签
 python3 app.py --no-browser --port 9000
 ```
 
@@ -105,13 +118,18 @@ python3 app.py            # 写入时通过 pkexec 弹出 polkit 授权；没有
 
 `car/` 目录附带一套「Tailscale 入口」部署包：车机 root 后把 Tailscale 装进车机可写持久目录，以 userspace 模式运行 `tailscaled`（不依赖 `/dev/net/tun`、不改路由与 DNS），并通过 Tailscale SSH 获得 `ssh root@tesla-mcu` 的远程入口。
 
-**推荐直接用界面操作**：启动工具后点击顶部标签 **「车机 Tailscale 入口」**——
+### 一键启动（推荐）
 
-1. 填入 Tailscale auth key（install.sh 地址与 hostname 已预填）→ 实时生成带字节进度条的 stage-1 命令，可「复制命令」或「**填入写入命令并去写入**」（自动切回 U 盘标签并设为自定义命令）；
+双击 **`启动 车机 Tailscale 入口.command`**（macOS）或 **`启动 车机 Tailscale 入口.bat`**（Windows）；也可以双击主启动器后点顶部标签「车机 Tailscale 入口」，或命令行运行 `python3 app.py --view car`。浏览器会**直接打开「车机 Tailscale 入口」标签页**（`http://127.0.0.1:8686/?view=car`），无需手动切标签。
+
+### 界面里能做什么
+
+1. 填入 Tailscale auth key（`install.sh` 地址与 hostname 已预填）→ 实时生成带字节进度条的 stage-1 命令，可「复制命令」或「**填入写入命令并去写入**」（自动切回 U 盘标签并设为自定义命令）；
 2. 点「打包脚本包」或「下载并打包完整离线包」→ 实时进度 / 日志，完成后显示保存路径、SHA-256 与包内文件，可打开所在文件夹；
-3. 「在车机上安装」里的三种方式命令自动带上你填的 key 与主机名，一键复制。
+3. 「在车机上安装」里的三种方式命令自动带上你填的 key 与主机名，一键复制；
+4. 右侧栏有 Tailscale 后台准备（生成 key 链接、`tag:car` ACL 示例）、装好之后的 `ssh` / 诊断命令与运行日志。
 
-没有图形环境时也可以用 shell 脚本（与界面输出一致）：
+### 命令行方式（无图形环境时）
 
 ```sh
 # 车机已有 shell：直接跑（root）
@@ -132,9 +150,11 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 ```text
 tesla-usb-root/
-├── 启动 Tesla USB Root.command   # macOS 双击启动器
-├── 启动 Tesla USB Root.bat       # Windows 双击启动器
-├── app.py                        # 本地 HTTP 服务 + JSON API（仅 127.0.0.1）
+├── 启动 Tesla USB Root.command      # macOS 双击启动器（打开 U 盘 Root 写入标签）
+├── 启动 Tesla USB Root.bat          # Windows 双击启动器（打开 U 盘 Root 写入标签）
+├── 启动 车机 Tailscale 入口.command  # macOS 双击启动器（直接打开车机 Tailscale 入口标签）
+├── 启动 车机 Tailscale 入口.bat      # Windows 双击启动器（直接打开车机 Tailscale 入口标签）
+├── app.py                        # 本地 HTTP 服务 + JSON API（仅 127.0.0.1；--view car 直接打开车机标签）
 ├── usb_core.py                   # 负载构造、三平台设备枚举与预检、备份索引、提权调用（osascript / UAC / pkexec）
 ├── helper.py                     # 特权辅助程序：只操作整盘 N-2 扇区（备份/写入/恢复/回读）；Windows 另有卸载卷子命令
 ├── ui/index.html                 # 单文件前端（内联 CSS/JS，无外部依赖）
