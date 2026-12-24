@@ -4,6 +4,18 @@
 
 > **仅限自有车辆与授权安全研究使用。** 该命令执行路径在 `2026.38.5.13` 已修复；仓库只在隔离虚拟机（原厂 `2026.26.6.5` 用户空间）中验证了固定标记命令以 UID 0 执行，**不代表某版本以下的所有实车都能直接获得 root**，请以实车固件规则核对为准。
 
+## 界面预览
+
+> 截图使用界面内置的**演示模式**（模拟设备与模拟数据），不会触碰真实磁盘。
+
+**「U 盘 Root 写入」标签**：选择 U 盘并查看四项预检（512 字节扇区 / MBR / 尾部未分配 / 外置 USB）、配置写入命令、实时预览负载的十六进制、ASCII 与 SHA-256。
+
+![U 盘 Root 写入界面](docs/screenshots/usb-root.png)
+
+**「车机 Tailscale 入口」标签**：填入 Tailscale auth key 后实时生成带字节进度条的 stage-1 命令，并可一键打包离线包、复制三种安装方式。
+
+![车机 Tailscale 入口界面](docs/screenshots/car-tailscale.png)
+
 ## 原理（来自 Tesla-CMD 仓库）
 
 1. `/etc/udev/rules.d/20-mounterd-blkid-import.rules` 会把 `blkid` 解析出的属性导入 udev 环境变量；受影响的 Intel ISM 解析库是 `/lib/libblkid.so.1.1.0`。
@@ -160,6 +172,7 @@ tesla-usb-root/
 ├── ui/index.html                 # 单文件前端（内联 CSS/JS，无外部依赖）
 ├── car/                          # root 之后的 Tailscale 入口部署包（install.sh / prepare-command.sh / offline-bundle.sh / README.md）
 ├── car_kit.py                    # 车机 Tailscale 入口的 GUI 后端：stage-1 命令生成、离线包构建（纯 Python，跨平台）
+├── docs/screenshots/             # README 界面截图（演示模式）：usb-root.png、car-tailscale.png
 ├── backups/                      # 运行时生成：每次操作一个目录（original_sector.bin、payload.bin、meta.json）
 └── tests/                        # 单元测试（负载格式、预检、Windows 输出解析、模拟磁盘写入/恢复/API 流程、car 脚本）
 ```

@@ -23,6 +23,8 @@ install.sh  ──►  可写持久目录（默认 /var/lib/tailscale-kit）
 
 也可以先双击 `启动 Tesla USB Root.command` / `.bat` 或运行 `python3 app.py`，再点击顶部标签 **「车机 Tailscale 入口」**；命令行指定标签用 `python3 app.py --view car`。
 
+![车机 Tailscale 入口界面（演示模式）](../docs/screenshots/car-tailscale.png)
+
 | 界面区域 | 能做什么 |
 | --- | --- |
 | ① 生成 U 盘一键命令 | 填 install.sh 地址、auth key、hostname → 实时校验 + 字节进度条（≤474）+ 命令预览；可「复制命令」或「**填入写入命令并去写入**」（自动切回 U 盘标签并设为自定义命令） |

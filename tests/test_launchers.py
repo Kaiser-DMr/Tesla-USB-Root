@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -78,6 +79,22 @@ class LauncherTests(unittest.TestCase):
         self.assertIn('get("view")', html)
         self.assertIn('u.searchParams.set("view", "car")', html)
         self.assertIn('history.replaceState', html)
+
+    def test_readme_image_links_resolve(self):
+        readmes = {"README.md": ROOT / "README.md", "car/README.md": ROOT / "car" / "README.md"}
+        for label, readme in readmes.items():
+            text = readme.read_text(encoding="utf-8")
+            refs = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text)
+            self.assertTrue(refs, f"{label} 应包含界面截图")
+            for ref in refs:
+                self.assertFalse(ref.startswith(("http://", "https://")), f"{label} 截图应使用仓库内相对路径：{ref}")
+                target = (readme.parent / ref).resolve()
+                self.assertTrue(target.is_file(), f"{label} 引用的图片不存在：{ref}")
+                self.assertGreater(target.stat().st_size, 10_000, f"图片过小，可能不是有效截图：{ref}")
+        main_text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("docs/screenshots/usb-root.png", main_text)
+        self.assertIn("docs/screenshots/car-tailscale.png", main_text)
+        self.assertIn("../docs/screenshots/car-tailscale.png", readmes["car/README.md"].read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
