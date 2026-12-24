@@ -395,6 +395,56 @@ def cmd_restore(args) -> dict:
     return result
 
 
+def cmd_inspect(args) -> dict:
+    """只读检查：读取整盘 N-2 扇区并返回十六进制内容（不做任何写入）。"""
+    result = {"ok": False, "op": "inspect", "device": args.device, "sector": args.sector,
+              "stage": "init", "started_at": now_iso()}
+
+    def fail(stage: str, message: str) -> dict:
+        result["stage"] = stage
+        result["error"] = message
+        result["finished_at"] = now_iso()
+        return result
+
+    result["stage"] = "open"
+    try:
+        fd = _open_device(args.device, False)
+    except OSError as exc:
+        return fail("open", f"无法打开设备：{exc.strerror or exc}")
+    try:
+        try:
+            n, bs = device_geometry(fd, args.device)
+        except OSError as exc:
+            return fail("geometry", f"读取设备几何信息失败：{exc}")
+        result["total_sectors"] = n
+        result["block_size"] = bs
+        if bs != SECTOR:
+            return fail("geometry", f"设备逻辑块大小为 {bs} 字节，需要 512 字节")
+        if n <= 2:
+            return fail("geometry", "设备扇区数异常，拒绝操作")
+        if args.expected_total_sectors is not None and n != args.expected_total_sectors:
+            return fail("geometry", f"设备容量与预检不一致（期望 {args.expected_total_sectors} 扇区，实际 {n} 扇区），请刷新设备列表后重试")
+        if args.sector != n - 2:
+            return fail("verify", f"目标扇区必须为整盘 N-2（N={n}，收到 {args.sector}）")
+        try:
+            data = _read_at(fd, args.sector * SECTOR, SECTOR)
+        except OSError as exc:
+            return fail("read", f"读取 N-2 扇区失败：{exc}")
+        if len(data) != SECTOR:
+            return fail("read", "读取 N-2 扇区失败：返回字节数不足")
+        result["sector_hex"] = data.hex()
+        result["sha256"] = sha256_hex(data)
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+    result["stage"] = "done"
+    result["ok"] = True
+    result["finished_at"] = now_iso()
+    return result
+
+
 def _powershell_exe() -> str:
     import shutil
     exe = shutil.which("powershell.exe") or shutil.which("powershell")
@@ -491,6 +541,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_restore.add_argument("--expected-sha256", default="")
     p_restore.add_argument("--result-file", default="")
 
+    p_inspect = sub.add_parser("inspect", help="只读检查整盘 N-2 扇区（返回十六进制内容与 SHA-256）")
+    p_inspect.add_argument("--device", required=True)
+    p_inspect.add_argument("--sector", required=True, type=int)
+    p_inspect.add_argument("--expected-total-sectors", required=True, type=int)
+    p_inspect.add_argument("--result-file", default="")
+
     p_dismount = sub.add_parser("dismount", help="Windows：临时移除该磁盘所有卷的盘符（卸载卷）")
     p_dismount.add_argument("--disk", required=True, type=int)
     p_dismount.add_argument("--result-file", default="")
@@ -504,6 +560,8 @@ def main(argv=None) -> int:
             result = cmd_write(args)
         elif args.command == "restore":
             result = cmd_restore(args)
+        elif args.command == "inspect":
+            result = cmd_inspect(args)
         else:
             result = cmd_dismount(args)
     except Exception as exc:  # noqa: BLE001 - 任何异常都要落到 result 文件里

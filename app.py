@@ -19,6 +19,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import car_kit as kit
+import rootssh_kit as rsk
+import rootssh_ops as rso
 import usb_core as core
 
 ROOT = Path(__file__).resolve().parent
@@ -64,7 +66,20 @@ def build_state() -> dict:
         "devices_error": error,
         "backups": core.load_backups(),
         "tailscale": kit.info(KIT_DIR),
+        "rootssh": rootssh_state(),
     }
+
+
+def rootssh_state() -> dict:
+    try:
+        state = rsk.status()
+    except Exception as exc:  # noqa: BLE001
+        state = {"ok": False, "error": f"读取 RootSSH 状态失败：{exc}"}
+    try:
+        state["ai"] = rso.ai_public_config()
+    except Exception:  # noqa: BLE001
+        state["ai"] = {"base_url": "", "model": "", "has_key": False, "key_hint": ""}
+    return state
 
 
 # --------------------------------------------------------------------------- #
@@ -410,6 +425,233 @@ def api_tailscale_reveal(body: dict):
     return 200, {"ok": True, "path": str(target_path), "message": "已打开文件夹"}
 
 
+# --------------------------------------------------------------------------- #
+# 车机 Root SSH 通道（参考 SZK01010101010101/tesla-rootssh）
+# --------------------------------------------------------------------------- #
+def _rootssh_nic(ip: str):
+    ip = str(ip or "").strip()
+    if not ip:
+        ip = rsk.primary_ip()
+    if not ip:
+        return None, None, "未探测到可用的电脑 IP，请先连接 Wi-Fi 或刷新网卡"
+    try:
+        nic = rsk.find_nic(ip)
+    except rsk.KitError as exc:
+        return None, None, str(exc)
+    if not nic:
+        return None, None, f"所选网卡 IP 不在本机网卡列表中：{ip}"
+    return nic, ip, None
+
+
+def api_rootssh_nics(body: dict):
+    try:
+        nics = rsk.list_nics(force=True)
+    except rsk.KitError as exc:
+        return 500, {"ok": False, "error": str(exc)}
+    return 200, {"ok": True, "nics": nics, "primary_ip": next((n["ip"] for n in nics if n.get("primary")), "")}
+
+
+def api_rootssh_start(body: dict):
+    nic, ip, err = _rootssh_nic(body.get("nic_ip"))
+    if err:
+        return 400, {"ok": False, "error": err}
+    res = rsk.service_start([ip], nic.get("mac", ""))
+    if not res.get("ok"):
+        return 500, res
+    res["trigger"] = rsk.trigger_command([ip])
+    res["nic"] = nic
+    res["status"] = rootssh_state()
+    return 200, res
+
+
+def api_rootssh_stop(body: dict):
+    res = rsk.service_stop()
+    res["status"] = rootssh_state()
+    return 200, res
+
+
+def api_rootssh_make_usb(body: dict):
+    device_id = body.get("device_id")
+    if not isinstance(device_id, str) or not device_id:
+        return 400, {"ok": False, "error": "请先选择要写入的 U 盘"}
+    nic, ip, err = _rootssh_nic(body.get("nic_ip"))
+    if err:
+        return 400, {"ok": False, "error": err}
+    try:
+        trigger = rsk.trigger_command([ip])
+    except rsk.KitError as exc:
+        return 400, {"ok": False, "error": str(exc)}
+    _, cmd_err = core.validate_command(trigger)
+    if cmd_err:
+        return 400, {"ok": False, "error": "触发命令不合法：" + cmd_err}
+    payload, layout = core.build_payload(trigger)
+
+    started = rsk.service_start([ip], nic.get("mac", ""))
+    if not started.get("ok"):
+        return 500, started
+
+    code, written = api_write({"device_id": device_id, "command": trigger, "mode": "custom"})
+    if not written.get("ok"):
+        written = dict(written)
+        written.setdefault("error", "写入 U 盘失败")
+        written["services_started"] = True
+        written["trigger"] = trigger
+        written["start"] = started
+        return code if code >= 400 else 500, written
+    return 200, {
+        "ok": True,
+        "message": "U 盘制作完成（只写 N-2 扇区），SSH 通道服务已启动；插到车机等 3~5 秒再拔出",
+        "meta": written.get("meta"),
+        "start": started,
+        "trigger": trigger,
+        "trigger_bytes": len(trigger.encode("utf-8")),
+        "payload_sha256": layout["sha256"],
+        "ssh_command": rsk.ssh_command_display(),
+        "status": rootssh_state(),
+    }
+
+
+def api_rootssh_inspect(body: dict):
+    device_id = body.get("device_id")
+    if not isinstance(device_id, str) or not device_id:
+        return 400, {"ok": False, "error": "请先选择 U 盘"}
+    try:
+        devices = core.enumerate_devices()
+    except Exception as exc:  # noqa: BLE001
+        return 500, {"ok": False, "error": f"刷新设备失败：{exc}"}
+    device = next((d for d in devices if d["id"] == device_id), None)
+    if device is None:
+        return 404, {"ok": False, "error": "未找到该设备，请刷新设备列表"}
+    if not device.get("eligible"):
+        return 400, {"ok": False, "error": "设备未通过预检：" + "；".join(device.get("reasons") or [])}
+    res = rsk.inspect_device(device)
+    return 200, res
+
+
+def api_rootssh_restore(body: dict):
+    device_id = body.get("device_id")
+    if not isinstance(device_id, str) or not device_id:
+        return 400, {"ok": False, "error": "请先选择 U 盘"}
+    try:
+        devices = core.enumerate_devices()
+    except Exception as exc:  # noqa: BLE001
+        return 500, {"ok": False, "error": f"刷新设备失败：{exc}"}
+    device = next((d for d in devices if d["id"] == device_id), None)
+    if device is None:
+        return 404, {"ok": False, "error": "未找到该设备，请刷新设备列表"}
+    active = core.find_active_backup(device)
+    if not active:
+        return 400, {"ok": False, "error": "该 U 盘没有待恢复的写入记录（可能已经恢复过）"}
+    return api_restore({"backup_id": active["id"], "device_id": device_id})
+
+
+def api_rootssh_open_terminal(body: dict):
+    res = rsk.open_root_terminal()
+    return (200 if res.get("ok") else 500), res
+
+
+def api_rootssh_install_deps(body: dict):
+    res = rsk.install_asyncssh()
+    status = rootssh_state()
+    res["status"] = status
+    return (200 if res.get("ok") else 500), res
+
+
+def api_rootssh_config_dump(body: dict):
+    try:
+        data = rso.dump_config()
+    except Exception as exc:  # noqa: BLE001
+        return 500, {"ok": False, "error": f"读取配置失败：{exc}"}
+    out = {"ok": True}
+    out.update(data)
+    return 200, out
+
+
+def api_rootssh_config_write(body: dict):
+    res = rso.write_item(body.get("key"), body.get("value"))
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_config_restore(body: dict):
+    res = rso.restore_item(body.get("key"))
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_config_restore_all(body: dict):
+    res = rso.restore_all()
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_config_export(body: dict):
+    res = rso.export_csv()
+    return 200, res
+
+
+def api_rootssh_config_probe(body: dict):
+    res = rso.probe_car()
+    return 200, res
+
+
+def api_rootssh_exec(body: dict):
+    res = rso.start_command(body.get("command"), body.get("timeout") or 120)
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_exec_stop(body: dict):
+    res = rso.stop_command(body.get("id"))
+    return (200 if res.get("ok") else 404), res
+
+
+def api_rootssh_files_list(body: dict):
+    res = rso.list_dir(body.get("path") or "/")
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_files_read(body: dict):
+    res = rso.read_file(body.get("path"))
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_files_save(body: dict):
+    res = rso.save_file(body.get("path"), body.get("content"))
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_files_restore(body: dict):
+    res = rso.restore_bak(body.get("path"))
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_files_upload(body: dict):
+    res = rso.upload_file(body.get("dir") or "/", body.get("filename"), body.get("content_base64"))
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_files_download(body: dict):
+    res = rso.download_file(body.get("path"))
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_ai_config(body: dict):
+    res = rso.save_ai_config(body)
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_ai_test(body: dict):
+    res = rso.test_ai(body)
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_ai_match(body: dict):
+    res = rso.ai_match(body)
+    return (200 if res.get("ok") else 400), res
+
+
+def api_rootssh_ai_write(body: dict):
+    res = rso.ai_write(body)
+    return (200 if res.get("ok") else 400), res
+
+
 ROUTES = {
     "/api/preview": api_preview,
     "/api/write": api_write,
@@ -418,6 +660,31 @@ ROUTES = {
     "/api/tailscale/prepare": api_tailscale_prepare,
     "/api/tailscale/bundle": api_tailscale_bundle,
     "/api/tailscale/reveal": api_tailscale_reveal,
+    "/api/rootssh/nics": api_rootssh_nics,
+    "/api/rootssh/start": api_rootssh_start,
+    "/api/rootssh/stop": api_rootssh_stop,
+    "/api/rootssh/make-usb": api_rootssh_make_usb,
+    "/api/rootssh/inspect": api_rootssh_inspect,
+    "/api/rootssh/restore": api_rootssh_restore,
+    "/api/rootssh/open-terminal": api_rootssh_open_terminal,
+    "/api/rootssh/install-deps": api_rootssh_install_deps,
+    "/api/rootssh/config/write": api_rootssh_config_write,
+    "/api/rootssh/config/restore": api_rootssh_config_restore,
+    "/api/rootssh/config/restore-all": api_rootssh_config_restore_all,
+    "/api/rootssh/config/export": api_rootssh_config_export,
+    "/api/rootssh/config/probe": api_rootssh_config_probe,
+    "/api/rootssh/exec": api_rootssh_exec,
+    "/api/rootssh/exec/stop": api_rootssh_exec_stop,
+    "/api/rootssh/files/list": api_rootssh_files_list,
+    "/api/rootssh/files/read": api_rootssh_files_read,
+    "/api/rootssh/files/save": api_rootssh_files_save,
+    "/api/rootssh/files/restore": api_rootssh_files_restore,
+    "/api/rootssh/files/upload": api_rootssh_files_upload,
+    "/api/rootssh/files/download": api_rootssh_files_download,
+    "/api/rootssh/ai/config": api_rootssh_ai_config,
+    "/api/rootssh/ai/test": api_rootssh_ai_test,
+    "/api/rootssh/ai/match": api_rootssh_ai_match,
+    "/api/rootssh/ai/write": api_rootssh_ai_write,
 }
 
 
@@ -451,7 +718,7 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             length = 0
-        if length <= 0 or length > 1_000_000:
+        if length <= 0 or length > 25_000_000:
             return {}
         try:
             return json.loads(self.rfile.read(length).decode("utf-8") or "{}")
@@ -474,6 +741,15 @@ class Handler(BaseHTTPRequestHandler):
                 query = parse_qs(urlparse(self.path).query)
                 job_id = (query.get("id") or [""])[0]
                 self._json(200, api_tailscale_job_status(job_id))
+            elif path == "/api/rootssh/status":
+                self._json(200, {"ok": True, **rootssh_state()})
+            elif path == "/api/rootssh/config":
+                code, obj = api_rootssh_config_dump({})
+                self._json(code, obj)
+            elif path == "/api/rootssh/exec/status":
+                query = parse_qs(urlparse(self.path).query)
+                job_id = (query.get("id") or [""])[0]
+                self._json(200, rso.command_job_status(job_id))
             elif path == "/favicon.ico":
                 self._send(204, b"", "image/x-icon")
             else:
@@ -512,14 +788,14 @@ def find_port(preferred: int) -> int:
     return 0
 
 
-VIEW_LABELS = {"usb": "U 盘 Root 写入", "car": "车机 Tailscale 入口"}
+VIEW_LABELS = {"usb": "U 盘 Root 写入", "car": "车机 Tailscale 入口", "rootssh": "车机 Root SSH"}
 
 
 def page_url(port: int, view: str = "usb") -> str:
-    """返回浏览器打开的地址；view=car 时带上 ?view=car 直接进入车机 Tailscale 标签。"""
+    """返回浏览器打开的地址；view=car/rootssh 时带上 ?view=... 直接进入对应标签。"""
     url = f"http://127.0.0.1:{port}/"
-    if view == "car":
-        url += "?view=car"
+    if view in ("car", "rootssh"):
+        url += f"?view={view}"
     return url
 
 
@@ -528,7 +804,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--port", type=int, default=8686)
     parser.add_argument(
         "--view", choices=tuple(VIEW_LABELS), default="usb",
-        help="启动后默认打开的标签页：usb=U 盘 Root 写入（默认），car=车机 Tailscale 入口",
+        help="启动后默认打开的标签页：usb=U 盘 Root 写入（默认），car=车机 Tailscale 入口，rootssh=车机 Root SSH",
     )
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--verbose", action="store_true")

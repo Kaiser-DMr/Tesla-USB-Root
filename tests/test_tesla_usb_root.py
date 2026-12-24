@@ -284,5 +284,68 @@ class WriteGuardTests(unittest.TestCase):
                 core.BACKUP_ROOT = old_root
 
 
+class HelperInspectTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.img = make_image(self.dir / "fake-disk.img")
+        self.original = self.img.read_bytes()
+        self.result_file = self.dir / "inspect.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def inspect_args(self, sector="8190", expected="8192"):
+        return ["inspect", "--device", str(self.img), "--sector", sector,
+                "--expected-total-sectors", expected, "--result-file", str(self.result_file)]
+
+    def read_result(self):
+        return json.loads(self.result_file.read_text())
+
+    def test_inspect_empty_tail_sector_is_read_only(self):
+        proc = run_helper(self.inspect_args())
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        res = self.read_result()
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["op"], "inspect")
+        self.assertEqual(res["total_sectors"], 8192)
+        self.assertEqual(res["block_size"], 512)
+        self.assertEqual(len(res["sector_hex"]), 1024)
+        self.assertEqual(bytes.fromhex(res["sector_hex"]), bytes(512))
+        self.assertEqual(res["sha256"], hashlib.sha256(bytes(512)).hexdigest())
+        # 只读：镜像未发生变化
+        self.assertEqual(self.img.read_bytes(), self.original)
+
+    def test_inspect_decodes_written_rootssh_payload(self):
+        import rootssh_kit as rsk
+        cmd = rsk.trigger_command(["192.168.0.22"])
+        payload, layout = core.build_payload(cmd)
+        with open(self.img, "r+b") as fh:
+            fh.seek(8190 * 512)
+            fh.write(payload)
+        proc = run_helper(self.inspect_args())
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        res = self.read_result()
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["sha256"], layout["sha256"])
+        data = bytes.fromhex(res["sector_hex"])
+        self.assertEqual(data, payload)
+        parsed = rsk.parse_payload_sector(data)
+        self.assertTrue(parsed["is_rootssh"])
+        self.assertEqual(parsed["cmd"], cmd)
+
+    def test_inspect_rejects_wrong_sector_and_total(self):
+        proc = run_helper(self.inspect_args(sector="8189"))
+        self.assertNotEqual(proc.returncode, 0)
+        res = self.read_result()
+        self.assertFalse(res["ok"])
+        self.assertIn("N-2", res["error"])
+        proc = run_helper(self.inspect_args(expected="8193"))
+        self.assertNotEqual(proc.returncode, 0)
+        res = self.read_result()
+        self.assertFalse(res["ok"])
+        self.assertIn("预检", res["error"])
+
+
 if __name__ == "__main__":
     unittest.main()

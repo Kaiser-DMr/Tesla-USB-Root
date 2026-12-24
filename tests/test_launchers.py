@@ -17,6 +17,7 @@ import app as webapp  # noqa: E402
 LAUNCHERS = {
     "usb": ("启动 Tesla USB Root.command", "启动 Tesla USB Root.bat"),
     "car": ("启动 车机 Tailscale 入口.command", "启动 车机 Tailscale 入口.bat"),
+    "rootssh": ("启动 车机 Root SSH.command", "启动 车机 Root SSH.bat"),
 }
 
 
@@ -36,10 +37,10 @@ class LauncherTests(unittest.TestCase):
             text = cmd.read_text(encoding="utf-8")
             self.assertIn("app.py", text)
             self.assertIn('"$@"', text)
-            if view == "car":
-                self.assertIn("--view car", text, "车机启动器应直接打开车机 Tailscale 标签")
+            if view != "usb":
+                self.assertIn(f"--view {view}", text, f"启动器应直接打开 {view} 标签")
             else:
-                self.assertNotIn("--view car", text)
+                self.assertNotIn("--view", text)
             proc = subprocess.run(["bash", "-n", str(cmd)], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
@@ -54,20 +55,22 @@ class LauncherTests(unittest.TestCase):
             self.assertIn("app.py", text)
             self.assertIn("%*", text)
             self.assertIn(":done", text)
-            if view == "car":
-                self.assertIn("--view car", text)
+            if view != "usb":
+                self.assertIn(f"--view {view}", text)
             else:
-                self.assertNotIn("--view car", text)
+                self.assertNotIn("--view", text)
 
     def test_page_url_and_parser(self):
         self.assertEqual(webapp.page_url(8686), "http://127.0.0.1:8686/")
         self.assertEqual(webapp.page_url(8686, "usb"), "http://127.0.0.1:8686/")
         self.assertEqual(webapp.page_url(8686, "car"), "http://127.0.0.1:8686/?view=car")
         self.assertEqual(webapp.page_url(9000, "car"), "http://127.0.0.1:9000/?view=car")
+        self.assertEqual(webapp.page_url(8686, "rootssh"), "http://127.0.0.1:8686/?view=rootssh")
 
         parser = webapp.build_parser()
         self.assertEqual(parser.parse_args([]).view, "usb")
         self.assertEqual(parser.parse_args(["--view", "car"]).view, "car")
+        self.assertEqual(parser.parse_args(["--view", "rootssh"]).view, "rootssh")
         self.assertEqual(parser.parse_args(["--view", "car", "--no-browser"]).view, "car")
         with self.assertRaises(SystemExit) as ctx:
             parser.parse_args(["--view", "nope"])
@@ -77,8 +80,10 @@ class LauncherTests(unittest.TestCase):
         html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
         self.assertIn("INITIAL_VIEW", html)
         self.assertIn('get("view")', html)
-        self.assertIn('u.searchParams.set("view", "car")', html)
-        self.assertIn('history.replaceState', html)
+        self.assertIn('u.searchParams.set("view", tab)', html)
+        self.assertIn("history.replaceState", html)
+        self.assertIn('id="tabRootSsh"', html)
+        self.assertIn('id="viewRoot"', html)
 
     def test_readme_image_links_resolve(self):
         readmes = {"README.md": ROOT / "README.md", "car/README.md": ROOT / "car" / "README.md"}
@@ -94,7 +99,30 @@ class LauncherTests(unittest.TestCase):
         main_text = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("docs/screenshots/usb-root.png", main_text)
         self.assertIn("docs/screenshots/car-tailscale.png", main_text)
+        self.assertIn("docs/screenshots/rootssh-channel.png", main_text)
+        self.assertIn("docs/screenshots/rootssh-config.png", main_text)
+        self.assertIn("docs/screenshots/rootssh-ai.png", main_text)
         self.assertIn("../docs/screenshots/car-tailscale.png", readmes["car/README.md"].read_text(encoding="utf-8"))
+
+    def test_readme_local_links_resolve(self):
+        """README 中引用的本地文档 / 图片都必须存在（例如 rootssh/README.md）。"""
+        readmes = [
+            ROOT / "README.md",
+            ROOT / "car" / "README.md",
+            ROOT / "rootssh" / "README.md",
+        ]
+        for readme in readmes:
+            self.assertTrue(readme.is_file(), f"缺少文档：{readme}")
+            text = readme.read_text(encoding="utf-8")
+            refs = re.findall(r"\]\(([^)#]+?)\)", text)
+            for ref in refs:
+                if ref.startswith(("http://", "https://", "mailto:")):
+                    continue
+                target = (readme.parent / ref).resolve()
+                self.assertTrue(target.exists(), f"{readme.name} 引用的本地路径不存在：{ref}")
+        rootssh_text = (ROOT / "rootssh" / "README.md").read_text(encoding="utf-8")
+        for needle in ("启动 车机 Root SSH.command", "启动 车机 Root SSH.bat", "--view rootssh", "asyncssh", "fixip.sh"):
+            self.assertIn(needle, rootssh_text)
 
 
 if __name__ == "__main__":

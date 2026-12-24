@@ -1,6 +1,10 @@
 # Tesla USB Root · 一键 U 盘 Root 工具（带界面）
 
-基于 [Kaiser-DMr/Tesla-CMD](https://github.com/Kaiser-DMr/Tesla-CMD) 仓库思路制作的本地图形化启动工具，支持 **macOS / Windows / Linux**：自动识别 U 盘、按仓库要求逐项预检、构造 512 字节 Intel ISM 负载、一键备份原扇区并写入整盘 `N-2` 扇区，写入后逐字节回读校验，并支持一键恢复。工具同时内置 **「车机 Tailscale 入口」** 标签页：车机 root 之后，生成安装命令、打包离线包、给出三种安装方式，全部在界面里点按钮完成。
+基于 [Kaiser-DMr/Tesla-CMD](https://github.com/Kaiser-DMr/Tesla-CMD) 仓库思路制作的本地图形化启动工具，支持 **macOS / Windows / Linux**：自动识别 U 盘、按仓库要求逐项预检、构造 512 字节 Intel ISM 负载、一键备份原扇区并写入整盘 `N-2` 扇区，写入后逐字节回读校验，并支持一键恢复。工具内置三个标签页：
+
+- **「U 盘 Root 写入」**：设备预检、命令配置、负载预览、一键写入与恢复；
+- **「车机 Tailscale 入口」**：车机 root 之后，生成安装命令、打包离线包、给出三种安装方式；
+- **「车机 Root SSH」**（参考 [SZK01010101010101/tesla-rootssh](https://github.com/SZK01010101010101/tesla-rootssh)）：一键制作触发 U 盘并启动 HTTP / 反向 SSH 通道，隧道连通后提供**车机配置开关（320 项候选）、自定义命令、文件管理、AI 帮改**，全部在界面里点按钮完成。
 
 > **仅限自有车辆与授权安全研究使用。** 该命令执行路径在 `2026.38.5.13` 已修复；仓库只在隔离虚拟机（原厂 `2026.26.6.5` 用户空间）中验证了固定标记命令以 UID 0 执行，**不代表某版本以下的所有实车都能直接获得 root**，请以实车固件规则核对为准。
 
@@ -15,6 +19,14 @@
 **「车机 Tailscale 入口」标签**：填入 Tailscale auth key 后实时生成带字节进度条的 stage-1 命令，并可一键打包离线包、复制三种安装方式。
 
 ![车机 Tailscale 入口界面](docs/screenshots/car-tailscale.png)
+
+**「车机 Root SSH」标签**（参考 tesla-rootssh）：① U 盘 / SSH 通道、② 车机配置开关（内置 320 项候选）、③ 自定义命令、④ 文件管理、⑤ AI 帮改。
+
+![车机 Root SSH · U 盘 / SSH 通道](docs/screenshots/rootssh-channel.png)
+
+![车机 Root SSH · 车机配置开关](docs/screenshots/rootssh-config.png)
+
+![车机 Root SSH · AI 帮改](docs/screenshots/rootssh-ai.png)
 
 ## 原理（来自 Tesla-CMD 仓库）
 
@@ -44,7 +56,8 @@
 - **一键恢复**：按备份记录把原始 512 字节写回，并核对原始 SHA-256。
 - **防误操作**：同一块 U 盘存在未恢复的写入记录时会拒绝再次写入，避免把负载当成原始扇区备份；可选一键卸载卷。
 - **车机 Tailscale 入口（GUI）**：顶部第二个标签页「车机 Tailscale 入口」= 填表生成 ≤474 字节的 stage-1 命令（实时校验 / 字节进度条 / 一键填入「自定义命令」）+ 一键打包离线包（仅脚本包或含官方静态二进制的完整包，带实时进度、SHA-256、包内文件、打开所在文件夹）+ 三种安装方式的命令自动带上表单里的 key / 主机名，全部点按钮完成。
-- **本地运行**：仅监听 `127.0.0.1`，零第三方依赖（Python 3 标准库），不联网、不上传数据。
+- **车机 Root SSH（GUI，参考 tesla-rootssh）**：顶部第三个标签页「车机 Root SSH」= 选网卡（IP/MAC）与专用 U 盘 → **一键制作 U 盘并启动 SSH**（写入触发命令 + 启动 HTTP:8000 / 反向 SSH:2222，自动弹管理员授权、备份与回读校验）；隧道连通后提供 **① 通道**（网卡/U 盘/扇区检查/恢复/服务状态/日志）、**② 车机配置开关**（`ldvs` 读取真实值、`sdv` 写入并回读校验、初读值备份、一键还原、导出 CSV）、**③ 自定义命令**（流式输出 / 历史 / 停止 / 快捷命令）、**④ 文件管理**（浏览 / 编辑 / `.bak` 备份与还原 / 上传 / 下载）、**⑤ AI 帮改**（OpenAI 兼容中转，只从 320 项内置候选里挑，写入仍走车机并回读校验；未配置 AI 时自动回落本地关键词匹配）。详见 [车机 Root SSH 章节](#车机-root-ssh一键-root--反向-ssh-通道参考-tesla-rootssh) 与 [rootssh/README.md](rootssh/README.md)。
+- **本地运行**：界面只监听 `127.0.0.1`，核心功能使用 Python 标准库；反向 SSH 服务需要可选依赖 `asyncssh`（界面可一键安装到 `rootssh_runtime/pydeps/`，不修改系统 Python），仅「AI 帮改」会在你填写并点击后访问你配置的 OpenAI 兼容中转，其余不上传数据。
 
 ## 平台支持
 
@@ -62,17 +75,18 @@
 | --- | --- | --- | --- |
 | U 盘 Root 写入 | `启动 Tesla USB Root.command` | `启动 Tesla USB Root.bat` | 默认进入「U 盘 Root 写入」标签 |
 | 车机 Tailscale 入口 | `启动 车机 Tailscale 入口.command` | `启动 车机 Tailscale 入口.bat` | **直接进入**「车机 Tailscale 入口」标签（地址带 `?view=car`） |
+| 车机 Root SSH 通道 | `启动 车机 Root SSH.command` | `启动 车机 Root SSH.bat` | **直接进入**「车机 Root SSH」标签（地址带 `?view=rootssh`） |
 
 - 双击即可：启动本地服务（仅监听 `127.0.0.1`，**不需要**管理员权限）并自动用默认浏览器打开界面；关闭终端窗口或按 `Ctrl+C` 即停止服务。
 - macOS 首次双击若被系统拦截：右键 → 打开（或在终端 `chmod +x` 后运行）。Windows 上双击 `.bat` 即可；启动脚本本身不需要管理员身份，只有真正写入 U 盘时才弹 UAC。
-- 不想双击时等价命令：`python3 app.py`（U 盘标签）或 `python3 app.py --view car`（车机 Tailscale 标签，对应 `http://127.0.0.1:8686/?view=car`，也支持 `#car`）。在界面里切换标签会同步地址栏，刷新或收藏都会停在当前标签。
-- 两个启动器可以同时打开：端口被占用时会自动顺延（8686 → 8687 → …），互不影响。
+- 不想双击时等价命令：`python3 app.py`（U 盘标签）、`python3 app.py --view car`（车机 Tailscale 标签）或 `python3 app.py --view rootssh`（车机 Root SSH 标签，对应 `http://127.0.0.1:8686/?view=rootssh`，也支持 `#rootssh`）。在界面里切换标签会同步地址栏，刷新或收藏都会停在当前标签。
+- 多个启动器可以同时打开：端口被占用时会自动顺延（8686 → 8687 → …），互不影响。
 
 ## 快速开始
 
 ### Windows
 
-双击 **`启动 Tesla USB Root.bat`**（或在终端执行 `py -3 app.py` / `python app.py`）。脚本会启动本地服务并自动用默认浏览器打开界面；启动本身**不需要**管理员权限。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.bat`** 即可。
+双击 **`启动 Tesla USB Root.bat`**（或在终端执行 `py -3 app.py` / `python app.py`）。脚本会启动本地服务并自动用默认浏览器打开界面；启动本身**不需要**管理员权限。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.bat`**；只想用车机 Root SSH 通道时，直接双击 **`启动 车机 Root SSH.bat`**。
 
 1. 插入 U 盘，在「① 选择 U 盘」中选中它，确认四枚预检标记全部为绿色（页面会显示 `\\.\PhysicalDriveN` 与盘符，如 `E:\`）。
 2. 选择「固定标记测试」或输入自定义命令，检查负载预览。若提示卷已挂载，可点「卸载卷」——会弹出 UAC 授权并临时移除该磁盘的盘符（**重新插拔后恢复**），不会改动任何分区数据；不卸载直接写入未分配扇区通常也可以。
@@ -85,14 +99,15 @@
 
 ### macOS（推荐）
 
-双击 **`启动 Tesla USB Root.command`**（首次可能需在「系统设置 → 隐私与安全性」允许；或在终端 `chmod +x` 后运行）。脚本会启动本地服务并自动用默认浏览器打开界面。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.command`** 即可。
+双击 **`启动 Tesla USB Root.command`**（首次可能需在「系统设置 → 隐私与安全性」允许；或在终端 `chmod +x` 后运行）。脚本会启动本地服务并自动用默认浏览器打开界面。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.command`**；只想用车机 Root SSH 通道时，直接双击 **`启动 车机 Root SSH.command`**。
 
 或在终端：
 
 ```bash
 cd tesla-usb-root
 python3 app.py            # 默认 http://127.0.0.1:8686/ ，端口被占用会自动顺延
-python3 app.py --view car # 直接打开「车机 Tailscale 入口」标签
+python3 app.py --view car     # 直接打开「车机 Tailscale 入口」标签
+python3 app.py --view rootssh # 直接打开「车机 Root SSH」标签
 python3 app.py --no-browser --port 9000
 ```
 
@@ -158,6 +173,59 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 详细步骤（auth key 与 ACL 配置、自启 / 休眠 / OTA 说明、排障 FAQ）见 **[car/README.md](car/README.md)**。
 
+## 车机 Root SSH：一键 root + 反向 SSH 通道（参考 tesla-rootssh）
+
+`rootssh/` 提供与 [SZK01010101010101/tesla-rootssh](https://github.com/SZK01010101010101/tesla-rootssh) 同一思路的「一键 Root + 反向 SSH 通道」，并合入本工具的顶部第三个标签 **「车机 Root SSH」**（纯 Python 后端 + Web UI，macOS / Windows / Linux 通用，无需编译 Swift / .NET 程序）。
+
+![车机 Root SSH · U 盘 / SSH 通道](docs/screenshots/rootssh-channel.png)
+
+![车机 Root SSH · 车机配置开关](docs/screenshots/rootssh-config.png)
+
+![车机 Root SSH · AI 帮改](docs/screenshots/rootssh-ai.png)
+
+### 一键启动
+
+双击 **`启动 车机 Root SSH.command`**（macOS）或 **`启动 车机 Root SSH.bat`**（Windows），或运行 `python3 app.py --view rootssh`；浏览器直接打开 `http://127.0.0.1:8686/?view=rootssh`。
+
+### 流程（界面上点完）
+
+1. **选择电脑网络**：挑与车机同一 Wi-Fi 的网卡（显示 IP / MAC，默认路由所在私网网卡标为「首选」）。
+2. **选择专用 U 盘**：与「U 盘 Root 写入」共用预检与备份记录（512 B 扇区 / MBR / 尾部未分配 / 外置 USB）；只写整盘 `N-2` 扇区，不动盘内文件。
+3. **点「一键制作 U 盘并启动 SSH」**：生成车机脚本 `fixip.sh` → 启动本机 HTTP `:8000`（只分发 `/fixip.sh`）与反向 SSH `:2222`（需要可选依赖 `asyncssh`，仅 `rev` 用户 + 私钥，只允许转发 `127.0.0.1:2200/2201`）→ 通过现有安全通道把 `curl http://<电脑IP>:8000/fixip.sh && sh …` 触发命令写入 U 盘 `N-2` 扇区（自动备份原扇区、弹管理员授权、逐字节回读校验）。
+4. 驻车后把 U 盘插入车机 USB 口，等 3~5 秒再拔出：车机以 UID 0 拉取并执行 `fixip.sh`，启动只监听车机 `127.0.0.1:2222` 的独立 `sshd` 与 `revwatch.sh` 反向隧道守护（断线每 3 秒重试）。
+5. 状态栏显示「车机隧道 2200：已连通」后，点「进入 Root SSH」打开本机终端，或直接使用 ②~⑤ 页。
+
+### 隧道连通后能做什么
+
+| 页签 | 功能 |
+| --- | --- |
+| **① U 盘 / SSH 通道** | 选网卡与 U 盘；一键制作 / 只启动 SSH 通道 / 进入 Root SSH / 停止后台服务；「扇区检查」读取并解析 U 盘 `N-2` 扇区当前命令；「恢复 U 盘原扇区」；右侧显示 `asyncssh` 依赖（缺一键安装到 `rootssh_runtime/pydeps`，不污染系统 Python）、HTTP / 反向 SSH / 隧道状态、当前 SSH 命令与运行日志 |
+| **② 车机配置开关** | 隧道连通后自动调用车机 `/usr/local/bin/ldvs` 读取全量配置，与内置 320 项候选表合并显示真实值；支持搜索、按类别 / 模块筛选、只看已改动；选中后可「打开 (true)」「关闭 (false)」或写入自定义值（走 `sdv` 并回读校验）；写前记录旧值到 `config_changes.csv`，初读值保存到 `initial_config.json`，支持「还原此项」「一键还原初读值」「导出 CSV」「探测 sdv / ldvs」。车机离线时只能浏览内置默认值，不能写入 |
+| **③ 自定义命令** | 单行命令经 `ssh root@127.0.0.1 -p 2200` 在车机上执行，输出 / 报错实时回显，默认 120 秒超时，可停止；↑ / ↓ 翻历史；内置系统信息、磁盘、内存、配置表等快捷命令 |
+| **④ 文件管理** | 默认 `/home/tesla`，可浏览目录、上一级、输入绝对路径跳转；双击目录进入、双击文本文件打开编辑（≤ 1 MB）；保存前自动备份为 `.bak`，可「还原 .bak」；支持上传与导出（≤ 8 MB） |
+| **⑤ AI 帮改** | 使用你自己的 OpenAI 兼容中转（`/v1` 地址、API Key、模型，仅保存在本机 `rootssh_runtime/ai_config.json`，界面掩码显示）。AI 只从 320 项内置候选里挑选并给建议值，**不能直接改车机**；每项建议值可手动改，勾选后「确认写入」逐项走 `sdv` + 回读校验。未配置 AI 时自动回落为本地关键词匹配 |
+
+### 端口、依赖与运行时数据
+
+| 项目 | 位置 | 说明 |
+| --- | --- | --- |
+| 界面 / API | 电脑 `127.0.0.1:8686`（被占用自动顺延） | 只监听本机回环 |
+| HTTP 分发 | 电脑 `0.0.0.0:8000` | 只响应 `GET /fixip.sh`（与 `GET /`）；可用 `ROOTSSH_HTTP_PORT` 修改 |
+| 反向 SSH 服务 | 电脑 `0.0.0.0:2222` | 仅 `rev` 用户 + `id_rev` 公钥，白名单只允许请求 `127.0.0.1/::1` 的 `2200/2201` 转发；可用 `ROOTSSH_REV_PORT` 修改 |
+| 反向隧道 | 电脑 `127.0.0.1:2200`（备用 `2201`） | 转发到车机 `127.0.0.1:2222` |
+| 可选依赖 | `asyncssh` | 界面「安装 asyncssh」执行 `pip install --target rootssh_runtime/pydeps asyncssh`（约 18 MB，需要联网）；未安装时 HTTP 仍可用，但反向 SSH / 隧道不可用 |
+| 运行时目录 | `rootssh_runtime/`（已 `.gitignore`） | 密钥 `keys/`、`fixip.sh`、日志、`backups/{initial_config.json,config_changes.csv}`、`exports/`、`ai_config.json`、`pydeps/`；删除后密钥重新生成，旧 U 盘需重新制作 |
+
+### 安全设计与限制
+
+- 外部可达的只有 `:8000`（仅返回 `fixip.sh`）与 `:2222`（只接受 `rev` + `id_rev` 公钥，只允许 `127.0.0.1:2200/2201` 转发）；每次安装重新生成密钥；`fixip.sh` 只写 `/home/tesla/.ssh` 与 `/tmp`，不改系统分区。
+- 写 U 盘仍走 `helper.py` 二次复核（512 B / MBR / 尾部未分配 / 不在分区内）、先备份后写入、回读 SHA-256；有未恢复记录时拒绝重复写入。
+- 配置写入只允许内置候选表中的键、值限可打印 ASCII 单行（≤ 128 字符），写入后立即回读比对；文件保存前先备份 `.bak`；AI 只能给候选与建议值，写入必须用户确认并回读校验。
+- **未在真车固件上验证**：目前是在 Debian 容器里用 `sshd` + 假 `ldvs`/`sdv` 跑通整条链路（`fixip.sh` → 反向隧道 → 配置 / 命令 / 文件 / AI 写入）。首次真车使用请驻车，先只读后写入。
+- 车机与电脑需在**同一可互通 Wi-Fi / 局域网**（无 AP 隔离）；换 Wi-Fi 或电脑 IP 变化后需重新「一键制作」；公共 Wi-Fi 或不可信网络不要使用（HTTP 分发与隧道是局域网明文直连）。
+- 车机重启后 `/tmp` 下的 `sshd` / `revwatch` 会消失，需要重新插拔专用 U 盘触发；不要修改与行车安全相关的配置，不要在行驶中使用。
+- 更多细节、排障表与 HTTP API 见 **[rootssh/README.md](rootssh/README.md)**。
+
 ## 目录结构
 
 ```text
@@ -166,15 +234,21 @@ tesla-usb-root/
 ├── 启动 Tesla USB Root.bat          # Windows 双击启动器（打开 U 盘 Root 写入标签）
 ├── 启动 车机 Tailscale 入口.command  # macOS 双击启动器（直接打开车机 Tailscale 入口标签）
 ├── 启动 车机 Tailscale 入口.bat      # Windows 双击启动器（直接打开车机 Tailscale 入口标签）
-├── app.py                        # 本地 HTTP 服务 + JSON API（仅 127.0.0.1；--view car 直接打开车机标签）
+├── 启动 车机 Root SSH.command        # macOS 双击启动器（直接打开车机 Root SSH 标签）
+├── 启动 车机 Root SSH.bat            # Windows 双击启动器（直接打开车机 Root SSH 标签）
+├── app.py                        # 本地 HTTP 服务 + JSON API（仅 127.0.0.1；--view usb|car|rootssh 指定默认标签）
 ├── usb_core.py                   # 负载构造、三平台设备枚举与预检、备份索引、提权调用（osascript / UAC / pkexec）
-├── helper.py                     # 特权辅助程序：只操作整盘 N-2 扇区（备份/写入/恢复/回读）；Windows 另有卸载卷子命令
-├── ui/index.html                 # 单文件前端（内联 CSS/JS，无外部依赖）
+├── helper.py                     # 特权辅助程序：只操作整盘 N-2 扇区（备份/写入/恢复/回读/检查）；Windows 另有卸载卷子命令
+├── ui/index.html                 # 单文件前端（内联 CSS/JS，无外部依赖；三个标签：U 盘 Root 写入 / 车机 Tailscale 入口 / 车机 Root SSH）
 ├── car/                          # root 之后的 Tailscale 入口部署包（install.sh / prepare-command.sh / offline-bundle.sh / README.md）
 ├── car_kit.py                    # 车机 Tailscale 入口的 GUI 后端：stage-1 命令生成、离线包构建（纯 Python，跨平台）
-├── docs/screenshots/             # README 界面截图（演示模式）：usb-root.png、car-tailscale.png
+├── rootssh/                      # 车机 Root SSH 资源与说明（catalog.tsv 320 项候选、fixip.template.sh、README.md）
+├── rootssh_kit.py                # Root SSH 通道后端：网卡探测、密钥、fixip.sh、HTTP:8000、反向 SSH:2222、N-2 扇区检查
+├── rootssh_ops.py                # Root SSH 业务层：配置开关 / 自定义命令 / 文件管理 / AI 帮改
+├── rootssh_runtime/              # 运行时生成（已 .gitignore）：密钥、fixip.sh、日志、配置备份、AI 配置、pydeps
+├── docs/screenshots/             # README 界面截图（演示模式）：usb-root / car-tailscale / rootssh-{channel,config,ai}.png
 ├── backups/                      # 运行时生成：每次操作一个目录（original_sector.bin、payload.bin、meta.json）
-└── tests/                        # 单元测试（负载格式、预检、Windows 输出解析、模拟磁盘写入/恢复/API 流程、car 脚本）
+└── tests/                        # 单元测试（负载格式、预检、Windows 输出解析、模拟磁盘写入/恢复/API、car 脚本、RootSSH 通道/业务/API）
 ```
 
 ## 安全设计
@@ -186,6 +260,7 @@ tesla-usb-root/
 - **防重复覆盖**：同一设备（容量 + 目标扇区 + 型号名）存在 `written` 状态的备份时拒绝再次写入，必须先恢复。
 - **授权弹窗**：macOS 通过 `osascript ... with administrator privileges`；Windows 通过 `ShellExecuteExW(runas)` 触发 UAC；Linux 通过 `pkexec`；不保存任何密码。
 - **无法确认布局就不写**：分区偏移缺失 / 读取失败时预检直接失败（宁可拒绝），不会猜测尾部空间。
+- **Root SSH 通道**：本机 `HTTP:8000` 只分发 `/fixip.sh`；反向 SSH `2222` 只接受 `rev` 用户 + 本机生成的 `id_rev` 公钥，端口转发白名单仅 `127.0.0.1:2200/2201`；配置写入仅限内置候选表且写后回读；AI 只能给候选与建议值，写入必须用户确认；所有密钥、日志与 `ai_config.json` 只保存在 `rootssh_runtime/`（已 `.gitignore`）。
 
 ## 运行测试
 
@@ -203,6 +278,7 @@ python3 -m unittest discover -s tests -v     # Windows 上: py -3 -m unittest di
 - Linux 下不自动卸载卷，请先手动 `umount`。
 - 设备需为 512 字节逻辑扇区；4K 原生扇区（4Kn）设备会被预检拒绝。
 - 未在 Windows 实机 U 盘上完成端到端真实写入验证（项目在 macOS 上开发，Windows 分支的枚举解析、提权与 I/O 代码路径由单元测试与代码审查覆盖；首次使用请用专用 U 盘实测）。
+- **车机 Root SSH 通道未在真车固件上验证**：仅在 Debian 容器中模拟车机（`sshd` + 假 `ldvs`/`sdv`）端到端跑通；`asyncssh` 需联网一键安装（装到 `rootssh_runtime/pydeps`）；车机与电脑需同一可互通局域网，换 Wi-Fi 后需重新制作 U 盘；车机重启后需重新插拔 U 盘触发；AI 帮改需要你自己提供 OpenAI 兼容中转，未配置时回落本地关键词匹配。
 
 ## 免责声明
 

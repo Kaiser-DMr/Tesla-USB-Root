@@ -462,6 +462,80 @@ select.text-input{font-family:inherit;font-size:12.5px;appearance:none;cursor:po
 .way-desc code,.side-steps code{font-size:11.5px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;color:#dbe2ee}
 .way .vcode{margin-top:0}
 
+/* ---------- car / root ssh view ---------- */
+.rs-top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);margin-bottom:18px}
+.rs-subtabs{display:flex;flex-wrap:wrap;gap:5px}
+.rs-subtab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:600 12.5px/1 inherit;font-family:inherit;padding:9px 12px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;white-space:nowrap}
+.rs-subtab:hover{color:#fff;background:rgba(255,255,255,.045)}
+.rs-subtab.active{color:#fff;background:linear-gradient(180deg,rgba(109,179,255,.22),rgba(109,179,255,.08));border-color:rgba(109,179,255,.4)}
+.rs-status-pills{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.rs-dot{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#c2cbda;border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:rgba(255,255,255,.025);white-space:nowrap}
+.rs-dot i{width:7px;height:7px;border-radius:50%;background:#5b6575;flex:none}
+.rs-dot.on{border-color:rgba(47,209,115,.35);background:var(--green-soft);color:#82e8ad}
+.rs-dot.on i{background:var(--green);box-shadow:0 0 0 3px rgba(47,209,115,.15)}
+.rs-dot.warn{border-color:rgba(255,178,36,.38);background:var(--amber-soft);color:#ffc65c}
+.rs-dot.warn i{background:var(--amber)}
+.rs-dot.off{color:#8d97a8}
+.rs-info{font-size:12px;color:var(--muted);line-height:1.75;margin-top:10px;word-break:break-word}
+.rs-info code{font-size:11.5px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;color:#dbe2ee;word-break:break-all}
+.rs-form-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.rs-form-row .field{flex:1 1 240px;margin-bottom:0}
+.rs-form-actions{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:1px}
+.rs-svc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(0,0,0,.18);font-size:12.5px;margin-bottom:8px}
+.rs-svc:last-child{margin-bottom:0}
+.rs-svc b{font-weight:600;display:flex;align-items:center;gap:7px}
+.rs-svc code{font-size:11px;color:var(--muted)}
+.rs-log{font:500 11px/1.75 var(--mono);color:#93a0b5;background:#07090d;border:1px solid var(--line-soft);border-radius:11px;padding:10px 12px;max-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.rs-empty{padding:18px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:12px;line-height:1.7}
+.rs-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.rs-toolbar .text-input{width:auto;flex:1 1 150px;padding:8px 10px;font-size:12px;min-width:120px}
+.rs-toolbar .text-input.rs-short{flex:0 1 150px}
+.rs-toolbar select.text-input{padding-right:26px}
+.rs-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+.rs-check input{accent-color:var(--red);margin:0}
+.rs-table-wrap{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:470px;background:var(--inset)}
+.rs-table{width:100%;border-collapse:collapse;font-size:12px}
+.rs-table th{position:sticky;top:0;background:#141821;z-index:1;text-align:left;padding:9px 10px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
+.rs-table td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.rs-table tbody tr{cursor:pointer}
+.rs-table tbody tr:hover{background:rgba(255,255,255,.03)}
+.rs-table tbody tr.sel{background:rgba(232,33,39,.12)}
+.rs-key{font:500 11.5px/1.5 var(--mono);color:#dbe4f0;word-break:break-all}
+.rs-desc{color:#b6c0d0;line-height:1.55}
+.rs-val{font:600 11.5px/1.5 var(--mono);color:#8fe0b0;word-break:break-word}
+.rs-val.changed{color:#ffc65c}
+.rs-val.off{color:#ff9a9e}
+.rs-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.rs-terminal{min-height:270px;max-height:460px;overflow:auto;background:#07090d;border:1px solid var(--line);border-radius:13px;padding:12px 14px;font:500 12px/1.75 var(--mono);color:#dde5f1;white-space:pre-wrap;word-break:break-word;margin-top:12px}
+.rs-terminal .t-cmd{color:#7fe3a5}
+.rs-terminal .t-err{color:#ff9a9e}
+.rs-terminal .t-dim{color:#6b778c}
+.rs-files-grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px;margin-top:12px}
+.rs-filelist{border:1px solid var(--line);border-radius:12px;background:var(--inset);overflow:auto;max-height:470px;min-height:300px}
+.rs-file{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line-soft);cursor:pointer;font-size:12px;transition:background .12s ease}
+.rs-file:hover{background:rgba(255,255,255,.04)}
+.rs-file.sel{background:rgba(232,33,39,.14)}
+.rs-file .ic{color:#93a2b8;flex:none}
+.rs-file.dir .ic{color:#ffc65c}
+.rs-file-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.4 var(--mono);color:#dbe3ef}
+.rs-file-size{color:var(--dim);font:500 11px/1 var(--mono);flex:none}
+.rs-editor{width:100%;min-height:390px;max-height:520px;resize:vertical;background:#07090d;border:1px solid var(--line);border-radius:12px;color:#e2e8f3;font:500 12px/1.7 var(--mono);padding:12px;outline:none;display:block}
+.rs-editor:focus{border-color:rgba(232,33,39,.5);box-shadow:0 0 0 3px rgba(232,33,39,.1)}
+.rs-ai-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rs-ai-grid .field{margin-bottom:0}
+.rs-cands{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rs-cand{display:grid;grid-template-columns:22px minmax(0,1.4fr) minmax(110px,.65fr);gap:10px;align-items:start;border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.018)}
+.rs-cand:hover{border-color:#2f3a4e}
+.rs-cand input[type=checkbox]{margin:3px 0 0;accent-color:var(--red);width:15px;height:15px}
+.rs-cand b{font:600 12px/1.5 var(--mono);color:#e3e9f3;word-break:break-all}
+.rs-cand p{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+.rs-cand .rs-cand-reason{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.55}
+.rs-cand .text-input{padding:6px 8px;font-size:11.5px}
+.rs-ai-result{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--inset);padding:10px 12px;font:500 11.5px/1.8 var(--mono);color:#aeb9cb;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.rs-ai-result .ok{color:#7fe3a5}
+.rs-ai-result .fail{color:#ff9a9e}
+.rs-code-out{margin-top:12px;white-space:pre-wrap;word-break:break-word;background:#07090d;border:1px solid var(--line-soft);border-radius:11px;padding:10px 12px;font:500 11.5px/1.75 var(--mono);color:#aab6c9;max-height:240px;overflow:auto}
+
 /* ---------- responsive ---------- */
 @media (max-width:1220px){
   .grid,.grid-car{grid-template-columns:1fr}
@@ -471,6 +545,11 @@ select.text-input{font-family:inherit;font-size:12.5px;appearance:none;cursor:po
 @media (max-width:720px){
   .tabs{width:100%}
   .tab{flex:1;justify-content:center;padding:10px 10px;font-size:12.5px}
+  .rs-files-grid,.rs-ai-grid{grid-template-columns:1fr}
+  .rs-cand{grid-template-columns:22px minmax(0,1fr)}
+  .rs-cand .rs-cand-val{grid-column:2}
+  .rs-subtab{flex:1 1 auto;justify-content:center}
+  .rs-top{padding:10px}
   .bundle-grid{grid-template-columns:1fr}
   .field-row{flex-direction:column;gap:0}
   .field-row .grow,.field-row .host{width:100%}
@@ -529,6 +608,7 @@ select.text-input{font-family:inherit;font-size:12.5px;appearance:none;cursor:po
   <nav class="tabs" id="viewTabs">
     <button type="button" class="tab active" data-action="switch-tab" data-tab="usb" id="tabUsb"><span class="ic" id="tabUsbIc"></span><span>U 盘 Root 写入</span></button>
     <button type="button" class="tab" data-action="switch-tab" data-tab="car" id="tabCar"><span class="ic" id="tabCarIc"></span><span>车机 Tailscale 入口</span><span class="tab-badge">GUI</span></button>
+    <button type="button" class="tab" data-action="switch-tab" data-tab="rootssh" id="tabRootSsh"><span class="ic" id="tabRootSshIc"></span><span>车机 Root SSH</span><span class="tab-badge">NEW</span></button>
   </nav>
 
   <section id="viewUsb">
@@ -745,8 +825,225 @@ exit</code><button type="button" class="copy-btn" data-action="copy" data-label=
     </div>
   </section>
 
+  <section id="viewRoot" class="hidden">
+    <div class="rs-top">
+      <nav class="rs-subtabs" id="rsSubtabs">
+        <button type="button" class="rs-subtab active" data-action="rs-sub" data-sub="channel">① U 盘 / SSH 通道</button>
+        <button type="button" class="rs-subtab" data-action="rs-sub" data-sub="config">② 车机配置开关</button>
+        <button type="button" class="rs-subtab" data-action="rs-sub" data-sub="cmd">③ 自定义命令</button>
+        <button type="button" class="rs-subtab" data-action="rs-sub" data-sub="files">④ 文件管理</button>
+        <button type="button" class="rs-subtab" data-action="rs-sub" data-sub="ai">⑤ AI 帮改</button>
+      </nav>
+      <div class="rs-status-pills" id="rsStatusPills"></div>
+    </div>
+
+    <div id="rsPanelChannel" class="rs-panel">
+      <div class="grid-car">
+        <div class="col-main">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="step">1</span><div><h2>电脑网络</h2><p>车机需要和电脑在同一个可互通的 Wi-Fi；选与车机同网段的网卡</p></div></div>
+              <button type="button" class="btn ghost sm" data-action="rs-refresh-nics" id="rsNicRefreshBtn">刷新网卡</button>
+            </div>
+            <div class="field">
+              <span>选择网卡 <em>默认路由所在私网网卡会标记为「首选」</em></span>
+              <select id="rsNic" class="text-input"></select>
+            </div>
+            <div id="rsNicInfo" class="rs-info"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="step">2</span><div><h2>专用 U 盘</h2><p>只写整盘 N-2 扇区，不清空盘内文件；需满足 512B 扇区 / MBR / 尾部未分配</p></div></div>
+              <button type="button" class="btn ghost sm" data-action="rs-refresh-disks" id="rsDiskRefreshBtn">刷新 U 盘</button>
+            </div>
+            <div class="field">
+              <span>选择 U 盘 <em>与「U 盘 Root 写入」共用同一份设备预检与备份记录</em></span>
+              <select id="rsDisk" class="text-input"></select>
+            </div>
+            <div id="rsDiskInfo" class="rs-info"></div>
+            <div class="rs-actions">
+              <button type="button" class="btn ghost sm" data-action="rs-inspect" id="rsInspectBtn">扇区检查</button>
+              <button type="button" class="btn ghost sm" data-action="rs-restore" id="rsRestoreBtn">恢复 U 盘原扇区</button>
+            </div>
+            <div id="rsInspectBox" class="rs-code-out hidden"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="step">3</span><div><h2>一键操作</h2><p>一键制作 = 启动 HTTP / 反向 SSH 服务 + 把触发命令写入所选 U 盘（写入时弹管理员授权）</p></div></div>
+            </div>
+            <div class="rs-actions">
+              <button type="button" class="btn primary" data-action="rs-make" id="rsMakeBtn">一键制作 U 盘并启动 SSH</button>
+              <button type="button" class="btn ghost" data-action="rs-start" id="rsStartBtn">只启动 SSH 通道</button>
+              <button type="button" class="btn ghost" data-action="rs-terminal" id="rsTerminalBtn">进入 Root SSH</button>
+              <button type="button" class="btn ghost" data-action="rs-stop" id="rsStopBtn">停止后台服务</button>
+            </div>
+            <div id="rsOpStatus" class="rs-info"></div>
+            <div class="rs-info">用法：插好专用 U 盘 → 点「一键制作 U 盘并启动 SSH」→ 把 U 盘插到车机 USB 口，等 3~5 秒再拔出 → 状态栏「车机隧道 2200：已连通」后点「进入 Root SSH」，或直接使用 ②~⑤ 页。换 Wi-Fi 后需要重新制作 U 盘。</div>
+          </section>
+        </div>
+        <aside class="col-side">
+          <section class="card">
+            <div class="card-head"><div class="card-title"><h2 class="sm-h"><span class="ic" id="rsSvcIc"></span>服务状态</h2></div><button type="button" class="btn ghost xs" data-action="rs-check">检查状态</button></div>
+            <div id="rsSvcBox"></div>
+            <div id="rsDepsBox" style="margin-top:12px"></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><div class="card-title"><h2 class="sm-h"><span class="ic" id="rsSshIc"></span>Root SSH 命令</h2></div><button type="button" class="btn ghost xs" data-action="copy" data-label="SSH 命令" id="rsSshCopyBtn">复制</button></div>
+            <div class="vcode"><code id="rsSshCmd"></code></div>
+            <div class="rs-info">隧道连通后可在本机终端直接执行上面的命令（需要本机有 <code>ssh</code> 客户端，使用本工具生成的 <code>id_tesla</code> 私钥）。</div>
+          </section>
+          <section class="card">
+            <div class="card-head"><div class="card-title"><h2 class="sm-h"><span class="ic" id="rsLogIc"></span>运行日志</h2></div><button type="button" class="btn ghost xs" data-action="rs-clear-logs">清空</button></div>
+            <div id="rsLogBox" class="rs-log"></div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div id="rsPanelConfig" class="rs-panel hidden">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">2</span><div><h2>车机配置开关</h2><p>SSH 通道连通后自动读取车机全量配置表（ldvs）并生成可改开关；写入走 sdv 并回读校验</p></div></div>
+          <span class="tag" id="rsCfgStatus">尚未读取</span>
+        </div>
+        <div class="rs-toolbar">
+          <input id="rsCfgSearch" class="text-input" type="search" placeholder="搜索键名 / 中文说明 / 模块" autocomplete="off" spellcheck="false">
+          <select id="rsCfgKind" class="text-input rs-short"><option value="">全部类别</option></select>
+          <select id="rsCfgMod" class="text-input rs-short"><option value="">全部模块</option></select>
+          <label class="rs-check"><input type="checkbox" id="rsCfgOnlyChanged"> 只看已改动</label>
+          <button type="button" class="btn ghost sm" data-action="rs-cfg-refresh" id="rsCfgRefreshBtn">重新读取</button>
+          <span class="count" id="rsCfgCount">0 / 0</span>
+        </div>
+        <div class="rs-table-wrap">
+          <table class="rs-table">
+            <thead><tr><th style="width:46px">可改</th><th style="width:27%">原始键名</th><th style="width:112px">当前值</th><th>中文说明</th><th style="width:92px">模块</th></tr></thead>
+            <tbody id="rsCfgBody"></tbody>
+          </table>
+        </div>
+        <div id="rsCfgDetail" class="rs-info">选中上方任意一项，即可改值 / 还原 / 导出。</div>
+        <div class="rs-actions">
+          <button type="button" class="btn primary sm" data-action="rs-cfg-on" id="rsCfgOnBtn">✓ 打开 (true)</button>
+          <button type="button" class="btn ghost sm" data-action="rs-cfg-off" id="rsCfgOffBtn">关闭 (false)</button>
+          <input id="rsCfgVal" class="text-input" style="width:190px;padding:8px 10px;font-size:12px" placeholder="自定义值，如 en_US / 数字" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn ghost sm" data-action="rs-cfg-write-custom" id="rsCfgWriteBtn">写入此值</button>
+          <button type="button" class="btn ghost sm" data-action="rs-cfg-restore" id="rsCfgRestoreBtn">还原此项初读值</button>
+          <button type="button" class="btn ghost sm" data-action="rs-cfg-restore-all" id="rsCfgRestoreAllBtn">一键还原初读值</button>
+          <button type="button" class="btn ghost sm" data-action="rs-cfg-export" id="rsCfgExportBtn">导出 CSV</button>
+          <button type="button" class="btn ghost sm" data-action="rs-cfg-probe" id="rsCfgProbeBtn">探测 sdv / ldvs</button>
+        </div>
+        <div class="rs-info">写入前自动把旧值记到 <code>rootssh_runtime/backups/config_changes.csv</code>，初读值保存在 <code>initial_config.json</code>；部分派生开关重启后可能自动恢复。车机离线时只能浏览内置默认值，不能写入。</div>
+        <div id="rsCfgProbeOut" class="rs-code-out hidden"></div>
+      </section>
+    </div>
+
+    <div id="rsPanelCmd" class="rs-panel hidden">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">3</span><div><h2>自定义命令</h2><p>输入任意单行 Linux 命令，按 Enter 或点「发送」通过 SSH 在车机上执行，输出 / 报错实时显示</p></div></div>
+          <span class="tag" id="rsCmdStatus">空闲</span>
+        </div>
+        <div class="rs-toolbar" style="margin-bottom:8px">
+          <span class="muted" style="font-size:12px">快捷填入：</span>
+          <button type="button" class="btn ghost xs" data-action="rs-cmd-fill" data-cmd="cat /proc/version">系统信息</button>
+          <button type="button" class="btn ghost xs" data-action="rs-cmd-fill" data-cmd="df -h">磁盘空间</button>
+          <button type="button" class="btn ghost xs" data-action="rs-cmd-fill" data-cmd="cat /proc/meminfo | head -20">内存信息</button>
+          <button type="button" class="btn ghost xs" data-action="rs-cmd-fill" data-cmd="/usr/local/bin/ldvs | head -n 30">配置表</button>
+          <button type="button" class="btn ghost xs" data-action="rs-cmd-fill" data-cmd="uptime; uname -a">运行时间 / 内核</button>
+          <button type="button" class="btn ghost xs" data-action="rs-cmd-fill" data-cmd="ls -la /home/tesla">查看 /home/tesla</button>
+        </div>
+        <div class="rs-form-row">
+          <label class="field"><span>命令（单行，经隧道在车机上执行）</span><input id="rsCmdInput" class="text-input" type="text" spellcheck="false" autocomplete="off" placeholder="例如：cat /proc/version"></label>
+          <div class="rs-form-actions">
+            <button type="button" class="btn primary" data-action="rs-cmd-send" id="rsCmdSend">发送 (Enter)</button>
+            <button type="button" class="btn ghost" data-action="rs-cmd-stop" id="rsCmdStop" disabled>停止</button>
+            <button type="button" class="btn ghost" data-action="rs-cmd-clear" id="rsCmdClear">清屏</button>
+          </div>
+        </div>
+        <pre id="rsCmdOut" class="rs-terminal"></pre>
+        <div class="rs-info">↑ / ↓ 可翻命令历史；通道未连通时会提示 ssh 报错，请先在「① U 盘 / SSH 通道」启动服务并完成 U 盘触发。单条命令默认 120 秒超时。</div>
+      </section>
+    </div>
+
+    <div id="rsPanelFiles" class="rs-panel hidden">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">4</span><div><h2>文件管理</h2><p>浏览 / 编辑 / 下载 / 上传车机文件（需隧道连通）；保存前自动生成 .bak 备份</p></div></div>
+          <span class="tag" id="rsFilesStatus">未读取</span>
+        </div>
+        <div class="rs-toolbar" style="margin-bottom:0">
+          <button type="button" class="btn ghost sm" data-action="rs-files-up">↑ 上一级</button>
+          <button type="button" class="btn ghost sm" data-action="rs-files-refresh">刷新</button>
+          <input id="rsFilesPath" class="text-input" type="text" spellcheck="false" autocomplete="off" value="/home/tesla" placeholder="/home/tesla">
+          <button type="button" class="btn ghost sm" data-action="rs-files-go">前往</button>
+          <button type="button" class="btn ghost sm" data-action="rs-files-download" id="rsFilesDownload">导出选中</button>
+          <button type="button" class="btn ghost sm" data-action="rs-files-upload-click" id="rsFilesUpload">上传文件…</button>
+          <input id="rsFileInput" type="file" class="hidden">
+        </div>
+        <div class="rs-files-grid">
+          <div>
+            <div id="rsFileList" class="rs-filelist"><div class="rs-empty">双击目录进入 / 双击文件打开；单击选中后可导出</div></div>
+          </div>
+          <div>
+            <textarea id="rsFileEditor" class="rs-editor" spellcheck="false" placeholder="双击左侧文件后在此编辑（文本文件，上限 1 MB）"></textarea>
+            <div class="rs-actions" style="margin-top:10px">
+              <button type="button" class="btn primary sm" data-action="rs-files-save" id="rsFilesSave" disabled>保存（先备份 .bak）</button>
+              <button type="button" class="btn ghost sm" data-action="rs-files-revert" id="rsFilesRevert" disabled>还原 .bak</button>
+              <span id="rsFilesOpened" class="rs-info" style="margin-top:0">未打开文件</span>
+            </div>
+          </div>
+        </div>
+        <div id="rsFilesInfo" class="rs-info"></div>
+      </section>
+    </div>
+
+    <div id="rsPanelAi" class="rs-panel hidden">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">5</span><div><h2>AI 帮改</h2><p>用你自己的 OpenAI 兼容 API 中转。AI 只从内置 320 项候选里挑可改项，写入仍走车机 sdv 并回读校验；车机离线时不能写入</p></div></div>
+          <span class="tag" id="rsAiSource">未匹配</span>
+        </div>
+        <div class="rs-ai-grid">
+          <label class="field"><span>中转地址 <em>OpenAI 兼容 /v1</em></span><input id="rsAiBase" class="text-input" type="url" spellcheck="false" autocomplete="off" placeholder="https://你的中转/v1"></label>
+          <label class="field"><span>API Key <em>只保存在本机</em></span><input id="rsAiKey" class="text-input" type="password" spellcheck="false" autocomplete="new-password" placeholder="sk-…"></label>
+          <label class="field"><span>模型</span><input id="rsAiModel" class="text-input" type="text" spellcheck="false" autocomplete="off" placeholder="例如 gpt-4o-mini / deepseek-chat"></label>
+        </div>
+        <div class="rs-actions" style="margin-top:10px">
+          <button type="button" class="btn ghost sm" data-action="rs-ai-save" id="rsAiSaveBtn">保存配置</button>
+          <button type="button" class="btn ghost sm" data-action="rs-ai-test" id="rsAiTestBtn">测试连接</button>
+          <button type="button" class="btn ghost sm" data-action="rs-ai-demo">填入示例</button>
+          <span id="rsAiCfgState" class="rs-info" style="margin-top:0"></span>
+        </div>
+        <div style="height:14px"></div>
+        <div class="rs-form-row">
+          <label class="field"><span>需求 <em>不配置 AI 也能用本地关键词匹配</em></span><input id="rsAiQuery" class="text-input" type="text" spellcheck="false" autocomplete="off" placeholder="例如：摄像头实时查看 / 改成英文 / 语音助手"></label>
+          <div class="rs-form-actions">
+            <button type="button" class="btn primary" data-action="rs-ai-match" id="rsAiMatchBtn">匹配候选</button>
+          </div>
+        </div>
+        <div class="rs-toolbar" style="margin-top:8px;margin-bottom:0">
+          <span class="muted" style="font-size:12px">快捷：</span>
+          <button type="button" class="btn ghost xs" data-action="rs-ai-quick" data-q="摄像头实时查看">摄像头实时查看</button>
+          <button type="button" class="btn ghost xs" data-action="rs-ai-quick" data-q="把语言改成英文">改成英文</button>
+          <button type="button" class="btn ghost xs" data-action="rs-ai-quick" data-q="语音助手">语音助手</button>
+          <button type="button" class="btn ghost xs" data-action="rs-ai-quick" data-q="智能召唤">召唤</button>
+        </div>
+        <div id="rsAiNotice" class="rs-info"></div>
+        <div id="rsAiCands" class="rs-cands"></div>
+        <div class="rs-actions">
+          <button type="button" class="btn primary sm" data-action="rs-ai-write" id="rsAiWriteBtn" disabled>确认写入（选中项）</button>
+          <button type="button" class="btn ghost sm" data-action="rs-ai-select-all" id="rsAiSelectAllBtn" disabled>全选 / 取消</button>
+          <span id="rsAiCount" class="rs-info" style="margin-top:0"></span>
+        </div>
+        <div id="rsAiResult" class="rs-ai-result hidden"></div>
+        <div class="rs-info">建议值按类型推断（语言类 → <code>en_US</code>，禁用类 → <code>false</code>，其余 → <code>true</code>），可在每项右侧手动修改后再写入；写入前会弹出确认并记录原值，失败时会显示回读结果。</div>
+      </section>
+    </div>
+  </section>
+
   <footer class="foot">
-    <div>本工具仅在本机运行，界面只监听 <code>127.0.0.1</code>；不联网、不上传任何数据。所有写入仅针对整盘 <code>N-2</code> 扇区。</div>
+    <div>本工具仅在本机运行，界面只监听 <code>127.0.0.1</code>；除「安装 asyncssh」下载依赖与「AI 帮改」访问你配置的中转外，不联网、不上传数据。所有 U 盘写入仅针对整盘 <code>N-2</code> 扇区。</div>
     <div>思路来源：<code>github.com/Kaiser-DMr/Tesla-CMD</code> · 请遵守当地法律法规，仅用于自有设备与授权安全研究。</div>
   </footer>
 </main>
@@ -769,12 +1066,31 @@ exit</code><button type="button" class="copy-btn" data-action="copy" data-label=
  * ------------------------------------------------------------------ */
 const IS_FILE = location.protocol === "file:";
 const DEMO = IS_FILE || new URLSearchParams(location.search).get("demo") === "1";
-/* 支持用 ?view=car 或 #car 直接打开「车机 Tailscale 入口」标签（启动器 / 书签 / 快捷方式用） */
+/* 支持用 ?view=car / ?view=rootssh 或 #car / #rootssh 直接打开对应标签（启动器 / 书签 / 快捷方式用） */
 const INITIAL_VIEW = (() => {
   const q = (new URLSearchParams(location.search).get("view") || "").toLowerCase();
   const h = String(location.hash || "").replace(/^#\/?/, "").toLowerCase();
-  return (q === "car" || h === "car") ? "car" : "usb";
+  const v = q || h;
+  if (v === "car") return "car";
+  if (v === "rootssh" || v === "ssh" || v === "root") return "rootssh";
+  return "usb";
 })();
+const RS_DEMO_CATALOG = [
+  ["FEATURE_CamViewerServiceEnabled", "功能开关", "娱乐/媒体", "摄像头实时查看服务", "false"],
+  ["FEATURE_assistantLanguages", "功能开关", "语音/助手", "语音助手语言列表", "[AmericanEnglish,ChineseMandarin,English]"],
+  ["FEATURE_assistantEnabledByDefault", "功能开关", "语音/助手", "语音助手默认开启", "true"],
+  ["FEATURE_assistantVoice", "功能开关", "语音/助手", "语音助手音色", "Default"],
+  ["FEATURE_actuallySmartSummonEnabled", "功能开关", "智驾/安全", "真智能召唤（ASS）", "true"],
+  ["FEATURE_cameraEnabled", "功能开关", "智驾/安全", "摄像头", "true"],
+  ["FEATURE_cabinCameraDisabled", "功能开关", "智驾/安全", "禁用座舱摄像头", "false"],
+  ["FEATURE_disableEngVoiceRecUploads", "功能开关", "语音/助手", "禁用英文语音识别上传", "false"],
+  ["FEATURE_LimitAutoJoinRssi", "功能开关", "网络/连接", "限制自动加入 Wi-Fi 的信号强度", "true"],
+  ["FEATURE_LowPriorityNetworks", "功能开关", "网络/连接", "低优先级无线网络", "false"],
+  ["FEATURE_PIIUserConsents", "功能开关", "系统/其它", "个人隐私信息授权", "false"],
+  ["FEATURE_NavAutoRoute", "功能开关", "导航/能源", "导航自动路线规划", "true"],
+  ["FEATURE_SentryMode", "功能开关", "智驾/安全", "哨兵模式", "true"],
+  ["FEATURE_SeatHeaterAuto", "功能开关", "车身/舒适", "座椅加热自动", "false"],
+];
 const DEFAULT_CMD = '/bin/sh -c "printf usb-cmd-ok >/run/usb-cmd-marker"';
 const SIG = "Intel Raid ISM Cfg Sig. ";          // 24 字节（末尾一个空格）
 const PREFIX = SIG + "\n" + "E:REMOVE_CMD=";      // 38 字节
@@ -809,6 +1125,29 @@ const S = {
     prep: null, prepSeq: 0, prepDebounce: null, job: null, jobTimer: null, demoJobTimer: null,
     result: null, artifacts: [], arch: "amd64", version: "1.106.6",
   },
+  rs: {
+    state: null, loaded: false, sub: "channel", nicIp: "", diskId: "", diskSig: "", nicSig: "",
+    pollTimer: null, pollBusy: false, opBusy: false, opText: "", logLocal: [],
+    cfg: {
+      loaded: false, loading: false, items: [], tunnel: false, offline: true, error: "",
+      changed: 0, total: 0, initialSaved: false, selectedKey: "", search: "", kind: "", module: "",
+      onlyChanged: false, status: "", probe: "", backupDir: "",
+    },
+    cmd: {
+      jobId: null, output: "", display: "", running: false, state: "idle", rc: null,
+      history: [], hpos: 0, timer: null, lastError: "",
+    },
+    files: {
+      path: "/home/tesla", entries: [], selected: "", opened: null, original: "", content: "",
+      dirty: false, status: "", loading: false, info: "", backup: "",
+    },
+    ai: {
+      base_url: "", api_key: "", model: "", has_key: false, key_hint: "", formLoaded: false,
+      query: "", candidates: [], loading: false, notice: "", source: "", result: [], error: "",
+      busy: false,
+    },
+    demoCmd: null, demoFiles: null, demoUsbWritten: false, demoCfgInit: false,
+  },
 };
 
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -838,6 +1177,11 @@ const ICONS = {
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3"/><path d="M17 6l3 2.5"/><path d="M14.5 8.5 17 11"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+  upload: '<path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  download: '<path d="M12 4v12"/><path d="M8 12l4 4 4-4"/><path d="M4 18v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  save: '<path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/>',
+  play: '<path d="M7 4l13 8-13 8V4z" fill="currentColor" stroke="none"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
   dot: '<circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>',
 };
 
@@ -1455,6 +1799,17 @@ function renderModal() {
   if (!S.modal) { root.innerHTML = ""; document.body.classList.remove("modal-open"); return; }
   document.body.classList.add("modal-open");
 
+  if (S.modal.type === "rs-confirm") {
+    const m = S.modal;
+    root.innerHTML =
+      '<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">' +
+        '<div class="modal-head"><div class="modal-ic ' + (m.danger ? "red" : "amber") + '">' + ic(m.icon || "alert", 20) + '</div><div><h3>' + esc(m.title || "确认操作") + '</h3><p>' + esc(m.desc || "") + '</p></div></div>' +
+        (m.bodyHtml || "") +
+        '<div class="modal-foot"><button type="button" class="btn ghost" data-action="modal-close">取消</button><button type="button" class="btn primary" data-action="rs-confirm-ok">' + ic(m.icon || "check", 15) + " " + esc(m.confirmLabel || "确认") + "</button></div>" +
+      "</div></div>";
+    return;
+  }
+
   if (S.modal.type === "write") {
     const dev = getSelected();
     const pv = S.preview;
@@ -1652,25 +2007,27 @@ function syncViewInUrl(tab) {
   try {
     const u = new URL(location.href);
     u.searchParams.delete("view");
-    if (tab === "car") u.searchParams.set("view", "car");
-    if (u.hash === "#car" || u.hash === "#usb" || u.hash === "#/car" || u.hash === "#/usb") u.hash = "";
+    if (tab === "car" || tab === "rootssh") u.searchParams.set("view", tab);
+    if (/^#\/?(usb|car|rootssh|ssh|root)$/i.test(u.hash || "")) u.hash = "";
     history.replaceState(null, "", u.pathname + u.search + u.hash);
   } catch (e) { /* 地址栏同步失败不影响使用 */ }
 }
 
 function switchTab(tab) {
-  if (tab !== "usb" && tab !== "car") return;
+  if (tab !== "usb" && tab !== "car" && tab !== "rootssh") return;
   S.tab = tab;
   syncViewInUrl(tab);
   $$("#viewTabs .tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  const usb = $("#viewUsb"), car = $("#viewCar");
+  const usb = $("#viewUsb"), car = $("#viewCar"), root = $("#viewRoot");
   if (usb) usb.classList.toggle("hidden", tab !== "usb");
   if (car) car.classList.toggle("hidden", tab !== "car");
+  if (root) root.classList.toggle("hidden", tab !== "rootssh");
   window.scrollTo(0, 0);
   if (tab === "car") {
     renderCarCmd(); renderCarInstallHelp(); renderCarAfter(); renderCarArtifacts(); renderCarBundle();
     if (!S.car.prep) carRunPrepare();
   }
+  if (tab === "rootssh") rsOnShow(); else rsOnHide();
 }
 
 function demoStage1(url, key, hostname) {
@@ -1961,8 +2318,1890 @@ function initCarView() {
 }
 
 /* ------------------------------------------------------------------ *
- * 演示数据（file:// 静态预览或 ?demo=1）
+ * 车机 Root SSH（U 盘 / SSH 通道、配置开关、自定义命令、文件管理、AI 帮改）
  * ------------------------------------------------------------------ */
+function rsApi(path, body) {
+  if (S.demo) return demoRsApi(path, body);
+  return api(path, body);
+}
+function rsState() { return S.rs.state || {}; }
+function rsLog(msg) {
+  const t = new Date().toTimeString().slice(0, 8);
+  S.rs.logLocal.push(t + " [本机] " + msg);
+  if (S.rs.logLocal.length > 80) S.rs.logLocal.shift();
+  rsRenderLog();
+}
+function rsTunnelUp() { const s = rsState(); return !!(s.tunnel && s.tunnel.up); }
+function rsActiveBackup(dev) {
+  return findActiveFor(dev);
+}
+function rsBoolSame(a, b) {
+  const norm = (x) => ["true", "1", "on", "yes", "开"].indexOf(String(x == null ? "" : x).trim().toLowerCase()) >= 0;
+  return norm(a) === norm(b);
+}
+function rsSuggestValue(key, desc) {
+  const k = String(key || "").toLowerCase(), d = String(desc || "");
+  if (k.indexOf("lang") >= 0 || d.indexOf("语言") >= 0) return "en_US";
+  if (k.indexOf("disable") === 0 || k.indexOf("disabled") >= 0 || d.indexOf("禁用") === 0) return "false";
+  return "true";
+}
+function rsValText(v) {
+  const s = String(v == null ? "" : v);
+  const l = s.toLowerCase();
+  if (l === "true" || l === "1") return "开 (true)";
+  if (l === "false" || l === "0") return "关 (false)";
+  return s || "—";
+}
+function rsShortVal(v, n) {
+  const s = rsValText(v);
+  return s.length > (n || 24) ? s.slice(0, n || 24) + "…" : s;
+}
+function rsTriggerCmd(ip) {
+  const port = rsState().http_port || 8000;
+  return "/bin/sh -c 'for H in " + ip + "; do curl -fsS -m 3 -o /home/tesla/fixip.sh http://$H:" + port + "/fixip.sh && break; done; chmod 755 /home/tesla/fixip.sh && sh /home/tesla/fixip.sh'";
+}
+function rsJoinPath(dir, name) {
+  if (name.charAt(0) === "/") return name;
+  return dir === "/" ? "/" + name : String(dir).replace(/\/+$/, "") + "/" + name;
+}
+function rsH(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function rsDownload(filename, content, isB64) {
+  let blob;
+  if (isB64) {
+    const bin = atob(content);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    blob = new Blob([bytes]);
+  } else {
+    blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename || "download.bin";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function rsBufToB64(u8) {
+  let s = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < u8.length; i += chunk) {
+    s += String.fromCharCode.apply(null, u8.subarray(i, Math.min(u8.length, i + chunk)));
+  }
+  return btoa(s);
+}
+
+function rsInitState(st) {
+  if (!st || typeof st !== "object") st = {};
+  S.rs.state = st;
+  S.rs.loaded = true;
+  const nics = st.nics || [];
+  if (!S.rs.nicIp || !nics.some((n) => n.ip === S.rs.nicIp)) {
+    S.rs.nicIp = st.primary_ip || (nics[0] && nics[0].ip) || "";
+  }
+  if (!S.rs.diskId || !(S.devices || []).some((d) => d.id === S.rs.diskId)) {
+    const first = (S.devices || []).find((d) => d.eligible) || (S.devices || [])[0];
+    S.rs.diskId = first ? first.id : "";
+  }
+  if (!S.rs.ai.formLoaded) {
+    const ai = st.ai || {};
+    S.rs.ai.base_url = ai.base_url || "";
+    S.rs.ai.model = ai.model || "";
+    S.rs.ai.has_key = !!ai.has_key;
+    S.rs.ai.key_hint = ai.key_hint || "";
+    const b = $("#rsAiBase"), m = $("#rsAiModel");
+    if (b) b.value = S.rs.ai.base_url;
+    if (m) m.value = S.rs.ai.model;
+    S.rs.ai.formLoaded = true;
+  } else if (st.ai) {
+    S.rs.ai.has_key = !!st.ai.has_key;
+    S.rs.ai.key_hint = st.ai.key_hint || "";
+  }
+  rsRenderStatusBits();
+  rsRenderAll();
+}
+
+function rsHandleStatusUpdate(st) {
+  const prevTunnel = rsTunnelUp();
+  S.rs.state = st;
+  const nics = st.nics || [];
+  if (!S.rs.nicIp || !nics.some((n) => n.ip === S.rs.nicIp)) {
+    S.rs.nicIp = st.primary_ip || (nics[0] && nics[0].ip) || "";
+  }
+  if (st.ai) {
+    S.rs.ai.has_key = !!st.ai.has_key;
+    S.rs.ai.key_hint = st.ai.key_hint || "";
+    if (!S.rs.ai.base_url && st.ai.base_url) S.rs.ai.base_url = st.ai.base_url;
+    if (!S.rs.ai.model && st.ai.model) S.rs.ai.model = st.ai.model;
+  }
+  const tunnel = !!(st.tunnel && st.tunnel.up);
+  rsRenderStatusBits();
+  rsRenderChannel();
+  rsRenderAiConfig();
+  if (tunnel !== prevTunnel) {
+    if (tunnel) {
+      rsLog("车机隧道 2200 已连通");
+      toast("车机隧道 2200 已连通，可以进入 Root SSH 或使用配置 / 命令 / 文件 / AI", "success");
+      rsLoadConfig(true);
+      if (S.rs.sub === "files") rsLoadDir(S.rs.files.path);
+    } else {
+      rsLog("车机隧道 2200 已断开");
+      if (S.rs.cfg.loaded) {
+        S.rs.cfg.tunnel = false; S.rs.cfg.offline = true;
+        S.rs.cfg.status = "离线：隧道已断开，显示的是上次读取的数据";
+        rsRenderCfg();
+      }
+    }
+  }
+  if (S.rs.sub === "config" && !S.rs.cfg.loaded && !S.rs.cfg.loading) rsLoadConfig(true);
+}
+
+async function rsRefreshStatus() {
+  if (S.rs.pollBusy) return;
+  S.rs.pollBusy = true;
+  try {
+    const res = await rsApi("/api/rootssh/status");
+    if (res && res.ok !== false) rsHandleStatusUpdate(res);
+  } finally {
+    S.rs.pollBusy = false;
+  }
+}
+
+function rsOnShow() {
+  rsRenderAll();
+  rsRefreshStatus();
+  if (S.rs.pollTimer) clearInterval(S.rs.pollTimer);
+  S.rs.pollTimer = setInterval(() => { if (S.tab === "rootssh" && !S.rs.pollBusy) rsRefreshStatus(); }, 2000);
+  if (S.rs.sub === "config" && !S.rs.cfg.loaded && !S.rs.cfg.loading) rsLoadConfig(true);
+  if (S.rs.sub === "files" && !S.rs.files.entries.length && !S.rs.files.loading) rsLoadDir(S.rs.files.path);
+  if (S.rs.cmd.running) rsEnsureCmdTimer();
+}
+
+function rsOnHide() {
+  if (S.rs.pollTimer) { clearInterval(S.rs.pollTimer); S.rs.pollTimer = null; }
+  if (S.rs.cmd.timer) { clearInterval(S.rs.cmd.timer); S.rs.cmd.timer = null; }
+}
+
+function rsRenderStatusBits() {
+  const st = rsState();
+  const pills = $("#rsStatusPills");
+  if (pills) {
+    const httpUp = !!(st.http && st.http.up);
+    const revUp = !!(st.rev && st.rev.up);
+    const tunUp = !!(st.tunnel && st.tunnel.up);
+    const dep = !!(st.deps && st.deps.asyncssh);
+    pills.innerHTML =
+      '<span class="rs-dot ' + (httpUp ? "on" : "off") + '"><i></i>HTTP ' + (st.http_port || 8000) + '</span>' +
+      '<span class="rs-dot ' + (revUp ? "on" : "off") + '"><i></i>反向 SSH ' + (st.rev_port || 2222) + '</span>' +
+      '<span class="rs-dot ' + (tunUp ? "on" : "off") + '"><i></i>车机隧道 2200：' + (tunUp ? "已连通" : "未连接") + '</span>' +
+      '<span class="rs-dot ' + (dep ? "on" : "warn") + '"><i></i>' + (dep ? "asyncssh 就绪" : "缺少 asyncssh") + '</span>';
+  }
+  const sz = $("#rsSvcBox");
+  if (sz) {
+    const row = (label, up, extra) =>
+      '<div class="rs-svc"><b>' + (up ? ic("checkCircle", 15) : ic("dot", 15)) +
+      '<span style="color:' + (up ? "#82e8ad" : "#9aa4b4") + '">' + label + '</span></b><span class="muted" style="font-size:11.5px">' + (up ? "正常" : (extra || "未启动")) + '</span></div>';
+    const fixip = st.fixip || {};
+    sz.innerHTML =
+      row("HTTP 服务 :" + (st.http_port || 8000), !!(st.http && st.http.up), "未启动") +
+      row("反向 SSH 服务 :" + (st.rev_port || 2222), !!(st.rev && st.rev.up), (st.rev && st.rev.error) || "未启动") +
+      row("车机隧道 127.0.0.1:2200", !!(st.tunnel && st.tunnel.up), "未连接") +
+      '<div class="rs-info" style="margin-top:10px">' +
+        'fixip.sh：' + (fixip.exists ? '<code>' + rsH((fixip.ips || []).join(" ")) + '</code>' + (fixip.mac ? ' · MAC <code>' + rsH(fixip.mac) + '</code>' : '') : '<span class="muted">尚未生成（点「只启动 SSH 通道」或「一键制作」）</span>') +
+      '</div>';
+  }
+  const depsBox = $("#rsDepsBox");
+  if (depsBox) {
+    const d = st.deps || {};
+    if (d.asyncssh) {
+      depsBox.innerHTML = '<div class="rs-info" style="margin-top:0">' + ic("checkCircle", 14) + ' asyncssh <code>' + rsH(d.version || "已安装") + '</code> 已就绪（安装在 <code>rootssh_runtime/pydeps</code>，不污染系统 Python）</div>';
+    } else {
+      depsBox.innerHTML =
+        '<div class="mwarn amber" style="margin-top:0">' + ic("alert", 14) + '<span>缺少可选依赖 <b>asyncssh</b>，无法启动反向 SSH 服务（HTTP:8000 仍可单独工作）。点下方按钮一键安装到本工具目录（约 18 MB，需要网络）。</span></div>' +
+        '<button type="button" class="btn primary sm" data-action="rs-install-deps" id="rsInstallDepsBtn" style="width:100%">' + ic("download", 14) + ' 安装 asyncssh（pip → rootssh_runtime/pydeps）</button>' +
+        '<div class="rs-info">也可以手动执行：<code>' + rsH(d.pip_hint || "python3 -m pip install asyncssh") + '</code></div>';
+    }
+  }
+  const sshCmd = $("#rsSshCmd");
+  if (sshCmd) sshCmd.textContent = st.ssh_command || 'ssh -i "rootssh_runtime/keys/id_tesla" -p 2200 root@127.0.0.1';
+  const copyBtn = $("#rsSshCopyBtn");
+  if (copyBtn) copyBtn.dataset.copy = st.ssh_command || "";
+  rsRenderLog();
+}
+
+function rsSelectedNic() {
+  const nics = rsState().nics || [];
+  return nics.find((n) => n.ip === S.rs.nicIp) || null;
+}
+function rsSelectedDisk() {
+  return (S.devices || []).find((d) => d.id === S.rs.diskId) || null;
+}
+function rsSyncChannelSelects(force) {
+  const st = rsState();
+  const nics = st.nics || [];
+  const nicSig = JSON.stringify(nics.map((n) => [n.name, n.ip, n.mac, n.primary]));
+  const nicSel = $("#rsNic");
+  if (nicSel && (force || nicSig !== S.rs.nicSig)) {
+    S.rs.nicSig = nicSig;
+    if (!nics.length) {
+      nicSel.innerHTML = '<option value="">（未探测到可用网卡）</option>';
+    } else {
+      nicSel.innerHTML = nics.map((n) =>
+        '<option value="' + rsH(n.ip) + '">' + rsH(n.name) + ' · ' + rsH(n.ip) + (n.mac ? " · " + rsH(n.mac) : "") +
+        (n.primary ? "（首选）" : "") + (n.private === false ? "（非私网）" : "") + '</option>'
+      ).join("");
+    }
+  }
+  if (nicSel) nicSel.value = S.rs.nicIp || "";
+
+  const devs = S.devices || [];
+  const diskSig = JSON.stringify(devs.map((d) => [d.id, d.eligible, d.name, d.target_sector, d.total_sectors]));
+  const diskSel = $("#rsDisk");
+  if (diskSel && (force || diskSig !== S.rs.diskSig)) {
+    S.rs.diskSig = diskSig;
+    if (!S.rs.diskId || !devs.some((d) => d.id === S.rs.diskId)) {
+      const first = devs.find((d) => d.eligible) || devs[0];
+      S.rs.diskId = first ? first.id : "";
+    }
+    if (!devs.length) {
+      diskSel.innerHTML = '<option value="">（未检测到外置 USB 设备）</option>';
+    } else {
+      diskSel.innerHTML = devs.map((d) =>
+        '<option value="' + rsH(d.id) + '">' + rsH(d.name) + " · " + rsH(d.size_human) + " · " + rsH(d.id) +
+        (d.eligible ? "" : "（未通过预检）") + '</option>'
+      ).join("");
+    }
+  }
+  if (diskSel) diskSel.value = S.rs.diskId || "";
+}
+
+function rsRenderChannel() {
+  rsSyncChannelSelects(false);
+  const st = rsState();
+  const nic = rsSelectedNic();
+  const nicInfo = $("#rsNicInfo");
+  if (nicInfo) {
+    if (!nic) {
+      nicInfo.innerHTML = st.nics_error ? "探测网卡失败：" + rsH(st.nics_error) : "未探测到可用网卡：请确认电脑已连接 Wi-Fi / 有线网络，然后点「刷新网卡」。";
+    } else {
+      nicInfo.innerHTML =
+        '电脑 IP：<code>' + rsH(nic.ip) + '</code> · MAC：<code>' + rsH(nic.mac || "—") + '</code> · ' +
+        (nic.primary ? '<span class="tag green">首选</span> ' : "") +
+        (nic.private === false ? '<span class="tag amber">非 RFC1918 私网</span>' : "") +
+        '<div style="margin-top:7px">触发命令（将写入 U 盘 N-2 扇区）：</div>' +
+        '<div class="vcode" style="margin-top:6px"><code>' + rsH(rsTriggerCmd(nic.ip)) + '</code></div>' +
+        '<div style="margin-top:6px">多网卡 / VPN 时请选与车机同一 Wi-Fi 的网卡；换 Wi-Fi 后需要重新制作 U 盘。</div>';
+    }
+  }
+  const dev = rsSelectedDisk();
+  const diskInfo = $("#rsDiskInfo");
+  if (diskInfo) {
+    if (!dev) {
+      diskInfo.innerHTML = '未检测到外置 USB 设备。插入专用 U 盘后点「刷新 U 盘」；设备需满足 512 字节逻辑扇区、MBR、尾部未分配空间。';
+    } else {
+      const active = rsActiveBackup(dev);
+      const tags = (dev.checks || []).map((c) =>
+        '<span class="tag ' + (c.ok ? "green" : "red") + '" title="' + rsH(c.detail || "") + '">' + rsH(c.ok ? "✓ " + c.label : "✗ " + c.label) + '</span>'
+      ).join(" ");
+      diskInfo.innerHTML =
+        '型号：<b>' + rsH(dev.name) + '</b> · 节点 <code>' + rsH(dev.node) + '</code> · 容量 ' + rsH(dev.size_human) + '<br>' +
+        '整盘 N = <code>' + fmt(dev.total_sectors) + '</code> · 目标 LBA（N-2）= <code>' + fmt(dev.target_sector) + '</code> · 偏移 <code>' + fmt(dev.target_offset) + ' B</code><br>' +
+        '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center">' + tags + '</div>' +
+        (dev.eligible ? '<div style="margin-top:6px">只写 N-2 的 512 字节，不会清空盘内文件，也不会触碰分区表与分区数据。</div>'
+          : '<div style="margin-top:6px;color:#ff9a9e">未通过预检：' + rsH((dev.reasons || []).join("；")) + '</div>') +
+        (active ? '<div style="margin-top:6px;color:#ffc65c">该 U 盘有一条未恢复的写入记录（' + rsH(formatTime(active.created_at)) + '），可点「恢复 U 盘原扇区」还原。</div>' : '');
+    }
+  }
+  const active = rsActiveBackup(dev);
+  const busy = !!S.rs.opBusy;
+  const setDis = (id, val) => { const el = $(id); if (el) el.disabled = !!val; };
+  setDis("#rsMakeBtn", busy || !nic || !dev || !dev.eligible);
+  setDis("#rsStartBtn", busy || !nic);
+  setDis("#rsStopBtn", busy);
+  setDis("#rsInspectBtn", busy || !dev || !dev.eligible);
+  setDis("#rsRestoreBtn", busy || !dev || !dev.eligible || !active);
+  setDis("#rsNic", busy);
+  setDis("#rsDisk", busy);
+  const op = $("#rsOpStatus");
+  if (op) op.innerHTML = S.rs.opText ? rsH(S.rs.opText) : (rsTunnelUp() ? '车机隧道 2200 已连通，可以点「进入 Root SSH」或直接使用 ②~⑤ 页。' : '提示：先点「一键制作 U 盘并启动 SSH」，再到车机上插拔 U 盘完成触发。');
+  const refreshBtns = ["#rsNicRefreshBtn", "#rsDiskRefreshBtn"];
+  refreshBtns.forEach((id) => { const el = $(id); if (el) el.disabled = busy; });
+}
+
+function rsRenderLog() {
+  const box = $("#rsLogBox");
+  if (!box) return;
+  const st = rsState();
+  const lines = ((st.logs || []).slice()).concat(S.rs.logLocal);
+  lines.sort((a, b) => String(a).slice(0, 8).localeCompare(String(b).slice(0, 8)));
+  box.textContent = lines.length ? lines.slice(-80).join("\n") : "暂无日志";
+  box.scrollTop = box.scrollHeight;
+}
+
+function rsRenderAll() {
+  $$("#rsSubtabs .rs-subtab").forEach((b) => b.classList.toggle("active", b.dataset.sub === S.rs.sub));
+  const panels = { channel: "#rsPanelChannel", config: "#rsPanelConfig", cmd: "#rsPanelCmd", files: "#rsPanelFiles", ai: "#rsPanelAi" };
+  Object.keys(panels).forEach((k) => { const el = $(panels[k]); if (el) el.classList.toggle("hidden", k !== S.rs.sub); });
+  rsRenderStatusBits();
+  rsRenderChannel();
+  if (S.rs.sub === "config") rsRenderCfg();
+  if (S.rs.sub === "cmd") rsCmdRender();
+  if (S.rs.sub === "files") rsRenderFiles();
+  if (S.rs.sub === "ai") rsRenderAi();
+  rsRenderAiConfig();
+}
+
+function rsSetSub(sub) {
+  if (["channel", "config", "cmd", "files", "ai"].indexOf(sub) < 0) return;
+  S.rs.sub = sub;
+  rsRenderAll();
+  if (sub === "config" && !S.rs.cfg.loaded && !S.rs.cfg.loading) rsLoadConfig(false);
+  if (sub === "files" && !S.rs.files.entries.length && !S.rs.files.loading) rsLoadDir(S.rs.files.path);
+  if (sub === "cmd") { const inp = $("#rsCmdInput"); if (inp) inp.focus(); }
+}
+
+/* ---------- ① 通道动作 ---------- */
+async function rsRefreshNics() {
+  const res = await rsApi("/api/rootssh/nics", {});
+  if (res && res.ok) {
+    if (S.rs.state) { S.rs.state.nics = res.nics || []; S.rs.state.primary_ip = res.primary_ip || ""; }
+    const nics = res.nics || [];
+    if (!nics.some((n) => n.ip === S.rs.nicIp)) S.rs.nicIp = res.primary_ip || (nics[0] && nics[0].ip) || "";
+    rsSyncChannelSelects(true);
+    rsRenderChannel();
+    toast("已刷新网卡（" + nics.length + " 个）", "success");
+  } else {
+    toast((res && res.error) || "刷新网卡失败", "error");
+  }
+}
+
+async function rsRefreshDisks() {
+  await refreshDevices(true);
+  S.rs.diskSig = "";
+  rsSyncChannelSelects(true);
+  rsRenderChannel();
+  toast("已刷新 U 盘（" + (S.devices || []).length + " 个外置设备）", "success");
+}
+
+function rsOpenMakeModal() {
+  const nic = rsSelectedNic(), dev = rsSelectedDisk();
+  if (!nic) { toast("请先选择网卡 / 刷新网卡", "error"); return; }
+  if (!dev) { toast("请先插入并选择 U 盘", "error"); return; }
+  if (!dev.eligible) { toast("U 盘未通过预检：" + (dev.reasons || []).join("；"), "error"); return; }
+  const st = rsState();
+  if (!(st.deps && st.deps.asyncssh)) {
+    toast("缺少 asyncssh：请先在右侧「服务状态」里点击「安装 asyncssh」", "error");
+    const deps = $("#rsDepsBox"); if (deps) deps.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const active = rsActiveBackup(dev);
+  if (active) { toast("该 U 盘有一条未恢复的写入记录，请先点「恢复 U 盘原扇区」再写入", "error"); return; }
+  const trig = rsTriggerCmd(nic.ip);
+  S.modal = {
+    type: "rs-confirm", kind: "rs-make", danger: true, icon: "bolt",
+    title: "一键制作 U 盘并启动 SSH？",
+    desc: "会启动 HTTP / 反向 SSH 服务，并把出发命令写入 U 盘整盘 N-2 扇区；写入前自动备份原扇区。",
+    confirmLabel: "确认制作并写入",
+    bodyHtml:
+      '<div class="msum">' +
+        '<div><span>目标 U 盘</span><b>' + rsH(dev.name) + ' <code>' + rsH(dev.node) + '</code></b></div>' +
+        '<div><span>目标扇区</span><b class="red-text">N-2 = ' + fmt(dev.target_sector) + '</b></div>' +
+        '<div><span>电脑网卡</span><b>' + rsH(nic.name) + ' · <code>' + rsH(nic.ip) + '</code>' + (nic.mac ? ' · ' + rsH(nic.mac) : '') + '</b></div>' +
+        '<div><span>服务端口</span><b>HTTP ' + (st.http_port || 8000) + ' · 反向 SSH ' + (st.rev_port || 2222) + ' · 隧道 2200</b></div>' +
+        '<div><span>触发命令</span><code class="msum-cmd">' + rsH(trig) + '</code></div>' +
+      '</div>' +
+      '<div class="mwarn">' + ic("alert", 14) + '<span>请再次确认设备名称与容量无误；写入与回读期间不要拔出 U 盘。确认后会弹出系统管理员授权窗口；制作完成后把 U 盘插到车机 USB 口，等 3~5 秒再拔出。</span></div>',
+  };
+  renderModal();
+}
+
+async function rsDoMake() {
+  if (S.rs.opBusy) return;
+  const nic = rsSelectedNic(), dev = rsSelectedDisk();
+  if (!nic || !dev) return;
+  S.rs.opBusy = true;
+  S.rs.opText = "正在启动 SSH 通道服务并写入 U 盘…（如弹出管理员授权窗口请输入密码 / 点「是」）";
+  rsRenderChannel();
+  rsLog("开始一键制作：网卡 " + nic.ip + " → U 盘 " + dev.name + "（LBA " + dev.target_sector + "）");
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/make-usb", { device_id: dev.id, nic_ip: nic.ip });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  S.rs.opBusy = false;
+  if (res && res.ok) {
+    S.rs.opText = "U 盘制作完成（N-2 扇区已写入并回读校验）。把 U 盘插到车机 USB 口，等 3~5 秒再拔出；隧道会自动建立。";
+    S.rs.demoUsbWritten = true;
+    rsLog("U 盘制作成功：" + (res.trigger_bytes || trigBytes(res.trigger)) + "B 触发命令；服务已启动");
+    if (res.meta) {
+      const i = S.backups.findIndex((b) => b.id === res.meta.id);
+      if (i >= 0) S.backups[i] = res.meta; else S.backups.unshift(res.meta);
+      renderAll();
+    }
+    toast("制作成功！只写 N-2 扇区，未清空 U 盘。插到车机等 3~5 秒再拔掉。", "success");
+    if (res.status) rsHandleStatusUpdate(res.status); else await rsRefreshStatus();
+  } else {
+    const err = (res && res.error) || "制作失败";
+    S.rs.opText = "制作失败：" + err;
+    rsLog("制作失败：" + err);
+    toast(err, "error");
+    if (res && res.services_started) await rsRefreshStatus();
+  }
+  rsRenderChannel();
+}
+function trigBytes(cmd) { return encodeURIComponent(cmd || "").replace(/%[0-9A-F]{2}/g, "x").length; }
+
+async function rsDoStart() {
+  const nic = rsSelectedNic();
+  if (!nic) { toast("请先选择网卡", "error"); return; }
+  if (S.rs.opBusy) return;
+  S.rs.opBusy = true; S.rs.opText = "正在启动 SSH 通道服务…"; rsRenderChannel();
+  const res = await rsApi("/api/rootssh/start", { nic_ip: nic.ip });
+  S.rs.opBusy = false;
+  if (res && res.ok) {
+    S.rs.opText = res.message || "SSH 通道服务已启动";
+    rsLog("已启动：HTTP " + ((rsState().http_port) || 8000) + " / 反向 SSH " + ((rsState().rev_port) || 2222));
+    toast(S.rs.opText, "success");
+    if (res.status) rsHandleStatusUpdate(res.status); else await rsRefreshStatus();
+  } else {
+    const err = (res && res.error) || "启动失败";
+    S.rs.opText = err; rsLog(err); toast(err, "error");
+  }
+  rsRenderChannel();
+}
+
+async function rsDoStop() {
+  if (S.rs.opBusy) return;
+  S.rs.opBusy = true; rsRenderChannel();
+  const res = await rsApi("/api/rootssh/stop", {});
+  S.rs.opBusy = false;
+  if (res && res.ok) {
+    S.rs.opText = "已停止 HTTP / 反向 SSH 服务";
+    rsLog("已停止后台服务");
+    toast("已停止后台服务", "info");
+    if (res.status) rsHandleStatusUpdate(res.status); else await rsRefreshStatus();
+  } else {
+    toast((res && res.error) || "停止失败", "error");
+  }
+  rsRenderChannel();
+}
+
+async function rsDoInstallDeps() {
+  if (S.rs.opBusy) return;
+  S.rs.opBusy = true; rsRenderChannel();
+  showBusy("正在安装 asyncssh…", "pip 安装到 rootssh_runtime/pydeps（约 18 MB，仅本工具使用，需要网络）");
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/install-deps", {});
+  } catch (e) {
+    res = { ok: false, error: "安装请求失败：" + e };
+  }
+  hideBusy();
+  S.rs.opBusy = false;
+  if (res && res.ok) {
+    rsLog("asyncssh 安装完成：" + ((res.deps && res.deps.version) || "已就绪"));
+    toast("asyncssh 已安装，现在可以启动 SSH 通道了", "success");
+    if (res.status) rsHandleStatusUpdate(res.status); else await rsRefreshStatus();
+  } else {
+    const err = (res && res.error) || "安装 asyncssh 失败";
+    rsLog(err); toast(err, "error");
+  }
+  rsRenderChannel();
+}
+
+async function rsDoInspect() {
+  const dev = rsSelectedDisk();
+  if (!dev) { toast("请先选择 U 盘", "error"); return; }
+  if (!dev.eligible) { toast("U 盘未通过预检：" + (dev.reasons || []).join("；"), "error"); return; }
+  const box = $("#rsInspectBox");
+  const btn = $("#rsInspectBtn");
+  if (btn) { btn.disabled = true; btn.classList.add("loading"); }
+  if (box) { box.classList.remove("hidden"); box.textContent = "正在读取 N-2 扇区…（如弹出管理员授权窗口请输入密码 / 点「是」）"; }
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/inspect", { device_id: dev.id });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  if (btn) { btn.disabled = false; btn.classList.remove("loading"); }
+  if (!box) return;
+  if (res && res.ok) {
+    let t = "扇区检查 · LBA " + fmt(res.lba) + " · " + (res.message || "") + "\n";
+    t += "SHA-256：" + (res.sha256 || "—") + "\n";
+    t += "前 64 字节：" + (res.hex_head || "—") + "\n";
+    if (res.cmd) t += "解码命令：" + res.cmd;
+    box.textContent = t;
+    rsLog("扇区检查：LBA " + res.lba + " · " + res.message);
+  } else {
+    const msg = (res && res.error) || "检查失败";
+    box.textContent = (res && res.canceled ? "已取消管理员授权" : "扇区检查失败：" + msg);
+    if (!(res && res.canceled)) rsLog("扇区检查失败：" + msg);
+  }
+}
+
+function rsOpenRestoreModal() {
+  const dev = rsSelectedDisk();
+  if (!dev) { toast("请先选择 U 盘", "error"); return; }
+  const active = rsActiveBackup(dev);
+  if (!active) { toast("该 U 盘没有待恢复的写入记录", "info"); return; }
+  S.modal = {
+    type: "rs-confirm", kind: "rs-restore", danger: false, icon: "rotate",
+    title: "恢复 U 盘原始 N-2 扇区？",
+    desc: "把备份的 512 字节写回目标扇区，并核对原始 SHA-256。",
+    confirmLabel: "确认恢复",
+    bodyHtml:
+      '<div class="msum">' +
+        '<div><span>目标设备</span><b>' + rsH(dev.name) + ' <code>' + rsH(dev.node) + '</code></b></div>' +
+        '<div><span>备份记录</span><b>' + rsH(formatTime(active.created_at)) + '</b></div>' +
+        '<div><span>原始扇区 SHA-256</span><code>' + rsH(active.original_sha256 || "—") + '</code></div>' +
+      '</div>' +
+      '<div class="mwarn amber">' + ic("alert", 14) + '<span>只会写回整盘 N-2 扇区，不会触碰任何分区数据；恢复时会弹管理员授权窗口。</span></div>',
+  };
+  renderModal();
+}
+
+async function rsDoRestoreUsb() {
+  const dev = rsSelectedDisk();
+  if (!dev) return;
+  showBusy("正在恢复原始 N-2 扇区…", "如弹出系统授权窗口请确认；恢复后会核对原始 SHA-256。");
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/restore", { device_id: dev.id });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    S.rs.demoUsbWritten = false;
+    toast("原扇区已恢复，并通过 SHA-256 校验", "success");
+    rsLog("已恢复 U 盘原扇区：" + dev.name);
+    await refreshBackups();
+    await refreshDevices(false);
+    S.rs.diskSig = "";
+    rsRenderAll();
+  } else {
+    const err = (res && res.error) || "恢复失败";
+    toast(err, "error");
+    rsLog("恢复失败：" + err);
+  }
+}
+
+async function rsDoTerminal() {
+  const res = await rsApi("/api/rootssh/open-terminal", {});
+  if (res && res.ok) {
+    toast(res.message || "已打开终端", "success");
+    rsLog(res.message || "已打开 Root SSH 终端");
+  } else {
+    const err = (res && res.error) || "打开终端失败";
+    toast(err + "（可复制右侧 Root SSH 命令手动执行）", "error");
+  }
+}
+
+/* ---------- ② 车机配置开关 ---------- */
+function rsFilteredCfgItems() {
+  const c = S.rs.cfg;
+  const q = String(c.search || "").trim().toLowerCase();
+  return c.items.filter((it) => {
+    if (c.kind && it.kind !== c.kind) return false;
+    if (c.module && it.module !== c.module) return false;
+    if (c.onlyChanged && !it.changed) return false;
+    if (!q) return true;
+    return (it.key || "").toLowerCase().indexOf(q) >= 0 ||
+      (it.desc || "").toLowerCase().indexOf(q) >= 0 ||
+      (it.module || "").toLowerCase().indexOf(q) >= 0;
+  });
+}
+
+async function rsLoadConfig(silent) {
+  const c = S.rs.cfg;
+  if (c.loading) return;
+  c.loading = true;
+  c.status = "读取中…";
+  rsRenderCfg();
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/config", undefined);
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  c.loading = false;
+  if (!res || !res.ok) {
+    c.loaded = true;
+    c.error = (res && res.error) || "未知错误";
+    c.status = "读取失败：" + c.error;
+    rsRenderCfg();
+    if (!silent) toast(c.status, "error");
+    return;
+  }
+  c.items = res.items || [];
+  c.total = res.total || c.items.length;
+  c.changed = res.changed || 0;
+  c.tunnel = !!res.tunnel;
+  c.offline = !!res.offline;
+  c.error = res.error || "";
+  c.initialSaved = !!res.initial_saved;
+  c.backupDir = res.backup_dir || "";
+  c.loaded = true;
+  c.status = c.offline
+    ? ("离线：内置配置表已载入（" + c.total + " 项）" + (c.error ? "，读取车机失败：" + c.error : "，SSH 通道连通后自动读取车机当前值"))
+    : ("已连通：当前值为车机真实值" + (c.changed ? "（已改动 " + c.changed + " 项）" : ""));
+  if (!c.items.some((it) => it.key === c.selectedKey)) c.selectedKey = "";
+  rsPopulateCfgFilters();
+  rsRenderCfg();
+  if (!silent) toast(c.offline ? "已载入内置配置表（离线，仅默认值）" : ("已读取车机配置：" + c.total + " 项"), c.offline ? "info" : "success");
+}
+
+function rsPopulateCfgFilters() {
+  const c = S.rs.cfg;
+  const kindSel = $("#rsCfgKind"), modSel = $("#rsCfgMod");
+  if (!kindSel || !modSel) return;
+  const kinds = [], mods = [];
+  c.items.forEach((it) => {
+    if (it.kind && kinds.indexOf(it.kind) < 0) kinds.push(it.kind);
+    if (it.module && mods.indexOf(it.module) < 0) mods.push(it.module);
+  });
+  mods.sort();
+  if (c.kind && kinds.indexOf(c.kind) < 0) c.kind = "";
+  if (c.module && mods.indexOf(c.module) < 0) c.module = "";
+  kindSel.innerHTML = '<option value="">全部类别</option>' + kinds.map((k) => '<option value="' + rsH(k) + '">' + rsH(k) + "</option>").join("");
+  modSel.innerHTML = '<option value="">全部模块</option>' + mods.map((m) => '<option value="' + rsH(m) + '">' + rsH(m) + "</option>").join("");
+  kindSel.value = c.kind;
+  modSel.value = c.module;
+  const oc = $("#rsCfgOnlyChanged");
+  if (oc) oc.checked = !!c.onlyChanged;
+}
+
+function rsRenderCfg() {
+  const c = S.rs.cfg;
+  const statusEl = $("#rsCfgStatus");
+  if (statusEl) {
+    statusEl.textContent = c.loading ? "读取中…" : (c.offline ? "离线 · 内置配置表" : "已连通 · 车机真实值");
+    statusEl.className = "tag " + (c.loading ? "amber" : (c.offline ? "amber" : "green"));
+  }
+  const rows = rsFilteredCfgItems();
+  const count = $("#rsCfgCount");
+  if (count) count.textContent = rows.length + " / " + (c.items.length || c.total || 0);
+  const body = $("#rsCfgBody");
+  if (body) {
+    if (c.loading && !c.items.length) {
+      body.innerHTML = '<tr><td colspan="5"><div class="rs-empty">正在读取配置表…</div></td></tr>';
+    } else if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="5"><div class="rs-empty">' + (c.items.length ? "没有符合条件的配置项" : "尚未读取配置表，点「重新读取」") + "</div></td></tr>";
+    } else {
+      body.innerHTML = rows.map((it) => {
+        const sel = it.key === c.selectedKey;
+        const l = String(it.current == null ? "" : it.current).toLowerCase();
+        const valCls = it.changed ? "changed" : ((l === "false" || l === "0") ? "off" : "");
+        return '<tr class="' + (sel ? "sel" : "") + '" data-action="rs-cfg-row" data-key="' + rsH(it.key) + '">' +
+          '<td><span class="tag green" style="padding:1px 6px;font-size:10.5px">是</span></td>' +
+          '<td><span class="rs-key">' + rsH(it.key) + "</span></td>" +
+          '<td><span class="rs-val ' + valCls + '" title="' + rsH(rsValText(it.current)) + '">' + rsH(rsShortVal(it.current, 12)) + "</span></td>" +
+          '<td><span class="rs-desc">' + rsH(it.desc) + "</span></td>" +
+          '<td><span class="muted" style="font-size:11.5px">' + rsH(it.module) + "</span></td></tr>";
+      }).join("");
+    }
+  }
+  rsRenderCfgSelection();
+}
+
+function rsRenderCfgSelection() {
+  const c = S.rs.cfg;
+  const it = c.items.find((x) => x.key === c.selectedKey);
+  const detail = $("#rsCfgDetail");
+  if (detail) {
+    if (!it) {
+      detail.innerHTML = "选中上方任意一项，即可改值 / 还原 / 导出。" + (c.status ? ' <span class="muted">· ' + rsH(c.status) + "</span>" : "");
+    } else {
+      detail.innerHTML =
+        '<b class="rs-key" style="color:#fff">' + rsH(it.key) + '</b> <span class="tag">' + rsH(it.module) + '</span> <span class="tag">' + rsH(it.kind) + "</span> · " + rsH(it.desc) +
+        "<br>当前值：<code>" + rsH(rsValText(it.current)) + "</code>" +
+        (it.initial != null ? " · 初读值：<code>" + rsH(rsValText(it.initial)) + "</code>" : ' · 初读值：<span class="muted">未记录</span>') +
+        " · 默认值：<code>" + rsH(rsShortVal(it.default || "—", 46)) + "</code>" +
+        (it.changed ? ' <span class="tag amber">已改动</span>' : "") +
+        (c.status ? '<div class="muted" style="margin-top:5px">' + rsH(c.status) + "</div>" : "");
+    }
+  }
+  const offline = c.offline || !rsTunnelUp();
+  const hasSel = !!it;
+  const setDis = (id, dis) => { const el = $(id); if (el) el.disabled = !!dis; };
+  setDis("#rsCfgOnBtn", !hasSel || offline);
+  setDis("#rsCfgOffBtn", !hasSel || offline);
+  setDis("#rsCfgWriteBtn", !hasSel || offline);
+  setDis("#rsCfgRestoreBtn", !hasSel || offline || !it || it.initial == null);
+  setDis("#rsCfgRestoreAllBtn", offline || !c.changed || c.loading);
+  setDis("#rsCfgRefreshBtn", c.loading);
+  setDis("#rsCfgExportBtn", c.loading || !c.items.length);
+  setDis("#rsCfgProbeBtn", !rsTunnelUp() || c.loading);
+  const inp = $("#rsCfgVal");
+  if (inp && it) inp.placeholder = "当前：" + rsShortVal(it.current, 22) + "（可输入自定义值）";
+}
+
+function rsCfgWriteModal(value) {
+  const c = S.rs.cfg;
+  const key = c.selectedKey;
+  if (!key) { toast("先在上方选中一行", "error"); return; }
+  const it = c.items.find((x) => x.key === key);
+  if (!it) return;
+  if (c.offline || !rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  const v = String(value == null ? "" : value).trim();
+  if (!v) { toast("写入值不能为空", "error"); return; }
+  S.modal = {
+    type: "rs-confirm", kind: "rs-cfg-write", danger: true, icon: "alert", value: v,
+    title: "写入车机配置项？", desc: "写入后立即用 ldvs 回读校验；旧值与结果会记录到 backups。", confirmLabel: "确认写入",
+    bodyHtml:
+      '<div class="msum">' +
+        "<div><span>配置键名</span><b><code>" + rsH(key) + "</code></b></div>" +
+        "<div><span>中文说明</span><b>" + rsH(it.desc) + "</b></div>" +
+        "<div><span>当前值</span><b><code>" + rsH(rsValText(it.current)) + "</code></b></div>" +
+        '<div><span>写入值</span><b class="red-text"><code>' + rsH(rsValText(v)) + "</code></b></div>" +
+      "</div>" +
+      '<div class="mwarn">' + ic("alert", 14) + "<span>写入会调用车机 /usr/local/bin/sdv 并回读校验；部分开关重启后可能恢复。确定继续？</span></div>",
+  };
+  renderModal();
+}
+
+async function rsDoCfgWrite(key, value) {
+  showBusy("正在写入并回读校验…", key + " = " + value);
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/config/write", { key: key, value: value });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    toast(key + " = " + value + " 写入成功（已回读校验）", "success");
+    rsLog("写入配置 " + key + " = " + value + "（回读 " + (res.now || "?") + "）");
+  } else {
+    const err = (res && (res.msg || res.error)) || "写入失败";
+    toast("写入失败：" + err, "error");
+    rsLog("写入失败 " + key + " = " + value + "：" + err);
+  }
+  await rsLoadConfig(true);
+}
+
+function rsCfgRestoreModal(key) {
+  const c = S.rs.cfg;
+  if (!key) { toast("先在上方选中一行", "error"); return; }
+  const it = c.items.find((x) => x.key === key);
+  if (!it) return;
+  if (c.offline || !rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  if (it.initial == null) { toast("该项没有初读值（需先在连通状态下读取过车机配置）", "error"); return; }
+  S.modal = {
+    type: "rs-confirm", kind: "rs-cfg-restore", danger: false, icon: "rotate", key: key,
+    title: "还原这项配置的初读值？", desc: "把该项写回首次读取到的车机原始值，并回读校验。", confirmLabel: "确认还原",
+    bodyHtml:
+      '<div class="msum">' +
+        "<div><span>配置键名</span><b><code>" + rsH(key) + "</code></b></div>" +
+        "<div><span>当前值</span><b><code>" + rsH(rsValText(it.current)) + "</code></b></div>" +
+        '<div><span>初读值</span><b><code>' + rsH(rsValText(it.initial)) + "</code></b></div>" +
+      "</div>",
+  };
+  renderModal();
+}
+
+async function rsDoCfgRestore(key) {
+  showBusy("正在还原初读值…", key);
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/config/restore", { key: key });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    toast("已还原 " + key + " 初读值", "success");
+    rsLog("还原配置 " + key + " → " + (res.restored_value || "?"));
+  } else {
+    toast("还原失败：" + ((res && (res.msg || res.error)) || "未知错误"), "error");
+  }
+  await rsLoadConfig(true);
+}
+
+function rsRestoreAllModal() {
+  const c = S.rs.cfg;
+  if (c.offline || !rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  const changed = c.items.filter((it) => it.changed && it.initial != null);
+  if (!changed.length) { toast("没有需要还原的已改动项", "info"); return; }
+  S.modal = {
+    type: "rs-confirm", kind: "rs-restore-all", danger: false, icon: "rotate",
+    title: "把所有已改动项还原为初读值？", desc: "逐项写回各自的初读值并回读校验，耗时取决于改动项数量。", confirmLabel: "确认还原 " + changed.length + " 项",
+    bodyHtml:
+      '<div class="msum">' +
+        "<div><span>已改动项</span><b>" + changed.length + " 项</b></div>" +
+        "<div><span>键名</span><code>" + changed.slice(0, 12).map((it) => rsH(it.key)).join("<br>") + (changed.length > 12 ? "<br>…" : "") + "</code></div>" +
+      "</div>" +
+      '<div class="mwarn amber">' + ic("info", 14) + "<span>只会还原已改动项；未改动项保持原样。</span></div>",
+  };
+  renderModal();
+}
+
+async function rsDoRestoreAll() {
+  showBusy("正在逐项还原初读值…", "需要一点时间，请勿关闭页面");
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/config/restore-all", {});
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    toast(res.message || "还原完成", res.failed ? "error" : "success");
+    rsLog("一键还原：" + (res.message || ("成功 " + res.restored + "，失败 " + res.failed)));
+    (res.results || []).filter((x) => !x.ok).forEach((x) => rsLog("还原失败 " + x.key + "：" + (x.msg || "")));
+  } else {
+    toast("还原失败：" + ((res && res.error) || "未知错误"), "error");
+  }
+  await rsLoadConfig(true);
+}
+
+async function rsDoExportCfg() {
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/config/export", {});
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  if (res && res.ok) {
+    rsDownload(res.filename || "tesla_config.csv", res.content || "", false);
+    toast("已导出：" + (res.filename || "tesla_config.csv") + "（" + (res.count || 0) + " 项）", "success");
+    rsLog("导出配置表：" + (res.path || res.filename));
+  } else {
+    toast((res && res.error) || "导出失败", "error");
+  }
+}
+
+async function rsDoProbeCfg() {
+  const out = $("#rsCfgProbeOut");
+  if (!rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  if (out) { out.classList.remove("hidden"); out.textContent = "正在探测车机 sdv / ldvs…"; }
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/config/probe", {});
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  if (!out) return;
+  if (res && res.ok) {
+    const r = res.result || {};
+    out.textContent = Object.keys(r).map((k) => "== " + k + " ==\n" + (r[k] || "（空）")).join("\n\n");
+  } else {
+    out.textContent = "探测失败：" + ((res && res.error) || "未知错误");
+  }
+}
+
+/* ---------- ③ 自定义命令 ---------- */
+function rsCmdRender() {
+  const c = S.rs.cmd;
+  const out = $("#rsCmdOut");
+  if (out) {
+    if (!c.display) {
+      out.innerHTML = '<span class="t-dim">' + (rsTunnelUp() ? "等待输入命令。隧道已连通，回车或点「发送」执行。" : "隧道尚未连通：先在「① U 盘 / SSH 通道」启动服务并完成 U 盘触发。") + "</span>";
+    } else {
+      out.textContent = c.display;
+    }
+    out.scrollTop = out.scrollHeight;
+  }
+  const st = $("#rsCmdStatus");
+  if (st) {
+    const map = { idle: ["空闲", ""], running: ["执行中…", "amber"], done: ["完成", "green"], stopped: ["已停止", "amber"], timeout: ["超时", "red"], error: ["失败", "red"] };
+    const m = map[c.state] || map.idle;
+    st.textContent = c.running ? "执行中…" : (m[0] + (c.rc != null && c.rc !== 0 ? "（退出码 " + c.rc + "）" : ""));
+    st.className = "tag " + (m[1] || "");
+  }
+  const send = $("#rsCmdSend"), stop = $("#rsCmdStop");
+  if (send) send.disabled = c.running;
+  if (stop) stop.disabled = !c.running;
+}
+
+function rsEnsureCmdTimer() {
+  if (S.rs.cmd.timer || !S.rs.cmd.jobId) return;
+  S.rs.cmd.timer = setInterval(rsPollCmdOnce, 220);
+}
+
+async function rsPollCmdOnce() {
+  const c = S.rs.cmd;
+  if (!c.jobId) return;
+  const res = await rsApi("/api/rootssh/exec/status?id=" + encodeURIComponent(c.jobId));
+  if (!res || !res.ok || !res.job) return;
+  const job = res.job;
+  c.display = (c.head || "") + (job.output || "");
+  if (job.state !== "running") {
+    if (job.state === "done") {
+      if (job.rc !== 0 && job.rc != null) c.display += "\n[退出码 " + job.rc + "]";
+    } else if (job.state === "error") {
+      c.display += "\n[错误] " + (job.error || "执行失败");
+    }
+    c.running = false; c.state = job.state; c.rc = job.rc; c.jobId = null;
+    if (c.timer) { clearInterval(c.timer); c.timer = null; }
+  } else {
+    c.state = "running";
+  }
+  rsCmdRender();
+}
+
+async function rsDoCmdSend() {
+  const inp = $("#rsCmdInput");
+  const cmd = inp ? inp.value.trim() : "";
+  const c = S.rs.cmd;
+  if (!cmd || c.running) return;
+  if (!rsTunnelUp()) { toast("隧道未连通：请先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  c.history.push(cmd);
+  if (c.history.length > 100) c.history.shift();
+  c.hpos = c.history.length;
+  if (inp) inp.value = "";
+  c.head = "$ " + cmd + "\n";
+  c.display = c.head;
+  c.output = ""; c.running = true; c.state = "running"; c.rc = null; c.jobId = null;
+  rsCmdRender();
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/exec", { command: cmd });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  if (!res || !res.ok) {
+    c.running = false; c.state = "error";
+    c.display += "[错误] " + ((res && res.error) || "启动失败") + "\n";
+    rsCmdRender();
+    return;
+  }
+  c.jobId = res.job.id;
+  c.display = c.head + (res.job.output || "");
+  rsCmdRender();
+  rsEnsureCmdTimer();
+}
+
+async function rsDoCmdStop() {
+  const c = S.rs.cmd;
+  if (!c.jobId) return;
+  const res = await rsApi("/api/rootssh/exec/stop", { id: c.jobId });
+  if (res && res.ok) toast("已请求停止", "info");
+  else toast((res && res.error) || "停止失败", "error");
+  rsPollCmdOnce();
+}
+
+function rsDoCmdClear() {
+  const c = S.rs.cmd;
+  if (c.running) { toast("命令正在运行，请先停止或等待完成", "info"); return; }
+  c.display = ""; c.output = ""; c.state = "idle"; c.rc = null; c.jobId = null;
+  rsCmdRender();
+}
+
+/* ---------- ④ 文件管理 ---------- */
+function rsUpdateOpenedLabel() {
+  const f = S.rs.files;
+  const opened = $("#rsFilesOpened");
+  if (opened) {
+    opened.innerHTML = f.opened
+      ? ("已打开：<code>" + rsH(f.opened) + "</code>" + (f.dirty ? ' <span class="tag amber">已修改</span>' : "") + (f.content ? " · " + fmt(f.content.length) + " 字符" : ""))
+      : "未打开文件";
+  }
+}
+
+function rsRenderFiles() {
+  const f = S.rs.files;
+  const st = $("#rsFilesStatus");
+  if (st) {
+    const txt = f.loading ? "读取中…" : (f.status || "未读取");
+    st.textContent = txt;
+    const bad = !f.loading && (txt.indexOf("失败") >= 0 || txt.indexOf("未连通") >= 0 || txt.indexOf("未读取") >= 0);
+    st.className = "tag " + (f.loading ? "amber" : (bad ? "red" : (f.entries.length ? "green" : "")));
+  }
+  const list = $("#rsFileList");
+  if (list) {
+    if (f.loading) list.innerHTML = '<div class="rs-empty">正在读取目录…</div>';
+    else if (!f.entries.length) list.innerHTML = '<div class="rs-empty">' + rsH(f.info || "（空目录）") + "</div>";
+    else {
+      list.innerHTML = f.entries.map((e) =>
+        '<div class="rs-file ' + (e.is_dir ? "dir " : "") + (e.name === f.selected ? "sel" : "") + '" data-action="rs-file-item" data-name="' + rsH(e.name) + '" data-dir="' + (e.is_dir ? "1" : "0") + '" title="双击' + (e.is_dir ? "进入目录" : "打开文件") + '">' +
+          '<span class="ic">' + ic(e.is_dir ? "folder" : "file", 15) + '</span>' +
+          '<span class="rs-file-name">' + rsH(e.name) + (e.is_link ? " ↗" : "") + '</span>' +
+          '<span class="rs-file-size">' + (e.is_dir ? "" : rsH(e.size_human || e.size || "")) + "</span></div>"
+      ).join("");
+    }
+  }
+  const editor = $("#rsFileEditor");
+  if (editor) editor.disabled = !f.opened;
+  rsUpdateOpenedLabel();
+  const setDis = (id, dis) => { const el = $(id); if (el) el.disabled = !!dis; };
+  setDis("#rsFilesSave", !f.opened || f.loading);
+  setDis("#rsFilesRevert", !f.opened || f.loading);
+  setDis("#rsFilesDownload", !f.selected || f.loading);
+  const info = $("#rsFilesInfo");
+  if (info) info.textContent = f.info || "";
+}
+
+async function rsLoadDir(path) {
+  const f = S.rs.files;
+  if (f.loading) return;
+  f.loading = true; f.info = ""; rsRenderFiles();
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/files/list", { path: path || "/" });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  f.loading = false;
+  if (!res || !res.ok) {
+    const err = (res && res.error) || "读取失败";
+    f.entries = []; f.selected = ""; f.status = err.indexOf("未连通") >= 0 ? "未连通" : "读取失败";
+    f.info = err;
+    rsRenderFiles();
+    return;
+  }
+  f.path = res.path;
+  f.entries = res.entries || [];
+  f.selected = "";
+  f.status = (res.count || 0) + " 项" + (res.truncated ? "（已截断）" : "");
+  f.info = "目录：" + f.path + " · 单击选中，双击进入目录 / 打开文件";
+  const p = $("#rsFilesPath"); if (p) p.value = f.path;
+  rsRenderFiles();
+}
+
+async function rsLoadFile(full) {
+  const f = S.rs.files;
+  f.loading = true; f.status = "载入中…"; rsRenderFiles();
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/files/read", { path: full });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  f.loading = false;
+  if (!res || !res.ok) {
+    const err = (res && res.error) || "读取失败";
+    f.status = "读取失败"; f.info = err;
+    rsRenderFiles();
+    toast(err, "error");
+    return false;
+  }
+  f.opened = res.path;
+  f.original = res.content || "";
+  f.content = res.content || "";
+  f.dirty = false;
+  f.backup = "";
+  f.status = fmt(res.size || 0) + " 字节";
+  f.info = "已打开 " + res.path + (res.size ? "（" + fmt(res.size) + " 字节）" : "");
+  const ed = $("#rsFileEditor");
+  if (ed) { ed.value = res.content || ""; ed.disabled = false; }
+  rsRenderFiles();
+  return true;
+}
+
+function rsSelectFile(name) {
+  S.rs.files.selected = name || "";
+  rsRenderFiles();
+}
+
+function rsOpenEntry(name, isDir) {
+  const f = S.rs.files;
+  if (isDir) { rsLoadDir(rsJoinPath(f.path, name)); return; }
+  rsLoadFile(rsJoinPath(f.path, name));
+}
+
+function rsGoUp() {
+  const p = String((($("#rsFilesPath") || {}).value) || S.rs.files.path || "/").trim().replace(/\/+$/, "") || "/";
+  const i = p.lastIndexOf("/");
+  rsLoadDir(i > 0 ? p.slice(0, i) : "/");
+}
+
+function rsDoSaveFileModal() {
+  const f = S.rs.files;
+  if (!f.opened) { toast("先双击打开一个文件", "error"); return; }
+  if (!rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  const ed = $("#rsFileEditor");
+  const content = ed ? ed.value : "";
+  const bytes = new TextEncoder().encode(content).length;
+  S.modal = {
+    type: "rs-confirm", kind: "rs-files-save", danger: true, icon: "save",
+    title: "保存并覆盖车机文件？", desc: "保存前会把原文件备份为 .bak；写入保留原文件权限。", confirmLabel: "确认保存",
+    bodyHtml:
+      '<div class="msum">' +
+        "<div><span>目标文件</span><b><code>" + rsH(f.opened) + "</code></b></div>" +
+        "<div><span>备份路径</span><code>" + rsH(f.opened + ".bak") + "</code></div>" +
+        "<div><span>内容大小</span><b>" + fmt(bytes) + " 字节</b></div>" +
+      "</div>" +
+      '<div class="mwarn">' + ic("alert", 14) + "<span>请确认修改内容无误；保存时会先复制原文件为 .bak，可用「还原 .bak」一键恢复。</span></div>",
+  };
+  renderModal();
+}
+
+async function rsDoSaveFileExec() {
+  const f = S.rs.files;
+  const ed = $("#rsFileEditor");
+  if (!f.opened || !ed) return;
+  const content = ed.value;
+  showBusy("正在保存到车机…", "原文件会先备份为 .bak");
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/files/save", { path: f.opened, content: content });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    f.original = content; f.content = content; f.dirty = false;
+    f.backup = res.backup || (f.opened + ".bak");
+    f.status = "已保存";
+    f.info = res.message || "已保存（原文件备份为 .bak）";
+    toast(f.info, "success");
+    rsLog("保存文件 " + f.opened + "（已生成 .bak 备份）");
+  } else {
+    const err = (res && res.error) || "保存失败";
+    f.info = err; toast(err, "error"); rsLog("保存失败 " + f.opened + "：" + err);
+  }
+  rsRenderFiles();
+}
+
+function rsDoRevertFileModal() {
+  const f = S.rs.files;
+  if (!f.opened) { toast("先双击打开一个文件", "error"); return; }
+  if (!rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  S.modal = {
+    type: "rs-confirm", kind: "rs-files-revert", danger: false, icon: "rotate",
+    title: "从 .bak 还原文件？", desc: "用同目录的 .bak 备份覆盖当前文件内容。", confirmLabel: "确认还原",
+    bodyHtml:
+      '<div class="msum">' +
+        "<div><span>目标文件</span><b><code>" + rsH(f.opened) + "</code></b></div>" +
+        "<div><span>备份文件</span><code>" + rsH(f.opened + ".bak") + "</code></div>" +
+      "</div>" +
+      '<div class="mwarn amber">' + ic("info", 14) + "<span>还原前请确认文件路径无误；若没有 .bak 会提示失败。</span></div>",
+  };
+  renderModal();
+}
+
+async function rsDoRevertFileExec() {
+  const f = S.rs.files;
+  if (!f.opened) return;
+  const full = f.opened;
+  showBusy("正在还原 .bak…", full);
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/files/restore", { path: full });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    await rsLoadFile(full);
+    f.info = "已从 .bak 还原：" + full;
+    rsRenderFiles();
+    toast("已还原 .bak", "success");
+  } else {
+    toast((res && (res.message || res.error)) || "没有 .bak 备份", "error");
+  }
+}
+
+async function rsDoUploadFile(file) {
+  const f = S.rs.files;
+  if (!file) return;
+  if (!rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  if (file.size > 8 * 1024 * 1024) { toast("文件超过 8 MB 上限，无法上传", "error"); return; }
+  let b64 = "";
+  try {
+    const buf = await file.arrayBuffer();
+    b64 = rsBufToB64(new Uint8Array(buf));
+  } catch (e) {
+    toast("读取本地文件失败：" + e, "error"); return;
+  }
+  showBusy("正在上传文件…", file.name + "（" + fmt(file.size) + " 字节）");
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/files/upload", { dir: f.path, filename: file.name, content_base64: b64 });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    toast(res.message || ("已上传 " + file.name), "success");
+    rsLog("上传文件 " + (res.path || file.name));
+    await rsLoadDir(f.path);
+  } else {
+    const err = (res && res.error) || "上传失败";
+    toast(err, "error"); f.info = err; rsRenderFiles();
+  }
+}
+
+async function rsDoDownloadFile() {
+  const f = S.rs.files;
+  const ent = f.entries.find((e) => e.name === f.selected);
+  if (!ent) { toast("先在左侧选中一个文件", "error"); return; }
+  if (ent.is_dir) { toast("目录不能导出，请双击进入后再选文件", "error"); return; }
+  if (!rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  const full = rsJoinPath(f.path, ent.name);
+  showBusy("正在导出文件…", ent.name);
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/files/download", { path: full });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  if (res && res.ok) {
+    rsDownload(res.filename || ent.name, res.content_base64 || "", true);
+    toast("已导出 " + (res.filename || ent.name) + "（" + fmt(res.size || 0) + " 字节）", "success");
+    f.info = "已导出：" + full; rsRenderFiles();
+  } else {
+    toast((res && res.error) || "导出失败", "error");
+  }
+}
+
+/* ---------- ⑤ AI 帮改 ---------- */
+function rsReadAiForm() {
+  const b = $("#rsAiBase"), k = $("#rsAiKey"), m = $("#rsAiModel");
+  return {
+    base_url: b ? b.value.trim() : "",
+    api_key: k ? k.value.trim() : "",
+    model: m ? m.value.trim() : "",
+  };
+}
+
+function rsRenderAiConfig() {
+  const ai = S.rs.ai;
+  const keyInp = $("#rsAiKey");
+  if (keyInp) keyInp.placeholder = ai.has_key ? ("已保存（" + (ai.key_hint || "****") + "），留空沿用") : "sk-…";
+  const b = $("#rsAiBase"), m = $("#rsAiModel");
+  if (b && !b.value && ai.base_url) b.value = ai.base_url;
+  if (m && !m.value && ai.model) m.value = ai.model;
+  const stateEl = $("#rsAiCfgState");
+  if (stateEl) {
+    stateEl.innerHTML = ai.has_key
+      ? ('<span style="color:#7fe3a5">✓ 已保存到本机（Key ' + rsH(ai.key_hint || "****") + '）</span> · 只保存在 <code>rootssh_runtime/ai_config.json</code>，不上传')
+      : '配置只保存在本机 <code>rootssh_runtime/ai_config.json</code>（0600），不打包、不上传；Key 留空则沿用已保存的 Key';
+  }
+}
+
+function rsAiSelected() {
+  const checks = $$("#rsAiCands input[data-ai-check]");
+  const picked = [];
+  checks.forEach((cb) => {
+    if (!cb.checked) return;
+    const idx = Number(cb.dataset.aiCheck);
+    const it = S.rs.ai.candidates[idx];
+    if (!it) return;
+    const valEl = document.querySelector('#rsAiCands input[data-ai-val="' + idx + '"]');
+    picked.push({ key: it.key, value: valEl ? valEl.value.trim() : it.suggested });
+  });
+  return picked;
+}
+
+function rsAiUpdateCount() {
+  const picked = rsAiSelected();
+  const total = S.rs.ai.candidates.length;
+  const cnt = $("#rsAiCount");
+  if (cnt) cnt.textContent = total ? ("已选 " + picked.length + " / " + total + " 项" + (S.rs.ai.busy ? " · 写入中…" : "")) : "";
+  const wb = $("#rsAiWriteBtn"); if (wb) wb.disabled = !picked.length || S.rs.ai.busy;
+  const sb = $("#rsAiSelectAllBtn"); if (sb) sb.disabled = !total || S.rs.ai.busy;
+}
+
+function rsRenderAi() {
+  const ai = S.rs.ai;
+  const src = $("#rsAiSource");
+  if (src) {
+    const map = { ai: ["AI 匹配", "green"], local: ["本地关键词匹配", "amber"], "": ["未匹配", ""] };
+    const m = map[ai.source] || map[""];
+    src.textContent = ai.loading ? "匹配中…" : m[0];
+    src.className = "tag " + (ai.loading ? "amber" : m[1]);
+  }
+  const notice = $("#rsAiNotice");
+  if (notice) {
+    notice.innerHTML = ai.loading
+      ? "正在匹配候选…"
+      : (ai.notice ? rsH(ai.notice) : (ai.candidates.length ? ("共 " + ai.candidates.length + " 个候选，勾选后点「确认写入（选中项）」") : "输入需求后点「匹配候选」；AI 只会从内置 320 项候选里挑选，写入仍由本地 sdv 执行并回读校验。"));
+    notice.style.color = (ai.source === "local" && ai.notice) ? "#ffc65c" : "";
+  }
+  const box = $("#rsAiCands");
+  if (box) {
+    if (!ai.candidates.length) box.innerHTML = "";
+    else {
+      box.innerHTML = ai.candidates.map((it, idx) =>
+        '<div class="rs-cand">' +
+          '<input type="checkbox" data-ai-check="' + idx + '"' + (idx < 3 ? " checked" : "") + ' aria-label="选择 ' + rsH(it.key) + '">' +
+          "<div><b>" + rsH(it.key) + "</b>" +
+            '<p><span class="tag" style="padding:1px 6px;font-size:10.5px">' + rsH(it.module || "") + "</span> " + rsH(it.desc || "") + " · 默认 " + rsH(rsShortVal(it.default || "—", 28)) + "</p>" +
+            (it.reason ? '<div class="rs-cand-reason">' + rsH(it.reason) + "</div>" : "") +
+          "</div>" +
+          '<div class="rs-cand-val"><input class="text-input" data-ai-val="' + idx + '" value="' + rsH(it.suggested) + '" spellcheck="false" autocomplete="off" aria-label="写入值"></div>' +
+        "</div>"
+      ).join("");
+    }
+  }
+  const matchBtn = $("#rsAiMatchBtn"); if (matchBtn) { matchBtn.disabled = !!ai.loading; matchBtn.textContent = ai.loading ? "匹配中…" : "匹配候选"; }
+  const resBox = $("#rsAiResult");
+  if (resBox) {
+    if (!ai.result || !ai.result.length) { resBox.classList.add("hidden"); resBox.innerHTML = ""; }
+    else {
+      resBox.classList.remove("hidden");
+      resBox.innerHTML = ai.result.map((r) =>
+        '<div class="' + (r.ok ? "ok" : "fail") + '">' + (r.ok ? "✓ " : "✗ ") + rsH(r.key) + " = " + rsH(r.value) +
+        (r.ok ? ("（回读 " + rsH(r.now || r.old || "?") + "）") : (" — " + rsH(r.error || "失败"))) + "</div>"
+      ).join("");
+    }
+  }
+  rsAiUpdateCount();
+}
+
+async function rsDoAiSave(silent) {
+  const form = rsReadAiForm();
+  if (!form.base_url) { if (!silent) toast("请填写中转地址", "error"); return false; }
+  if (!form.model) { if (!silent) toast("请填写模型", "error"); return false; }
+  if (!form.api_key && !S.rs.ai.has_key) { if (!silent) toast("请填写 API Key", "error"); return false; }
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/ai/config", form);
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  if (res && res.ok) {
+    const cfg = res.config || {};
+    S.rs.ai.base_url = cfg.base_url || form.base_url;
+    S.rs.ai.model = cfg.model || form.model;
+    S.rs.ai.has_key = !!cfg.has_key;
+    S.rs.ai.key_hint = cfg.key_hint || "";
+    const k = $("#rsAiKey"); if (k) k.value = "";
+    rsRenderAiConfig();
+    if (!silent) toast(res.message || "AI 配置已保存到本机", "success");
+    return true;
+  }
+  if (!silent) toast((res && res.error) || "保存失败", "error");
+  return false;
+}
+
+async function rsDoAiTest() {
+  const form = rsReadAiForm();
+  if (!form.base_url || !form.model || (!form.api_key && !S.rs.ai.has_key)) { toast("先填中转地址 / API Key / 模型", "error"); return; }
+  const btn = $("#rsAiTestBtn"), stateEl = $("#rsAiCfgState");
+  if (btn) { btn.disabled = true; btn.classList.add("loading"); }
+  if (stateEl) stateEl.textContent = "测试连接中…";
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/ai/test", form);
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  if (btn) { btn.disabled = false; btn.classList.remove("loading"); }
+  if (res && res.ok) {
+    toast(res.message || "连接成功（模型可用）", "success");
+    rsLog("AI 连接测试成功：" + form.model);
+    await rsDoAiSave(true);
+    if (stateEl) stateEl.innerHTML = '<span style="color:#7fe3a5">✓ 连接成功（模型可用）· 配置已保存到本机</span>';
+  } else {
+    const err = (res && res.error) || "连接失败";
+    if (stateEl) stateEl.innerHTML = '<span style="color:#ff9a9e">' + rsH(err) + "</span>";
+    toast(err, "error");
+  }
+}
+
+function rsDoAiDemo() {
+  const b = $("#rsAiBase"), k = $("#rsAiKey"), m = $("#rsAiModel");
+  if (b) b.value = "https://你的中转/v1";
+  if (k) k.value = "sk-填你自己的";
+  if (m) m.value = "gpt-4o-mini";
+  toast("示例仅用于看界面，请换成真实配置", "info");
+}
+
+async function rsDoAiMatch() {
+  const ai = S.rs.ai;
+  const qEl = $("#rsAiQuery");
+  const query = qEl ? qEl.value.trim() : "";
+  if (!query) { toast("请填写需求，例如：摄像头实时查看", "error"); return; }
+  if (ai.loading) return;
+  ai.loading = true; ai.result = [];
+  rsRenderAi();
+  const body = Object.assign({ query: query }, rsReadAiForm());
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/ai/match", body);
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  ai.loading = false;
+  if (!res || !res.ok) {
+    ai.candidates = []; ai.source = ""; ai.notice = (res && res.error) || "匹配失败";
+    rsRenderAi(); toast(ai.notice, "error"); return;
+  }
+  ai.query = query;
+  ai.candidates = res.candidates || [];
+  ai.source = res.source || "local";
+  ai.notice = res.notice || (ai.candidates.length ? "" : "没有匹配到候选，换一种说法试试（配置 AI 后可让模型从全部 320 项里挑选）");
+  rsRenderAi();
+  rsLog("匹配「" + query + "」→ " + ai.candidates.length + " 个候选（" + (ai.source === "ai" ? "AI" : "本地关键词") + "）");
+}
+
+function rsAiWriteModal() {
+  const items = rsAiSelected();
+  if (!items.length) { toast("请先勾选候选", "error"); return; }
+  if (!rsTunnelUp()) { toast("隧道未连通：先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发", "error"); return; }
+  if (items.some((it) => !it.value)) { toast("写入值不能为空", "error"); return; }
+  S.modal = {
+    type: "rs-confirm", kind: "rs-ai-write", danger: true, icon: "alert",
+    title: "确认写入选中的 " + items.length + " 项到车机？",
+    desc: "写入走车机 sdv 并逐项回读校验；写入前自动记录原值，可回滚。",
+    confirmLabel: "确认写入 " + items.length + " 项",
+    bodyHtml:
+      '<div class="msum">' +
+        "<div><span>写入项数</span><b>" + items.length + " 项</b></div>" +
+        "<div><span>键名 = 写入值</span><code>" + items.map((it) => rsH(it.key + " = " + it.value)).join("<br>") + "</code></div>" +
+      "</div>" +
+      '<div class="mwarn">' + ic("alert", 14) + "<span>建议值仅供参考（语言类 → en_US、禁用类 → false、其余 → true），请确认每一项的值；写入失败时会显示回读结果。</span></div>",
+  };
+  renderModal();
+}
+
+function rsAiToggleAll() {
+  const checks = $$("#rsAiCands input[data-ai-check]");
+  if (!checks.length) return;
+  const allOn = checks.every((c) => c.checked);
+  checks.forEach((c) => { c.checked = !allOn; });
+  rsAiUpdateCount();
+}
+
+async function rsDoAiWriteExec() {
+  const ai = S.rs.ai;
+  const items = rsAiSelected();
+  if (!items.length) return;
+  ai.busy = true; rsRenderAi();
+  showBusy("正在写入并回读校验…", "共 " + items.length + " 项，逐项调用车机 sdv");
+  let res = null;
+  try {
+    res = await rsApi("/api/rootssh/ai/write", { items: items });
+  } catch (e) {
+    res = { ok: false, error: "请求失败：" + e };
+  }
+  hideBusy();
+  ai.busy = false;
+  if (res && res.ok) {
+    ai.result = res.results || [];
+    rsRenderAi();
+    toast(res.message || "写入完成", res.failed ? "error" : "success");
+    rsLog("AI 写入：" + (res.message || ""));
+    ai.result.forEach((r) => { if (!r.ok) rsLog("写入失败 " + r.key + " = " + r.value + "：" + (r.error || "")); });
+  } else {
+    const err = (res && res.error) || "写入失败";
+    ai.result = [{ key: "请求", value: "", ok: false, error: err }];
+    rsRenderAi();
+    toast(err, "error");
+  }
+}
+
+function rsConfirmOk() {
+  const m = S.modal;
+  if (!m || m.type !== "rs-confirm") return;
+  const kind = m.kind, value = m.value, key = m.key || S.rs.cfg.selectedKey;
+  closeModal();
+  if (kind === "rs-make") rsDoMake();
+  else if (kind === "rs-restore") rsDoRestoreUsb();
+  else if (kind === "rs-cfg-write") rsDoCfgWrite(key, value);
+  else if (kind === "rs-cfg-restore") rsDoCfgRestore(key);
+  else if (kind === "rs-restore-all") rsDoRestoreAll();
+  else if (kind === "rs-files-save") rsDoSaveFileExec();
+  else if (kind === "rs-files-revert") rsDoRevertFileExec();
+  else if (kind === "rs-ai-write") rsDoAiWriteExec();
+}
+
+function rsHandleAction(action, el) {
+  switch (action) {
+    case "rs-sub": rsSetSub(el.dataset.sub); return true;
+    case "rs-refresh-nics": rsRefreshNics(); return true;
+    case "rs-refresh-disks": rsRefreshDisks(); return true;
+    case "rs-make": rsOpenMakeModal(); return true;
+    case "rs-start": rsDoStart(); return true;
+    case "rs-stop": rsDoStop(); return true;
+    case "rs-check": rsRefreshStatus().then(() => toast("已刷新状态", "info")); return true;
+    case "rs-install-deps": rsDoInstallDeps(); return true;
+    case "rs-inspect": rsDoInspect(); return true;
+    case "rs-restore": rsOpenRestoreModal(); return true;
+    case "rs-terminal": rsDoTerminal(); return true;
+    case "rs-clear-logs": S.rs.logLocal = []; rsRenderLog(); return true;
+    case "rs-cfg-row": S.rs.cfg.selectedKey = el.dataset.key || ""; { const vi = $("#rsCfgVal"); if (vi) vi.value = ""; } rsRenderCfg(); return true;
+    case "rs-cfg-refresh": rsLoadConfig(false); return true;
+    case "rs-cfg-on": rsCfgWriteModal("true"); return true;
+    case "rs-cfg-off": rsCfgWriteModal("false"); return true;
+    case "rs-cfg-write-custom": rsCfgWriteModal((($("#rsCfgVal") || {}).value) || ""); return true;
+    case "rs-cfg-restore": rsCfgRestoreModal(S.rs.cfg.selectedKey); return true;
+    case "rs-cfg-restore-all": rsRestoreAllModal(); return true;
+    case "rs-cfg-export": rsDoExportCfg(); return true;
+    case "rs-cfg-probe": rsDoProbeCfg(); return true;
+    case "rs-cmd-fill": { const inp = $("#rsCmdInput"); if (inp) { inp.value = el.dataset.cmd || ""; inp.focus(); } return true; }
+    case "rs-cmd-send": rsDoCmdSend(); return true;
+    case "rs-cmd-stop": rsDoCmdStop(); return true;
+    case "rs-cmd-clear": rsDoCmdClear(); return true;
+    case "rs-files-up": rsGoUp(); return true;
+    case "rs-files-refresh": rsLoadDir((($("#rsFilesPath") || {}).value || S.rs.files.path || "/").trim() || "/"); return true;
+    case "rs-files-go": rsLoadDir(((($("#rsFilesPath") || {}).value || "/").trim()) || "/"); return true;
+    case "rs-files-item": rsSelectFile(el.dataset.name); return true;
+    case "rs-files-download": rsDoDownloadFile(); return true;
+    case "rs-files-save": rsDoSaveFileModal(); return true;
+    case "rs-files-revert": rsDoRevertFileModal(); return true;
+    case "rs-files-upload-click": { const fi = $("#rsFileInput"); if (fi) fi.click(); return true; }
+    case "rs-ai-save": rsDoAiSave(false); return true;
+    case "rs-ai-test": rsDoAiTest(); return true;
+    case "rs-ai-demo": rsDoAiDemo(); return true;
+    case "rs-ai-match": rsDoAiMatch(); return true;
+    case "rs-ai-quick": { const q = $("#rsAiQuery"); if (q) q.value = el.dataset.q || ""; rsDoAiMatch(); return true; }
+    case "rs-ai-write": rsAiWriteModal(); return true;
+    case "rs-ai-select-all": rsAiToggleAll(); return true;
+    default: return false;
+  }
+}
+
+/* ---------- 演示模式：Root SSH 模拟 ---------- */
+function rsDemoState() {
+  return {
+    ok: true, platform: "Darwin", http_port: 8000, rev_port: 2222, tunnel_port: 2200, car_sshd_port: 2222,
+    http: { up: true, port: 8000 }, rev: { up: true, port: 2222, error: null }, tunnel: { up: true, port: 2200 },
+    deps: { asyncssh: true, version: "2.25.0", pydeps: "rootssh_runtime/pydeps", port: 2222, available: true },
+    nics: [
+      { name: "en0", ip: "192.168.0.22", mac: "a4:83:e7:12:34:56", private: true, gateway: "192.168.0.1", primary: true },
+      { name: "en1", ip: "192.168.0.150", mac: "a4:83:e7:12:34:57", private: true, gateway: "", primary: false },
+      { name: "utun4", ip: "198.18.0.1", mac: "", private: false, gateway: "", primary: false },
+    ],
+    nics_error: null, primary_ip: "192.168.0.22",
+    fixip: { exists: true, size: 3790, ips: ["192.168.0.22", "192.168.0.150"], mac: "a4:83:e7:12:34:56", http_port: 8000, rev_port: 2222, created_at: "2026-12-24T15:40:00" },
+    ssh_command: 'ssh -i "' + "/Users/you/tesla-usb-root/rootssh_runtime/keys/id_tesla" + '" -p 2200 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=6 root@127.0.0.1',
+    logs: [
+      "15:39:58 READY http://0.0.0.0:8000 (serving /fixip.sh)",
+      "15:39:59 listening on 0.0.0.0:2222",
+      "15:40:04 GET /fixip.sh -> 3790B from 192.168.0.88",
+      "15:40:07 auth key user=rev ok=True",
+      "15:40:07 server_requested 127.0.0.1:2200 allowed=True",
+      "15:40:08 反向隧道已建立：车机 sshd 127.0.0.1:2222 → 本机 127.0.0.1:2200（演示）",
+    ],
+    data_dir: "rootssh_runtime", keys_ready: true,
+    ai: { base_url: "", model: "", has_key: false, key_hint: "" },
+  };
+}
+
+function rsDemoLog(msg) {
+  const st = S.rs.state;
+  if (!st) return;
+  st.logs = st.logs || [];
+  st.logs.push(new Date().toTimeString().slice(0, 8) + " " + msg);
+  if (st.logs.length > 120) st.logs.shift();
+}
+
+function rsDemoCfgItems() {
+  if (!S.rs.demoCfgItems) {
+    S.rs.demoCfgItems = RS_DEMO_CATALOG.map((r, i) => ({
+      key: r[0], kind: r[1], module: r[2], desc: r[3], default: r[4], current: r[4], initial: r[4],
+      changed: false, editable: true,
+    }));
+    // 演示一条已改动项，便于看到高亮与还原按钮
+    const sentry = S.rs.demoCfgItems.find((x) => x.key === "FEATURE_SentryMode");
+    if (sentry) { sentry.current = "false"; sentry.changed = true; }
+  }
+  return S.rs.demoCfgItems;
+}
+
+function rsDemoConfigDump() {
+  const st = S.rs.state || {};
+  const tun = !!(st.tunnel && st.tunnel.up);
+  const items = rsDemoCfgItems().map((it) => Object.assign({}, it, {
+    current: tun ? it.current : it.default,
+    initial: tun ? it.initial : null,
+    changed: tun ? it.changed : false,
+  }));
+  return {
+    tunnel: tun, offline: !tun, error: null, total: items.length, editable: items.length,
+    changed: items.filter((x) => x.changed).length, items: items, initial_saved: tun,
+    backup_dir: "rootssh_runtime/backups",
+  };
+}
+
+function rsDemoCfgWrite(key, value) {
+  const st = S.rs.state || {};
+  if (!(st.tunnel && st.tunnel.up)) return { ok: false, msg: "离线不可写：隧道未连通（演示）", error: "离线不可写" };
+  const it = rsDemoCfgItems().find((x) => x.key === key);
+  if (!it) return { ok: false, msg: "配置项不在内置候选表中", error: "not found" };
+  const old = it.current;
+  it.current = String(value);
+  it.changed = !rsBoolSame(it.current, it.initial) && String(it.current).trim() !== String(it.initial).trim();
+  return { ok: true, sdv_rc: 0, old: old, now: it.current, key: key, value: String(value), raw: "__TRS_SDV_BEGIN__\n__TRS_RC=0\n__TRS_SDV_END__", msg: "" };
+}
+
+function rsDemoCfgExport() {
+  const d = rsDemoConfigDump();
+  const escCsv = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const lines = [["可改", "原始键名", "当前值", "初读值", "中文说明", "模块", "类别"].map(escCsv).join(",")];
+  d.items.forEach((it) => {
+    lines.push(["是", it.key, it.current, it.initial == null ? "" : it.initial, it.desc, it.module, it.kind].map(escCsv).join(","));
+  });
+  const filename = "tesla_config_demo.csv";
+  return { filename: filename, path: "rootssh_runtime/exports/" + filename, content: "\ufeff" + lines.join("\r\n") + "\r\n", count: d.items.length, tunnel: d.tunnel, offline: d.offline };
+}
+
+function rsDemoExecPublic(job) {
+  const now = Date.now();
+  if (job.state === "running" && now >= job.finishAt) { job.state = "done"; job.rc = 0; job.output = job.fullOutput; job.finishedAt = now; }
+  let out = job.output;
+  if (job.state === "running") {
+    const pct = Math.min(0.95, (now - job.startedAt) / Math.max(1, job.finishAt - job.startedAt));
+    out = job.fullOutput.slice(0, Math.floor(job.fullOutput.length * pct));
+  }
+  return { id: job.id, command: job.command, state: job.state, output: out, rc: job.rc, error: null, elapsed: ((job.finishedAt || now) - job.startedAt) / 1000 };
+}
+
+function rsDemoExecStart(cmd) {
+  let out = "";
+  if (/proc\/version|uname|uptime/.test(cmd)) out = " 15:42:01 up 3 days,  2:11,  0 users,  load average: 0.42, 0.38, 0.31\nLinux tesla-mcu 5.15.0-1018-tegra #1 SMP PREEMPT aarch64 GNU/Linux\n";
+  else if (/\bdf\b/.test(cmd)) out = "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mmcblk0p2   58G   21G   35G  38% /\n/dev/mmcblk0p5  110G   64G   41G  61% /home\n";
+  else if (/meminfo/.test(cmd)) out = "MemTotal:        3932160 kB\nMemFree:          812344 kB\nMemAvailable:    2103320 kB\n";
+  else if (/ldvs/.test(cmd)) out = "FEATURE_CamViewerServiceEnabled=false\nFEATURE_cameraEnabled=true\nFEATURE_assistantLanguages=[AmericanEnglish,ChineseMandarin,English]\nFEATURE_actuallySmartSummonEnabled=true\n";
+  else if (/ls\s/.test(cmd)) out = "total 28\ndrwxr-xr-x 4 tesla tesla 4096 Dec 24 15:00 .\ndrwxr-xr-x 3 root  root  4096 Dec 20 10:00 ..\n-rwxr-xr-x 1 tesla tesla 3690 Dec 24 15:00 fixip.sh\n-rwxr-xr-x 1 tesla tesla 2048 Dec 24 15:00 revwatch.sh\n-rw-r--r-- 1 tesla tesla  156 Dec 24 15:20 revwatch.log\n-rw-r--r-- 1 tesla tesla  118 Dec 24 15:10 notes.txt\n";
+  else if (/id\b|whoami/.test(cmd)) out = "uid=0(root) gid=0(root) groups=0(root)\n";
+  else out = "（演示输出）已执行：" + cmd + "\n";
+  const job = { id: "demo-" + Date.now().toString(36), command: cmd, state: "running", output: "", rc: null, startedAt: Date.now(), finishAt: Date.now() + 900, fullOutput: out, finishedAt: null };
+  S.rs.demoCmd = job;
+  return job;
+}
+
+function rsDemoFsInit() {
+  if (!S.rs.demoFiles) {
+    S.rs.demoFiles = {
+      "/home/tesla": { dirs: ["logs"], files: {
+        "fixip.sh": "#!/bin/sh\n# 演示：车机侧 fixip.sh（安装独立 sshd:2222 + revwatch 反向隧道守护）\nRES=/tmp/rev_res.txt\nexit 0\n",
+        "revwatch.sh": "#!/bin/sh\n# 演示：反向 SSH 隧道守护脚本\nwhile true; do sleep 3; done\n",
+        "revwatch.log": "=== revwatch start ===\ntry 192.168.0.22\ntunnel established (demo)\n",
+        "notes.txt": "Tesla Root SSH 演示文件\n\n- 双击文件打开，双击目录进入\n- 保存前自动备份为 .bak\n- 支持上传 / 下载（演示上限 8 MB）\n",
+      } },
+      "/home/tesla/logs": { dirs: [], files: {
+        "revwatch.log": "=== revwatch start (demo) ===\ntry 192.168.0.22\nforward 127.0.0.1:2200 -> 127.0.0.1:2222\n",
+      } },
+    };
+  }
+  return S.rs.demoFiles;
+}
+
+function rsDemoNormPath(p) {
+  let s = String(p || "/").trim();
+  if (s.charAt(0) !== "/") s = "/" + s;
+  const out = [];
+  s.split("/").forEach((seg) => {
+    if (!seg || seg === ".") return;
+    if (seg === "..") out.pop(); else out.push(seg);
+  });
+  return "/" + out.join("/");
+}
+
+function rsDemoList(path) {
+  const st = S.rs.state || {};
+  if (!(st.tunnel && st.tunnel.up)) return { ok: false, error: "隧道未连通：请先在「① U 盘 / SSH 通道」启动 SSH 并完成 U 盘触发" };
+  const fs = rsDemoFsInit();
+  const p = rsDemoNormPath(path);
+  const node = fs[p];
+  if (!node) return { ok: false, error: "ls: " + p + ": No such file or directory", path: p };
+  const entries = [];
+  node.dirs.forEach((d) => entries.push({ name: d, is_dir: true, is_link: false, mode: "drwxr-xr-x", size: 4096, size_human: "" }));
+  Object.keys(node.files).forEach((name) => {
+    const size = new TextEncoder().encode(node.files[name]).length;
+    const hu = size < 1024 ? size + " B" : (size / 1024).toFixed(1) + " KB";
+    entries.push({ name: name, is_dir: false, is_link: false, mode: "-rw-r--r--", size: size, size_human: hu });
+  });
+  return { ok: true, path: p, entries: entries, count: entries.length, truncated: false };
+}
+
+function rsDemoFileRead(path) {
+  const p = rsDemoNormPath(path);
+  const idx = p.lastIndexOf("/");
+  const dir = idx > 0 ? p.slice(0, idx) : "/", name = p.slice(idx + 1);
+  const fs = rsDemoFsInit();
+  const node = fs[dir];
+  if (!node || !(name in node.files)) return { ok: false, error: "No such file or directory: " + p };
+  const content = node.files[name];
+  return { ok: true, path: p, name: name, content: content, size: new TextEncoder().encode(content).length };
+}
+
+function rsDemoFileSave(path, content) {
+  const p = rsDemoNormPath(path);
+  const idx = p.lastIndexOf("/");
+  const dir = idx > 0 ? p.slice(0, idx) : "/", name = p.slice(idx + 1);
+  const fs = rsDemoFsInit();
+  const node = fs[dir];
+  if (!node) return { ok: false, error: "目录不存在：" + dir };
+  if (name in node.files) node.files[name + ".bak"] = node.files[name];
+  node.files[name] = String(content);
+  return { ok: true, path: p, backup: p + ".bak", size: new TextEncoder().encode(String(content)).length, message: "已保存（原文件备份为 .bak）" };
+}
+
+/* ---------- 演示模式 API 总入口 ---------- */
+function demoRsApi(path, body) {
+  const parts = String(path).split("?");
+  const pathname = parts[0];
+  const qs = new URLSearchParams(parts[1] || "");
+  if (!S.rs.state) S.rs.state = rsDemoState();
+  const st = S.rs.state;
+  const clone = () => JSON.parse(JSON.stringify(st));
+  const later = (fn, ms) => new Promise((resolve) => setTimeout(() => resolve(fn()), ms == null ? 120 : ms));
+  const dev = () => (S.devices || []).find((d) => d.id === S.rs.diskId) || (S.devices || [])[0] || null;
+
+  switch (pathname) {
+    case "/api/rootssh/status": return later(() => Object.assign({ ok: true }, clone()), 50);
+    case "/api/rootssh/nics": return later(() => ({ ok: true, nics: clone().nics || [], primary_ip: st.primary_ip || "" }));
+    case "/api/rootssh/start": {
+      st.http.up = true; st.rev.up = true; rsDemoLog("READY http://0.0.0.0:8000 (serving /fixip.sh)");
+      return later(() => ({ ok: true, message: "SSH 通道服务已启动：HTTP 8000 / 反向 SSH 2222", status: clone() }), 450);
+    }
+    case "/api/rootssh/stop": {
+      st.http.up = false; st.rev.up = false; st.tunnel.up = false; rsDemoLog("stopped services");
+      return later(() => ({ ok: true, message: "已停止 HTTP 服务与反向 SSH 服务", status: clone() }), 300);
+    }
+    case "/api/rootssh/install-deps": {
+      st.deps.asyncssh = true; st.deps.version = "2.25.0";
+      return later(() => ({ ok: true, message: "asyncssh 已安装，可启动反向 SSH 服务", deps: clone().deps, status: clone() }), 1200);
+    }
+    case "/api/rootssh/make-usb": {
+      if (!(st.deps && st.deps.asyncssh)) return later(() => ({ ok: false, error: "缺少可选依赖 asyncssh：请点击「安装 asyncssh」" }));
+      const d = dev();
+      if (!d) return later(() => ({ ok: false, error: "请先选择 U 盘" }));
+      const trig = body.command || rsTriggerCmd(S.rs.nicIp || "192.168.0.22");
+      st.http.up = true; st.rev.up = true; st.tunnel.up = false;
+      return demoWrite({ command: trig, mode: "custom" }).then((w) => {
+        if (!w.ok) return w;
+        st.tunnel.up = true;
+        S.rs.demoUsbWritten = true;
+        (S.backups || []).forEach((b) => { if (b.status === "written" && b.device && b.device.id === d.id) b.status = "restored"; });
+        S.backups.unshift(w.meta);
+        rsDemoLog("GET /fixip.sh -> 3790B from 192.168.0.88");
+        rsDemoLog("车机执行 fixip.sh：sshd:2222 已启动，反向隧道 127.0.0.1:2200 已建立（演示）");
+        return {
+          ok: true, meta: w.meta, trigger: trig,
+          trigger_bytes: new TextEncoder().encode(trig).length,
+          message: "U 盘制作完成（只写 N-2 扇区），SSH 通道服务已启动", status: clone(),
+        };
+      });
+    }
+    case "/api/rootssh/inspect": {
+      const d = dev() || { target_sector: 62521342 };
+      const cmd = rsTriggerCmd(S.rs.nicIp || "192.168.0.22");
+      return later(() => S.rs.demoUsbWritten ? {
+        ok: true, lba: d.target_sector, message: "本盘已含 RootSSH 触发命令（fixip.sh）", cmd: cmd, has_cmd: true, is_rootssh: true,
+        hex_head: "49 6e 74 65 6c 20 52 61 69 64 20 49 53 4d 20 43 66 67 20 53 69 67 2e 20 0a 45 3a 52 45 4d 4f 56 45 5f 43 4d 44 3d 2f 62 69 6e 2f 73 68",
+        sha256: demoHash("rootssh|" + d.target_sector + "|" + cmd),
+      } : {
+        ok: true, lba: d.target_sector, message: "N-2 扇区为空（未写入触发命令）", cmd: "", has_cmd: false, is_rootssh: false,
+        hex_head: "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        sha256: demoHash("empty|" + d.target_sector),
+      }, 550);
+    }
+    case "/api/rootssh/restore": {
+      const d = dev();
+      S.rs.demoUsbWritten = false;
+      const bk = (S.backups || []).find((b) => b.status === "written" && b.device && d && b.device.id === d.id);
+      if (bk) { bk.status = "restored"; bk.restored_at = new Date().toISOString().slice(0, 19); bk.restore_sha256 = bk.original_sha256; }
+      return later(() => ({ ok: true, message: "原扇区已恢复，并通过 SHA-256 校验", meta: bk || null }), 650);
+    }
+    case "/api/rootssh/open-terminal": return later(() => ({ ok: true, message: "演示模式：真实运行时会在本机终端打开 root@127.0.0.1:2200" }));
+    case "/api/rootssh/config": return later(() => Object.assign({ ok: true }, rsDemoConfigDump()), 160);
+    case "/api/rootssh/config/write": return later(() => rsDemoCfgWrite(body.key, body.value), 420);
+    case "/api/rootssh/config/restore": {
+      const it = rsDemoCfgItems().find((x) => x.key === body.key);
+      if (!it) return later(() => ({ ok: false, msg: "无初读值", error: "无初读值" }));
+      return later(() => { const r = rsDemoCfgWrite(body.key, it.initial); r.restored_value = it.initial; r.msg = r.ok ? ("已还原 " + body.key + " 初读值") : r.msg; return r; }, 420);
+    }
+    case "/api/rootssh/config/restore-all": {
+      return later(() => {
+        const changed = rsDemoCfgItems().filter((x) => x.changed);
+        if (!changed.length) return { ok: true, restored: 0, failed: 0, total: 0, results: [], message: "没有需要还原的已改动项" };
+        changed.forEach((it) => { it.current = it.initial; it.changed = false; });
+        return { ok: true, restored: changed.length, failed: 0, total: changed.length, message: "还原完成：成功 " + changed.length + "，失败 0", results: changed.map((x) => ({ key: x.key, ok: true, value: x.initial, msg: "" })) };
+      }, 600);
+    }
+    case "/api/rootssh/config/export": return later(() => Object.assign({ ok: true }, rsDemoCfgExport()), 200);
+    case "/api/rootssh/config/probe": return later(() => ({ ok: true, tunnel: true, result: {
+      file: "/usr/local/bin/sdv: ELF 64-bit LSB executable, ARM aarch64 (demo)\n/usr/local/bin/ldvs: symbolic link to sdv",
+      sdv_usage: "Usage: sdv <key> <value>   (demo output)",
+      sdv_strings: "usage\nset\nvalue\ndas\nconfig\nvehicle",
+      ldvs_head: "FEATURE_CamViewerServiceEnabled=false\nFEATURE_cameraEnabled=true\nFEATURE_assistantEnabledByDefault=true",
+    } }), 350);
+    case "/api/rootssh/exec": return later(() => { const job = rsDemoExecStart(body.command || ""); return { ok: true, job: rsDemoExecPublic(job) }; }, 70);
+    case "/api/rootssh/exec/status": {
+      const job = S.rs.demoCmd;
+      if (!job) return later(() => ({ ok: false, error: "任务不存在或已过期" }), 30);
+      return later(() => ({ ok: true, job: rsDemoExecPublic(job) }), 40);
+    }
+    case "/api/rootssh/exec/stop": {
+      const job = S.rs.demoCmd;
+      if (job && job.state === "running") { job.state = "stopped"; job.output = job.fullOutput + "\n[已停止]\n"; job.finishedAt = Date.now(); }
+      return later(() => ({ ok: true, message: "已请求停止" }), 40);
+    }
+    case "/api/rootssh/files/list": return later(() => rsDemoList(body.path), 140);
+    case "/api/rootssh/files/read": return later(() => rsDemoFileRead(body.path), 140);
+    case "/api/rootssh/files/save": return later(() => rsDemoFileSave(body.path, body.content), 380);
+    case "/api/rootssh/files/restore": {
+      const p = rsDemoNormPath(body.path);
+      const idx = p.lastIndexOf("/"); const dir = idx > 0 ? p.slice(0, idx) : "/", name = p.slice(idx + 1);
+      const node = rsDemoFsInit()[dir];
+      if (node && (name + ".bak") in node.files) { node.files[name] = node.files[name + ".bak"]; return later(() => ({ ok: true, message: "已从 .bak 还原", path: p }), 300); }
+      return later(() => ({ ok: false, error: "没有 .bak 备份", message: "没有 .bak 备份", path: p }), 200);
+    }
+    case "/api/rootssh/files/upload": {
+      const dir = rsDemoNormPath(body.dir || "/");
+      const node = rsDemoFsInit()[dir];
+      if (!node) return later(() => ({ ok: false, error: "目录不存在：" + dir }), 150);
+      if (!body.filename || /[\/\\]/.test(body.filename)) return later(() => ({ ok: false, error: "文件名无效" }), 150);
+      let content = "";
+      try { const bin = atob(body.content_base64 || ""); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); content = new TextDecoder("utf-8", { fatal: false }).decode(u8); } catch (e) { return later(() => ({ ok: false, error: "文件内容不是有效的 Base64" }), 150); }
+      if ((body.filename) in node.files) node.files[body.filename + ".bak"] = node.files[body.filename];
+      node.files[body.filename] = content;
+      return later(() => ({ ok: true, path: rsJoinPath(dir, body.filename), name: body.filename, size: content.length, message: "已上传 " + body.filename }), 420);
+    }
+    case "/api/rootssh/files/download": {
+      const r = rsDemoFileRead(body.path);
+      if (!r.ok) return later(() => ({ ok: false, error: r.error }), 150);
+      return later(() => ({ ok: true, path: r.path, filename: r.name, size: r.size, content_base64: rsBufToB64(new TextEncoder().encode(r.content)) }), 350);
+    }
+    case "/api/rootssh/ai/config": {
+      if (body.base_url) st.ai.base_url = body.base_url;
+      if (body.model) st.ai.model = body.model;
+      if (body.api_key) { st.ai.has_key = true; st.ai.key_hint = body.api_key.length > 8 ? (body.api_key.slice(0, 3) + "…" + body.api_key.slice(-4)) : "****"; }
+      return later(() => ({ ok: true, config: Object.assign({}, st.ai), message: "AI 配置已保存到本机（演示）" }), 160);
+    }
+    case "/api/rootssh/ai/test": {
+      const ok = body.base_url && body.model && (body.api_key || st.ai.has_key);
+      return later(() => ok ? { ok: true, message: "连接成功（模型可用）", reply: "pong" } : { ok: false, error: "先填 中转地址 / API Key / 模型" }, 500);
+    }
+    case "/api/rootssh/ai/match": {
+      const q = String(body.query || "").trim();
+      const items = rsDemoCfgItems();
+      const words = q.toLowerCase().split(/[\s,，;；/、]+/).filter(Boolean);
+      const extra = [];
+      words.forEach((w) => { if (w.length > 2) for (let i = 0; i + 2 <= w.length; i++) extra.push(w.slice(i, i + 2)); });
+      const allW = words.concat(extra);
+      const hits = items.filter((it) => {
+        const hay = (it.key + " " + it.desc + " " + it.module).toLowerCase();
+        if (allW.some((w) => w.length >= 2 && hay.indexOf(w) >= 0)) return true;
+        if (q.indexOf("摄像头") >= 0 && (it.key.toLowerCase().indexOf("camera") >= 0 || it.desc.indexOf("摄像头") >= 0)) return true;
+        if (q.indexOf("语音") >= 0 && it.desc.indexOf("语音") >= 0) return true;
+        if (q.indexOf("召唤") >= 0 && it.desc.indexOf("召唤") >= 0) return true;
+        if (/英文|语言|中文/.test(q) && (it.key.toLowerCase().indexOf("lang") >= 0 || it.desc.indexOf("语言") >= 0 || it.desc.indexOf("英文") >= 0)) return true;
+        return false;
+      });
+      const hasAi = !!(body.base_url && body.model && (body.api_key || st.ai.has_key));
+      const cands = hits.map((it) => ({ key: it.key, kind: it.kind, module: it.module, desc: it.desc, default: it.default, suggested: rsSuggestValue(it.key, it.desc), reason: hasAi ? "AI 选中（演示：按关键词模拟模型返回）" : "本地关键词匹配" }));
+      return later(() => ({
+        ok: true, query: q, source: hasAi ? "ai" : "local", candidates: cands, count: cands.length, local_count: cands.length,
+        notice: hasAi ? "" : "未配置 AI（中转地址 / Key / 模型）；当前使用本地关键词匹配",
+      }), 420);
+    }
+    case "/api/rootssh/ai/write": {
+      const items = body.items || [];
+      const results = [];
+      let okN = 0, badN = 0;
+      items.forEach((x) => {
+        const it = rsDemoCfgItems().find((y) => y.key === x.key);
+        if (!it) { badN++; results.push({ key: x.key, value: x.value, ok: false, error: "不在候选表中" }); return; }
+        const old = it.current;
+        const val = x.value || rsSuggestValue(it.key, it.desc);
+        const r = rsDemoCfgWrite(it.key, val);
+        if (r.ok) { okN++; results.push({ key: it.key, value: val, ok: true, old: old, now: r.now, error: "" }); }
+        else { badN++; results.push({ key: it.key, value: val, ok: false, old: old, now: it.current, error: r.msg || "失败" }); }
+      });
+      return later(() => ({ ok: true, total: items.length, success: okN, failed: badN, results: results, message: "写入完成：成功 " + okN + "，失败 " + badN }), 550);
+    }
+    default: return later(() => ({ ok: false, error: "演示模式未实现的接口：" + pathname }), 50);
+  }
+}
 function mockState() {
   const devA = {
     id: "disk4", node: "/dev/disk4", raw_node: "/dev/rdisk4", name: "SanDisk Ultra USB 3.0", bus: "USB",
@@ -2031,6 +4270,7 @@ function mockState() {
       default_install_url: CAR_DEFAULT_URL, max_command_bytes: CAR_MAX_BYTES, kit_version: "1.106.6",
       key_url: CAR_KEY_URL, arches: ["amd64", "arm64", "arm", "386"], artifacts: [],
     },
+    rootssh: rsDemoState(),
   };
 }
 
@@ -2041,8 +4281,8 @@ function showFatal(msg) {
   document.body.innerHTML = '<div class="bg-glow"></div><div class="fatal"><div class="fatal-card">' +
     '<div class="fatal-ic">' + ic("alert", 22) + "</div><h2>无法连接本地服务</h2>" +
     "<p>" + esc(msg || "请确认 app.py 正在运行") + "</p>" +
-    "<p>请在项目目录运行 <code>python3 app.py</code>，或双击启动器（macOS：<code>启动 Tesla USB Root.command</code> / <code>启动 车机 Tailscale 入口.command</code>；Windows：<code>启动 Tesla USB Root.bat</code> / <code>启动 车机 Tailscale 入口.bat</code>）后刷新本页。</p>" +
-    "<p>车机 Tailscale 入口也可以直接运行 <code>python3 app.py --view car</code>，或打开 <code>http://127.0.0.1:8686/?view=car</code>。</p>" +
+    "<p>请在项目目录运行 <code>python3 app.py</code>，或双击启动器（macOS：<code>启动 Tesla USB Root.command</code> / <code>启动 车机 Tailscale 入口.command</code> / <code>启动 车机 Root SSH.command</code>；Windows：对应的 <code>.bat</code> 启动器）后刷新本页。</p>" +
+    "<p>也可以直接运行 <code>python3 app.py --view car</code>（Tailscale 入口）或 <code>python3 app.py --view rootssh</code>（Root SSH 通道），或打开 <code>http://127.0.0.1:8686/?view=rootssh</code>。</p>" +
     '<button class="btn primary" onclick="location.reload()">重试</button></div></div>';
 }
 
@@ -2057,6 +4297,10 @@ function injectStaticIcons() {
   set("logIcon", "terminal", 15);
   set("tabUsbIc", "usb", 15);
   set("tabCarIc", "shield", 15);
+  set("tabRootSshIc", "terminal", 15);
+  set("rsSvcIc", "shield", 15);
+  set("rsSshIc", "key", 15);
+  set("rsLogIc", "terminal", 15);
   set("carIcScripts", "file", 18);
   set("carIcFull", "box", 18);
   set("carSideKeyIc", "key", 15);
@@ -2098,6 +4342,7 @@ async function loadState() {
   updatePreview();
   renderAll();
   initCarView();
+  rsInitState(st.rootssh || {});
   if (INITIAL_VIEW !== "usb") switchTab(INITIAL_VIEW);
 }
 
@@ -2107,6 +4352,8 @@ function bindEvents() {
     const el = e.target.closest ? e.target.closest("[data-action]") : null;
     if (!el) return;
     const action = el.dataset.action;
+    if (action === "rs-confirm-ok") { rsConfirmOk(); return; }
+    if (action.indexOf("rs-") === 0) { if (rsHandleAction(action, el)) return; }
     switch (action) {
       case "refresh": handleRefresh(); break;
       case "select-device": selectDevice(el.dataset.id); break;
@@ -2166,6 +4413,52 @@ function bindEvents() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && S.modal) closeModal();
+  });
+
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === "rsNic") { S.rs.nicIp = t.value; rsRenderChannel(); }
+    else if (t.id === "rsDisk") { S.rs.diskId = t.value; rsRenderChannel(); }
+    else if (t.id === "rsCfgKind") { S.rs.cfg.kind = t.value; rsRenderCfg(); }
+    else if (t.id === "rsCfgMod") { S.rs.cfg.module = t.value; rsRenderCfg(); }
+    else if (t.id === "rsCfgOnlyChanged") { S.rs.cfg.onlyChanged = !!t.checked; rsRenderCfg(); }
+    else if (t.id === "rsFileInput") { const f = t.files && t.files[0]; t.value = ""; rsDoUploadFile(f); }
+    else if (t.matches && t.matches("#rsAiCands input[data-ai-check]")) { rsAiUpdateCount(); }
+  });
+
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === "rsCfgSearch") { S.rs.cfg.search = t.value; rsRenderCfg(); }
+    else if (t.id === "rsFileEditor") { const f = S.rs.files; f.dirty = t.value !== f.original; rsUpdateOpenedLabel(); }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === "rsCmdInput") {
+      if (e.key === "Enter") { e.preventDefault(); rsDoCmdSend(); }
+      else if (e.key === "ArrowUp") {
+        const c = S.rs.cmd; if (!c.history.length) return;
+        e.preventDefault(); c.hpos = Math.max(0, c.hpos - 1); t.value = c.history[c.hpos] || "";
+      } else if (e.key === "ArrowDown") {
+        const c = S.rs.cmd; if (!c.history.length) return;
+        e.preventDefault(); c.hpos = Math.min(c.history.length, c.hpos + 1); t.value = c.hpos < c.history.length ? c.history[c.hpos] : "";
+      }
+    } else if (t.id === "rsFilesPath" && e.key === "Enter") {
+      e.preventDefault(); rsLoadDir(t.value.trim() || "/");
+    } else if (t.id === "rsAiQuery" && e.key === "Enter") {
+      e.preventDefault(); rsDoAiMatch();
+    } else if (t.id === "rsCfgVal" && e.key === "Enter") {
+      e.preventDefault(); rsCfgWriteModal(t.value);
+    }
+  });
+
+  document.addEventListener("dblclick", (e) => {
+    const el = e.target && e.target.closest ? e.target.closest("#rsFileList [data-action='rs-file-item']") : null;
+    if (!el) return;
+    rsOpenEntry(el.dataset.name, el.dataset.dir === "1");
   });
 }
 
