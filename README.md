@@ -100,6 +100,24 @@ python3 app.py            # 写入时通过 pkexec 弹出 polkit 授权；没有
 - 命令只能包含可打印 ASCII（0x20–0x7E），不能含换行 / 回车 / NUL，最长 474 字节。
 - 自定义命令的执行结果需按命令自身语义验证（如检查写入 `/run/...` 文件的属主是否为 UID 0）。
 
+## 车机 root 之后：Tailscale 远程入口（可选）
+
+`car/` 目录附带一套「Tailscale 入口」部署包：车机 root 后把 Tailscale 装进车机可写持久目录，以 userspace 模式运行 `tailscaled`（不依赖 `/dev/net/tun`、不改路由与 DNS），并通过 Tailscale SSH 获得 `ssh root@tesla-mcu` 的远程入口。
+
+```sh
+# 车机已有 shell：直接跑（root）
+sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
+
+# 只有 U 盘通道：先生成 ≤474 字节的 stage-1 命令（install.sh 需放在可访问的 HTTPS 地址）
+./car/prepare-command.sh 'https://raw.githubusercontent.com/Kaiser-DMr/Tesla-USB-Root/main/car/install.sh' 'tskey-auth-xxxx' tesla-mcu | pbcopy
+# 粘贴到界面「自定义命令」→ 写入 U 盘 → 车机上插拔
+
+# 车机不能联网下载：在电脑上打离线包（含官方静态二进制 + SHA-256 校验）
+./car/offline-bundle.sh          # → car/dist/tailscale-kit-offline-1.106.6-amd64.tar.gz
+```
+
+详细步骤（auth key 与 ACL 配置、自启 / 休眠 / OTA 说明、排障 FAQ）见 **[car/README.md](car/README.md)**。
+
 ## 目录结构
 
 ```text
@@ -110,8 +128,9 @@ tesla-usb-root/
 ├── usb_core.py                   # 负载构造、三平台设备枚举与预检、备份索引、提权调用（osascript / UAC / pkexec）
 ├── helper.py                     # 特权辅助程序：只操作整盘 N-2 扇区（备份/写入/恢复/回读）；Windows 另有卸载卷子命令
 ├── ui/index.html                 # 单文件前端（内联 CSS/JS，无外部依赖）
+├── car/                          # root 之后的 Tailscale 入口部署包（install.sh / prepare-command.sh / offline-bundle.sh / README.md）
 ├── backups/                      # 运行时生成：每次操作一个目录（original_sector.bin、payload.bin、meta.json）
-└── tests/                        # 单元测试（负载格式、预检、Windows 输出解析、模拟磁盘写入/恢复/API 流程）
+└── tests/                        # 单元测试（负载格式、预检、Windows 输出解析、模拟磁盘写入/恢复/API 流程、car 脚本）
 ```
 
 ## 安全设计
