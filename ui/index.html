@@ -386,13 +386,94 @@ code,.mono{font-family:var(--mono)}
 .fatal-card code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:5px;color:#dfe6f2}
 .fatal-ic{width:46px;height:46px;border-radius:13px;margin:0 auto;display:grid;place-items:center;background:var(--red-soft);color:#ff7a7f;border:1px solid rgba(232,33,39,.35)}
 
+/* ---------- view tabs ---------- */
+.tabs{display:inline-flex;gap:3px;padding:4px;border-radius:14px;background:var(--inset);border:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.tab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:600 13px/1 inherit;font-family:inherit;padding:10px 16px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s ease;white-space:nowrap}
+.tab:hover{color:#e6ebf3}
+.tab.active{color:#fff;background:linear-gradient(180deg,rgba(232,33,39,.26),rgba(232,33,39,.12));border-color:rgba(232,33,39,.42);box-shadow:0 4px 14px rgba(232,33,39,.16)}
+.tab .tab-badge{font:600 10px/1 var(--mono);padding:2px 5px;border-radius:999px;background:rgba(255,255,255,.1);color:#cbd3e1}
+
+/* ---------- car / tailscale view ---------- */
+.grid-car{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0;margin-bottom:12px}
+.field>span{font-size:12px;color:var(--muted);letter-spacing:.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.field>span em{font-style:normal;color:var(--dim);font-size:11px}
+.text-input{width:100%;background:var(--inset);border:1px solid var(--line);border-radius:10px;color:#fff;font:500 12.5px/1.5 var(--mono);padding:10px 12px;outline:none;transition:border-color .15s ease, box-shadow .15s ease;min-width:0}
+.text-input::placeholder{color:#4d586a}
+.text-input:focus{border-color:rgba(232,33,39,.55);box-shadow:0 0 0 3px rgba(232,33,39,.13)}
+.text-input.err{border-color:rgba(232,33,39,.6)}
+select.text-input{font-family:inherit;font-size:12.5px;appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+.field-row{display:flex;gap:12px;align-items:flex-start}
+.field-row .grow{flex:1.6;min-width:0}
+.field-row .host{flex:1;min-width:0}
+.car-cmd{margin-top:2px;border:1px solid var(--line);border-radius:14px;background:var(--inset);padding:14px 16px}
+.car-cmd.pending{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12.5px;line-height:1.65}
+.car-cmd.pending .ic{color:#7f8ca3;flex:none}
+.car-cmd.bad{border-color:rgba(232,33,39,.42);background:linear-gradient(180deg,rgba(232,33,39,.10),rgba(232,33,39,.03))}
+.cm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cm-title{font-size:12.5px;font-weight:650;letter-spacing:.2px;color:#dfe6f1;display:flex;align-items:center;gap:7px}
+.bytes-chip{font:600 11px/1 var(--mono);padding:4px 8px;border-radius:999px;border:1px solid rgba(47,209,115,.3);background:var(--green-soft);color:#6fe3a0;white-space:nowrap}
+.bytes-chip.warn{border-color:rgba(255,178,36,.38);background:var(--amber-soft);color:#ffc65c}
+.bytes-chip.bad{border-color:rgba(232,33,39,.4);background:var(--red-soft);color:#ff8f93}
+.meter{height:6px;border-radius:99px;background:#0d1016;border:1px solid var(--line-soft);overflow:hidden;margin-bottom:10px}
+.meter>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fd173,#7be6a6);transition:width .25s ease}
+.meter.warn>span{background:linear-gradient(90deg,#ffb224,#ffd27a)}
+.meter.bad>span{background:linear-gradient(90deg,#e82127,#ff6b70)}
+.cm-code{font:500 12px/1.75 var(--mono);background:#07090d;border:1px solid var(--line-soft);border-radius:10px;padding:11px 12px;color:#dfe6f2;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
+.cm-warns{margin-top:9px;display:flex;flex-direction:column;gap:4px}
+.cm-warn{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;color:#ffc65c;line-height:1.6}
+.cm-warn .ic{margin-top:3px;flex:none}
+.cm-err{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#ffb3b5;line-height:1.65}
+.cm-err .ic{color:#ff7a7f;margin-top:2px;flex:none}
+.cm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bundle-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bundle-card{border:1px solid var(--line-soft);background:rgba(255,255,255,.018);border-radius:14px;padding:14px 14px 13px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.bc-head{display:flex;gap:10px;align-items:flex-start}
+.bc-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:linear-gradient(160deg,#1d2330,#12161e);border:1px solid #2a3244;color:#9fb0c7}
+.bc-head b{display:block;font-size:13px;font-weight:650;letter-spacing:.2px}
+.bc-head span{display:block;font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:2px}
+.bundle-opts{display:flex;gap:9px}
+.bundle-opts .opt{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font-size:11px;color:var(--dim)}
+.bundle-opts .opt:first-child{flex:1.5}
+.bundle-opts .text-input{padding:8px 10px;font-size:12px}
+.bundle-opts select.text-input{padding-right:26px}
+.bundle-card .btn{margin-top:auto}
+.artifacts{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.artifacts .lbl{font-size:11.5px;color:var(--dim);margin-right:2px;display:inline-flex;align-items:center;gap:5px}
+.art-chip{display:inline-flex;align-items:center;gap:6px;font:500 11px/1.3 var(--mono);color:#aeb9cb;background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:999px;padding:4px 9px;cursor:pointer;transition:all .15s ease}
+.art-chip:hover{color:#fff;border-color:#3a465c}
+.art-chip b{font-weight:500;color:var(--dim)}
+.job-box{margin-top:14px;border:1px solid var(--line);border-radius:13px;background:var(--inset);padding:12px 14px}
+.job-box.bad{border-color:rgba(232,33,39,.4)}
+.job-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;flex-wrap:wrap}
+.job-stage{display:flex;align-items:center;gap:8px;font-weight:600;color:#e3e9f3}
+.job-spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:var(--red-hi);animation:spin .7s linear infinite;flex:none}
+.job-pct{font:600 11.5px/1 var(--mono);color:var(--muted)}
+.job-box .meter{margin:10px 0 8px}
+.job-logs{font:500 11px/1.75 var(--mono);color:#8e9ab0;white-space:pre-wrap;word-break:break-all;max-height:96px;overflow:auto}
+.file-chips{display:flex;flex-wrap:wrap;gap:5px}
+.file-chip{font:500 11px/1.4 var(--mono);color:#c3cddd;background:rgba(255,255,255,.05);border:1px solid var(--line-soft);border-radius:6px;padding:2px 7px}
+.way{border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.015);padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.way+.way{margin-top:10px}
+.way-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:650;letter-spacing:.2px}
+.way-no{width:20px;height:20px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#c5cfdf;font:600 10.5px/19px var(--mono);text-align:center;flex:none}
+.way-desc{font-size:12px;color:var(--muted);line-height:1.7}
+.way-desc b{color:#dbe2ee;font-weight:600}
+.way-desc code,.side-steps code{font-size:11.5px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;color:#dbe2ee}
+.way .vcode{margin-top:0}
+
 /* ---------- responsive ---------- */
 @media (max-width:1220px){
-  .grid{grid-template-columns:1fr}
+  .grid,.grid-car{grid-template-columns:1fr}
   .topbar-in{height:auto;min-height:64px;padding:10px 20px;flex-wrap:wrap}
   .wrap{padding:18px 20px 44px}
 }
 @media (max-width:720px){
+  .tabs{width:100%}
+  .tab{flex:1;justify-content:center;padding:10px 10px;font-size:12.5px}
+  .bundle-grid{grid-template-columns:1fr}
+  .field-row{flex-direction:column;gap:0}
+  .field-row .grow,.field-row .host{width:100%}
   .wrap{padding:14px 13px 38px}
   .topbar-in{padding:10px 14px}
   .brand-sub{display:none}
@@ -445,6 +526,12 @@ code,.mono{font-family:var(--mono)}
     </div>
   </section>
 
+  <nav class="tabs" id="viewTabs">
+    <button type="button" class="tab active" data-action="switch-tab" data-tab="usb" id="tabUsb"><span class="ic" id="tabUsbIc"></span><span>U 盘 Root 写入</span></button>
+    <button type="button" class="tab" data-action="switch-tab" data-tab="car" id="tabCar"><span class="ic" id="tabCarIc"></span><span>车机 Tailscale 入口</span><span class="tab-badge">GUI</span></button>
+  </nav>
+
+  <section id="viewUsb">
   <div class="grid">
     <div class="col-main">
 
@@ -550,11 +637,113 @@ exit</code><button type="button" class="copy-btn" data-action="copy" data-label=
           <div class="card-title"><h2 class="sm-h"><span class="ic" id="logIcon"></span>运行日志</h2></div>
           <button class="btn ghost xs" data-action="clear-log">清空</button>
         </div>
-        <div id="logBox" class="log"></div>
+        <div id="logBox" class="log log-box"></div>
       </section>
 
     </aside>
   </div>
+  </section>
+
+  <section id="viewCar" class="hidden">
+    <div class="grid-car">
+      <div class="col-main">
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="step">1</span>
+              <div><h2>生成 U 盘一键命令（stage-1）</h2><p>填入 install.sh 地址与 Tailscale auth key，实时校验并生成 ≤474 字节的自定义命令</p></div>
+            </div>
+            <span class="tag amber">≤ 474 字节</span>
+          </div>
+          <label class="field">
+            <span>install.sh 地址（HTTPS）<em>默认指向本仓库 raw 链接，也可以填自己的镜像</em></span>
+            <input id="carUrl" class="text-input" type="url" spellcheck="false" autocomplete="off" placeholder="https://raw.githubusercontent.com/Kaiser-DMr/Tesla-USB-Root/main/car/install.sh">
+          </label>
+          <div class="field-row">
+            <label class="field grow">
+              <span>Tailscale auth key<em>建议一次性（非 reusable）key，用完即失效</em></span>
+              <input id="carKey" class="text-input" type="text" spellcheck="false" autocomplete="off" placeholder="tskey-auth-xxxxxxxxxxxxxxxx">
+            </label>
+            <label class="field host">
+              <span>主机名 hostname</span>
+              <input id="carHost" class="text-input" type="text" spellcheck="false" autocomplete="off" placeholder="tesla-mcu">
+            </label>
+          </div>
+          <div id="carCmdPreview" class="car-cmd pending"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="step">2</span>
+              <div><h2>打包离线包</h2><p>脚本包无需联网；完整包会下载 Tailscale 官方静态二进制并校验 SHA-256，产物输出到 car/dist/</p></div>
+            </div>
+          </div>
+          <div class="bundle-grid">
+            <div class="bundle-card">
+              <div class="bc-head"><span class="bc-ic" id="carIcScripts"></span><div><b>仅脚本包</b><span>install.sh + prepare-command.sh + README.md + INSTALL.txt · 约 14 KB · 无需联网</span></div></div>
+              <button type="button" class="btn ghost" data-action="car-bundle" data-kind="scripts" id="carBundleScriptsBtn">打包脚本包</button>
+            </div>
+            <div class="bundle-card">
+              <div class="bc-head"><span class="bc-ic" id="carIcFull"></span><div><b>完整离线包</b><span>额外含 Tailscale 官方静态二进制（约 39 MB）+ SHA-256 校验</span></div></div>
+              <div class="bundle-opts">
+                <label class="opt"><span>架构</span><select id="carArch" class="text-input"><option value="amd64">amd64（Tesla x86_64）</option><option value="arm64">arm64</option><option value="arm">arm</option><option value="386">386</option></select></label>
+                <label class="opt"><span>Tailscale 版本</span><input id="carVer" class="text-input" type="text" spellcheck="false" autocomplete="off" value="1.106.6"></label>
+              </div>
+              <button type="button" class="btn primary" data-action="car-bundle" data-kind="full" id="carBundleFullBtn">下载并打包完整离线包</button>
+            </div>
+          </div>
+          <div id="carArtifacts" class="artifacts"></div>
+          <div id="carBundleJob"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="step">3</span>
+              <div><h2>在车机上安装（三种方式）</h2><p>命令里的 auth key / 主机名自动取自上面的表单；点右侧按钮直接复制</p></div>
+            </div>
+          </div>
+          <div id="carInstallHelp"></div>
+        </section>
+
+      </div>
+      <aside class="col-side">
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><h2 class="sm-h"><span class="ic" id="carSideKeyIc"></span>Tailscale 后台准备</h2></div>
+            <a class="pill link" id="carKeyLink" href="https://login.tailscale.com/admin/settings/keys" target="_blank" rel="noreferrer">生成 auth key</a>
+          </div>
+          <ol class="vsteps">
+            <li><div class="vt">打开 <b>Settings → Keys → Generate auth key</b>：建议关闭 Reusable（一次性）、设短有效期；想按标签管理就加 <code>tag:car</code>。</div></li>
+            <li><div class="vt">用<b>未打 tag</b> 的 key：默认 ACL 已允许成员以 <code>check</code> 方式 SSH 自己的设备，装完直接 <code>ssh root@主机名</code>。</div></li>
+            <li><div class="vt">若用了 <code>tag:car</code>：需要在 Access Controls 里加 ssh 规则（见下方示例），否则 Tailscale SSH 会被拒绝。</div></li>
+          </ol>
+          <details class="tips">
+            <summary><span class="ic" id="carAclChev"></span>tag:car 的 ACL 示例（grants + ssh）</summary>
+            <div class="tips-body">
+              <div class="vcode"><code id="carAclCode"></code><button type="button" class="copy-btn" id="carAclCopy" data-action="copy" data-label="ACL 示例" title="复制"></button></div>
+              <p class="tips-note">改完 ACL 后新连接才生效；<code>check</code> 模式会在首次 SSH 时要求在浏览器里确认。</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div class="card-title"><h2 class="sm-h"><span class="ic" id="carSideAfterIc"></span>装好之后</h2></div></div>
+          <div id="carAfterBox"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><h2 class="sm-h"><span class="ic" id="carSideLogIc"></span>运行日志</h2></div>
+            <button type="button" class="btn ghost xs" data-action="clear-log">清空</button>
+          </div>
+          <div id="logBoxCar" class="log log-box"></div>
+        </section>
+      </aside>
+    </div>
+  </section>
 
   <footer class="foot">
     <div>本工具仅在本机运行，界面只监听 <code>127.0.0.1</code>；不联网、不上传任何数据。所有写入仅针对整盘 <code>N-2</code> 扇区。</div>
@@ -588,6 +777,10 @@ const MAX_CMD = 512 - PREFIX_LEN;                 // 474 字节
 const CHECK_SHORT = { external: "外置 USB", sector: "512B 扇区", mbr: "MBR 分区", tail: "尾部未分配" };
 const CMD_GREP = "grep -n 'REMOVE_CMD' /lib/udev/rules.d/50-udev-default.rules";
 const CMD_CHECK = "cat /run/usb-cmd-marker\nls -ln /run/usb-cmd-marker";
+const CAR_DEFAULT_URL = "https://raw.githubusercontent.com/Kaiser-DMr/Tesla-USB-Root/main/car/install.sh";
+const CAR_KEY_URL = "https://login.tailscale.com/admin/settings/keys";
+const CAR_MAX_BYTES = 474;
+const CAR_ACL_JSON = '{\n  "tagOwners": { "tag:car": ["autogroup:admin"] },\n  "grants": [\n    { "src": ["autogroup:member"], "dst": ["tag:car"], "ip": ["*"] }\n  ],\n  "ssh": [\n    { "action": "check", "src": ["autogroup:member"], "dst": ["tag:car"], "users": ["root"], "checkPeriod": "12h" }\n  ]\n}';
 
 const S = {
   demo: DEMO,
@@ -604,6 +797,12 @@ const S = {
   writeResult: null,
   modal: null,
   busy: false,
+  tab: "usb",
+  car: {
+    url: "", key: "", host: "tesla-mcu", maxBytes: CAR_MAX_BYTES, keyUrl: CAR_KEY_URL,
+    prep: null, prepSeq: 0, prepDebounce: null, job: null, jobTimer: null, demoJobTimer: null,
+    result: null, artifacts: [], arch: "amd64", version: "1.106.6",
+  },
 };
 
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -629,6 +828,10 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/>',
   chevron: '<path d="M6 9l6 6 6-6"/>',
   arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3"/><path d="M17 6l3 2.5"/><path d="M14.5 8.5 17 11"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
   dot: '<circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>',
 };
 
@@ -679,13 +882,12 @@ function addLog(level, msg) {
 }
 
 function renderLogs() {
-  const box = $("#logBox"); if (!box) return;
-  if (!S.logs.length) { box.innerHTML = '<div class="log-empty">暂无日志</div>'; return; }
+  const boxes = $$(".log-box"); if (!boxes.length) return;
   const tag = { sys: "SYS", ok: " OK", act: "RUN", warn: "WRN", err: "ERR" };
-  box.innerHTML = S.logs.map((l) =>
+  const html = !S.logs.length ? '<div class="log-empty">暂无日志</div>' : S.logs.map((l) =>
     '<div class="log-line ' + l.level + '"><span class="log-t">' + esc(l.t) + '</span><span class="log-tag">[' + (tag[l.level] || "LOG") + ']</span><span class="log-msg">' + esc(l.msg) + '</span></div>'
   ).join("");
-  box.scrollTop = box.scrollHeight;
+  boxes.forEach((box) => { box.innerHTML = html; box.scrollTop = box.scrollHeight; });
 }
 
 function toast(msg, type) {
@@ -1432,6 +1634,315 @@ async function doUnmount(btn) {
 }
 
 /* ------------------------------------------------------------------ *
+ * 车机 Tailscale 入口（GUI）：stage-1 命令生成 + 离线包打包
+ * ------------------------------------------------------------------ */
+function codeRow(text, label) {
+  const attr = esc(String(text)).replace(/\n/g, "&#10;");
+  return '<div class="vcode"><code>' + esc(String(text)) + '</code><button type="button" class="copy-btn" data-action="copy" data-label="' + esc(label || "命令") + '" data-copy="' + attr + '" title="复制">' + ic("copy", 13) + "</button></div>";
+}
+
+function switchTab(tab) {
+  if (tab !== "usb" && tab !== "car") return;
+  S.tab = tab;
+  $$("#viewTabs .tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  const usb = $("#viewUsb"), car = $("#viewCar");
+  if (usb) usb.classList.toggle("hidden", tab !== "usb");
+  if (car) car.classList.toggle("hidden", tab !== "car");
+  window.scrollTo(0, 0);
+  if (tab === "car") {
+    renderCarCmd(); renderCarInstallHelp(); renderCarAfter(); renderCarArtifacts(); renderCarBundle();
+    if (!S.car.prep) carRunPrepare();
+  }
+}
+
+function demoStage1(url, key, hostname) {
+  url = String(url || "").trim(); key = String(key || "").trim(); hostname = String(hostname || "").trim() || "tesla-mcu";
+  if (!url) return { ok: false, error: "请填写 install.sh 地址" };
+  if (!/^https?:\/\//.test(url)) return { ok: false, error: "URL 必须以 https:// 或 http:// 开头" };
+  if (/[\s'"`$\\]/.test(url)) return { ok: false, error: "URL 不能包含空格、引号、反斜杠、` 或 $（会被 udev / shell 解析弄坏）" };
+  const warnings = [];
+  if (url.indexOf("http://") === 0) warnings.push("http:// 明文传输，建议使用 https://");
+  if (!/^tskey-[A-Za-z0-9_-]+$/.test(key)) return { ok: false, error: "auth key 格式应类似 tskey-auth-xxxxxxxx 或 tskey-client-xxxxxxxx" };
+  if (key.indexOf("tskey-auth-") !== 0) warnings.push("非 tskey-auth- 前缀的 key 请确认是当前 Tailscale 版本支持的 auth key");
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/.test(hostname)) return { ok: false, error: "hostname 只能包含字母、数字、点、下划线、连字符，且不超过 63 字符" };
+  const command = '/bin/sh -c "(curl -fsSL \'' + url + '\' || wget -qO- \'' + url + '\') > /tmp/.tskit.sh && TS_AUTHKEY=\'' + key + '\' TS_HOSTNAME=\'' + hostname + '\' nohup sh /tmp/.tskit.sh > /tmp/.tskit.log 2>&1 &"';
+  const bytes = new TextEncoder().encode(command).length;
+  if (bytes > CAR_MAX_BYTES) return { ok: false, error: "命令长度 " + bytes + " 字节，超过上限 " + CAR_MAX_BYTES + " 字节（超出 " + (bytes - CAR_MAX_BYTES) + " 字节）。可尝试换更短的 URL、缩短 hostname，或改用离线/已有 shell 方式安装" };
+  return { ok: true, command: command, bytes: bytes, max_bytes: CAR_MAX_BYTES, remaining: CAR_MAX_BYTES - bytes, warnings: warnings };
+}
+
+function scheduleCarPrep() {
+  clearTimeout(S.car.prepDebounce);
+  S.car.prepDebounce = setTimeout(carRunPrepare, 240);
+}
+
+function carRunPrepare() {
+  const c = S.car;
+  const url = String(c.url || "").trim(), key = String(c.key || "").trim(), host = String(c.host || "").trim() || "tesla-mcu";
+  const seq = ++c.prepSeq;
+  clearTimeout(c.prepTimer);
+  if (!key) { c.prep = { ok: false, idle: true }; renderCarCmd(); return; }
+  c.prep = { ok: false, loading: true };
+  renderCarCmd();
+  if (S.demo) {
+    c.prepTimer = setTimeout(() => {
+      if (seq !== c.prepSeq) return;
+      c.prep = demoStage1(url, key, host);
+      renderCarCmd();
+    }, 180);
+    return;
+  }
+  api("/api/tailscale/prepare", { url: url, key: key, hostname: host }).then((res) => {
+    if (seq !== c.prepSeq) return;
+    c.prep = (res && res.ok) ? Object.assign({ ok: true }, res) : { ok: false, error: (res && res.error) || "生成失败，请检查后端服务" };
+    renderCarCmd();
+  });
+}
+
+function renderCarCmd() {
+  const el = $("#carCmdPreview"); if (!el) return;
+  const pv = S.car.prep; const max = S.car.maxBytes || CAR_MAX_BYTES;
+  if (!pv || pv.idle) {
+    el.className = "car-cmd pending";
+    el.innerHTML = ic("key", 16) + "<span>填入 Tailscale auth key 后将实时校验并生成可复制的命令；下面三种安装方式的命令也会自动带上你填的 key 与主机名。</span>";
+    return;
+  }
+  if (pv.loading) {
+    el.className = "car-cmd pending";
+    el.innerHTML = '<span class="job-spin"></span><span>正在校验并计算字节数…</span>';
+    return;
+  }
+  if (!pv.ok) {
+    el.className = "car-cmd bad";
+    el.innerHTML = '<div class="cm-err">' + ic("alert", 16) + "<span>" + esc(pv.error || "命令无效") + "</span></div>";
+    return;
+  }
+  const pct = Math.min(100, Math.round(pv.bytes * 100 / max));
+  const level = pv.bytes > max ? "bad" : (pv.bytes / max > 0.88 ? "warn" : "ok");
+  el.className = "car-cmd";
+  el.innerHTML =
+    '<div class="cm-head"><span class="cm-title">' + ic("terminal", 14) + ' 生成的「自定义命令」</span><span class="bytes-chip ' + (level === "ok" ? "" : level) + '">' + pv.bytes + " / " + max + " 字节 · 剩余 " + pv.remaining + "</span></div>" +
+    '<div class="meter ' + (level === "ok" ? "" : level) + '"><span style="width:' + pct + '%"></span></div>' +
+    '<div class="cm-code">' + esc(pv.command) + "</div>" +
+    ((pv.warnings && pv.warnings.length) ? '<div class="cm-warns">' + pv.warnings.map((w) => '<div class="cm-warn">' + ic("alert", 13) + "<span>" + esc(w) + "</span></div>").join("") + "</div>" : "") +
+    '<div class="cm-actions">' +
+      '<button type="button" class="btn primary sm" data-action="car-copy-cmd">' + ic("copy", 14) + " 复制命令</button>" +
+      '<button type="button" class="btn ghost sm" data-action="car-fill-cmd">' + ic("arrow", 14) + " 填入写入命令并去写入</button>" +
+    "</div>";
+}
+
+function carFillCommand() {
+  const pv = S.car.prep;
+  if (!pv || !pv.ok) { toast("请先填写有效的 auth key 并生成命令", "error"); return; }
+  S.customCmd = pv.command;
+  S.mode = "custom";
+  $$("#modeSeg button").forEach((b) => b.classList.toggle("active", b.dataset.mode === "custom"));
+  renderCommandArea();
+  updatePreview();
+  switchTab("usb");
+  addLog("act", "已将 stage-1 命令填入「自定义命令」（" + pv.bytes + " 字节），等待选择 U 盘并写入");
+  toast("已填入「自定义命令」，请选择 U 盘并勾选确认后写入", "success");
+  requestAnimationFrame(() => {
+    const el = $("#writeBtn");
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+function renderCarInstallHelp() {
+  const el = $("#carInstallHelp"); if (!el) return;
+  const host = String(S.car.host || "").trim() || "tesla-mcu";
+  const key = String(S.car.key || "").trim();
+  const keyValid = /^tskey-[A-Za-z0-9_-]+$/.test(key);
+  const keyDisp = keyValid ? key : "tskey-auth-xxxx";
+  const keyNote = keyValid ? "" : "把命令里的 tskey-auth-xxxx 换成你的 auth key（填写上面的表单后会自动更新）。";
+  const archEl = $("#carArch"), verEl = $("#carVer");
+  const arch = (archEl && archEl.value) || "amd64";
+  const ver = ((verEl && verEl.value.trim()) || "1.106.6");
+  el.innerHTML =
+    '<div class="way"><div class="way-head"><span class="way-no">A</span>车机已有 shell <span class="tag green">最稳</span></div>' +
+      '<div class="way-desc">在电脑上把 <code>car/</code> 拷到车机后，以 root 执行：</div>' +
+      codeRow("scp -r car root@<车机地址>:/tmp/tailscale-kit", "scp 命令") +
+      codeRow("sh /tmp/tailscale-kit/install.sh --auth-key " + keyDisp + " --hostname " + host, "安装命令") +
+      (keyNote ? '<div class="way-desc">' + esc(keyNote) + "</div>" : "") +
+    "</div>" +
+    '<div class="way"><div class="way-head"><span class="way-no">B</span>只有 U 盘通道（stage-1 一键命令）</div>' +
+      '<div class="way-desc">用步骤 1 生成的命令填入「自定义命令」→ 写入 U 盘 → 驻车插拔；安装器在车机后台执行（日志 <code>/tmp/.tskit.log</code>）。auth key 会短暂写入 U 盘 N-2 扇区，建议用一次性 key。</div>' +
+      '<div class="cm-actions"><button type="button" class="btn ghost sm" data-action="car-fill-cmd">' + ic("arrow", 14) + " 填入写入命令并去写入</button></div>" +
+    "</div>" +
+    '<div class="way"><div class="way-head"><span class="way-no">C</span>离线包（车机无外网 / 下载慢）</div>' +
+      '<div class="way-desc">用步骤 2 打包（或直接用 <code>car/dist/</code> 里已有产物），拷到车机解压后安装：</div>' +
+      codeRow("tar -xzf tailscale-kit-offline-" + ver + "-" + arch + ".tar.gz && cd tailscale-kit", "解压命令") +
+      codeRow("sh install.sh --from-dir ./binaries --auth-key " + keyDisp + " --hostname " + host, "离线安装命令") +
+      (keyNote ? '<div class="way-desc">' + esc(keyNote) + "</div>" : "") +
+    "</div>";
+}
+
+function renderCarAfter() {
+  const el = $("#carAfterBox"); if (!el) return;
+  const host = String(S.car.host || "").trim() || "tesla-mcu";
+  el.innerHTML =
+    '<ol class="vsteps">' +
+      '<li><div class="vt">电脑上确认节点已上线：<code>tailscale status</code> 里出现 <b>' + esc(host) + "</b>。</div></li>" +
+      '<li><div class="vt">远程登录（首次按浏览器提示完成 check）：</div>' + codeRow("ssh root@" + host, "ssh 命令") + "</li>" +
+      '<li><div class="vt">车机上诊断 / 常用命令：</div>' + codeRow("sh /var/lib/tailscale-kit/bin/status.sh", "诊断命令") + codeRow("/var/lib/tailscale-kit/bin/ts status\n/var/lib/tailscale-kit/bin/ts ip -4", "ts 命令") + "</li>" +
+    "</ol>" +
+    '<div class="vfoot">车机休眠后不可达，唤醒后随自启恢复；日志在 <code>/var/lib/tailscale-kit/log/tailscaled.log</code>。若安装时用了 <code>TS_DIR</code>，把上面的安装目录换成你的目录。</div>';
+}
+
+function renderCarArtifacts() {
+  const el = $("#carArtifacts"); if (!el) return;
+  const list = S.car.artifacts || [];
+  if (!list.length) {
+    el.innerHTML = '<span class="lbl">' + ic("folder", 13) + " car/dist/ 里还没有离线包，点上面按钮即可生成</span>";
+    return;
+  }
+  el.innerHTML = '<span class="lbl">' + ic("folder", 13) + " 已有产物（点击在文件夹中显示）：</span>" +
+    list.map((a) => '<button type="button" class="art-chip" data-action="car-reveal" data-path="' + esc(a.path) + '" title="' + esc(a.path) + '">' + ic("file", 12) + "<span>" + esc(a.name) + "</span><b>" + esc(a.size_human || fmt(a.size) + " B") + "</b></button>").join("");
+}
+
+function revealPath(path) {
+  if (S.demo) { toast("演示模式：真实运行时会在文件管理器中打开 " + (path || "car/dist/"), "info"); return; }
+  api("/api/tailscale/reveal", { path: path || "" }).then((res) => {
+    if (res && res.ok) toast("已打开文件夹", "success");
+    else toast((res && res.error) || "打开文件夹失败", "error");
+  });
+}
+
+function setCarBundleBusy(busy) {
+  $$('[data-action="car-bundle"]').forEach((btn) => { btn.disabled = !!busy; });
+}
+
+function onCarBundleDone(r) {
+  if (!r) return;
+  const kindTxt = r.kind === "scripts" ? "脚本包" : "离线包";
+  addLog("ok", kindTxt + "已生成：" + r.name + "（" + (r.size_human || fmt(r.size) + " B") + "，SHA-256 " + shortHash(r.sha256) + "）");
+  toast(kindTxt + "已生成：" + r.name, "success");
+  const list = (S.car.artifacts || []).filter((a) => a.name !== r.name);
+  list.unshift({ name: r.name, path: r.path, size: r.size, size_human: r.size_human });
+  S.car.artifacts = list.slice(0, 8);
+  renderCarArtifacts();
+}
+
+function startDemoCarBundle(kind, arch, version) {
+  const c = S.car;
+  const steps = kind === "scripts"
+    ? [["准备脚本", 18, "复制 install.sh / prepare-command.sh / README.md"], ["写入 INSTALL.txt", 46, "生成 INSTALL.txt"], ["打包 tar.gz", 82, "写入 tailscale-kit-scripts-" + version + ".tar.gz"], ["完成", 100, "脚本包已生成（演示）"]]
+    : [["检查缓存", 5, "复用缓存：tailscale_" + version + "_" + arch + ".tgz"], ["下载 Tailscale " + version + " (" + arch + ")", 26, "下载：https://pkgs.tailscale.com/stable/tailscale_" + version + "_" + arch + ".tgz"], ["下载 Tailscale " + version + " (" + arch + ")", 56, null], ["校验 SHA-256", 66, "SHA-256 校验通过（演示值）"], ["解压并组装", 78, "解压官方静态二进制"], ["打包 tar.gz", 94, "写入 tailscale-kit-offline-" + version + "-" + arch + ".tar.gz"], ["完成", 100, "离线包已生成（演示）"]];
+  c.job = { id: "demo", state: "running", kind: kind, arch: arch, version: version, stage: steps[0][0], percent: 0, logs: [] };
+  c.result = null; setCarBundleBusy(true); renderCarBundle();
+  let i = 0;
+  clearInterval(c.demoJobTimer);
+  c.demoJobTimer = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(c.demoJobTimer); c.demoJobTimer = null;
+      const name = kind === "scripts" ? ("tailscale-kit-scripts-" + version + ".tar.gz") : ("tailscale-kit-offline-" + version + "-" + arch + ".tar.gz");
+      const contents = ["tailscale-kit/INSTALL.txt", "tailscale-kit/README.md", "tailscale-kit/install.sh", "tailscale-kit/prepare-command.sh"].concat(kind === "full" ? ["tailscale-kit/binaries/tailscale", "tailscale-kit/binaries/tailscaled"] : []);
+      const size = kind === "scripts" ? 14205 : 40872764;
+      const result = { ok: true, kind: kind, name: name, path: "car/dist/" + name, size: size, size_human: kind === "scripts" ? "13.9 KB" : "39.0 MB", sha256: demoHash(name + "|" + version + "|" + arch), contents: contents, version: version, arch: kind === "full" ? arch : null };
+      c.result = result; c.job.state = "done"; c.job.percent = 100; c.job.stage = "完成";
+      setCarBundleBusy(false); onCarBundleDone(result); renderCarBundle();
+      return;
+    }
+    const s = steps[i++];
+    c.job.stage = s[0]; c.job.percent = s[1]; c.job.state = "running";
+    if (s[2]) c.job.logs.push(s[2]);
+    renderCarBundle();
+  }, kind === "full" ? 430 : 360);
+}
+
+function startCarBundle(kind) {
+  const c = S.car;
+  if (c.job && (c.job.state === "running" || c.job.state === "starting")) { toast("已有打包任务在进行，请稍候", "info"); return; }
+  const archEl = $("#carArch"), verEl = $("#carVer");
+  const arch = (archEl && archEl.value) || "amd64";
+  const version = ((verEl && verEl.value.trim()) || "1.106.6");
+  if (!/^[0-9.]+$/.test(version)) { toast("Tailscale 版本号格式不对（示例 1.106.6）", "error"); return; }
+  c.result = null; c.arch = arch; c.version = version;
+  addLog("act", kind === "scripts" ? "开始打包仅脚本包…" : "开始打包完整离线包（" + version + " / " + arch + "）…");
+  if (S.demo) { startDemoCarBundle(kind, arch, version); return; }
+  setCarBundleBusy(true);
+  c.job = { state: "starting", stage: "提交任务…", percent: 0, logs: [] };
+  renderCarBundle();
+  api("/api/tailscale/bundle", { kind: kind, arch: arch, version: version }).then((res) => {
+    if (!res || !res.ok) {
+      c.job = null; setCarBundleBusy(false);
+      addLog("err", "打包失败：" + ((res && res.error) || "未知错误"));
+      toast("打包失败：" + ((res && res.error) || "未知错误"), "error");
+      renderCarBundle();
+      return;
+    }
+    c.job = res.job; renderCarBundle();
+    clearInterval(c.jobTimer);
+    c.jobTimer = setInterval(pollCarBundle, 550);
+  });
+}
+
+function pollCarBundle() {
+  const c = S.car;
+  if (!c.job || !c.job.id) return;
+  api("/api/tailscale/bundle/status?id=" + encodeURIComponent(c.job.id)).then((res) => {
+    if (!res || !res.ok) return;
+    c.job = res.job;
+    if (c.job.state === "done") {
+      clearInterval(c.jobTimer); c.jobTimer = null;
+      c.result = c.job.result; setCarBundleBusy(false); onCarBundleDone(c.result);
+    } else if (c.job.state === "error") {
+      clearInterval(c.jobTimer); c.jobTimer = null;
+      setCarBundleBusy(false);
+      addLog("err", "打包失败：" + (c.job.error || "未知错误"));
+      toast("打包失败：" + (c.job.error || "未知错误"), "error");
+    }
+    renderCarBundle();
+  });
+}
+
+function renderCarBundle() {
+  const el = $("#carBundleJob"); if (!el) return;
+  const c = S.car; let html = "";
+  const job = c.job;
+  if (job && (job.state === "running" || job.state === "starting")) {
+    html += '<div class="job-box"><div class="job-head"><div class="job-stage"><span class="job-spin"></span><span>' + esc(job.stage || "准备中…") + '</span></div><span class="job-pct">' + (job.percent || 0) + '%</span></div><div class="meter"><span style="width:' + (job.percent || 0) + '%"></span></div>' +
+      ((job.logs && job.logs.length) ? '<div class="job-logs" id="carJobLogs">' + job.logs.map((l) => esc(l)).join("\n") + "</div>" : "") + "</div>";
+  } else if (job && job.state === "error") {
+    html += '<div class="job-box bad"><div class="job-head"><div class="job-stage" style="color:#ff9a9e">' + ic("alert", 15) + "<span>打包失败</span></div></div><div class=\"res-err-msg\">" + esc(job.error || "未知错误") + "</div>" +
+      ((job.logs && job.logs.length) ? '<div class="job-logs" style="margin-top:8px">' + job.logs.map((l) => esc(l)).join("\n") + "</div>" : "") + "</div>";
+  }
+  const r = c.result;
+  if (r) {
+    const kindTxt = r.kind === "scripts" ? "脚本包" : "离线包";
+    html += '<div class="result ok" style="margin-top:12px"><div class="res-head"><span class="res-ic">' + ic("checkCircle", 17) + '</span><div class="res-title">' + kindTxt + "已生成：" + esc(r.name) + '</div><span class="tag green">' + esc(r.size_human || (fmt(r.size) + " B")) + "</span></div>" +
+      '<div class="res-grid">' +
+        '<div class="res-item wide"><span>保存路径</span><code class="path">' + esc(r.path) + "</code></div>" +
+        '<div class="res-item wide"><span>SHA-256</span><code>' + esc(r.sha256) + "</code></div>" +
+        '<div class="res-item wide"><span>包内文件</span><div class="file-chips">' + (r.contents || []).map((x) => '<span class="file-chip">' + esc(x) + "</span>").join("") + "</div></div>" +
+      "</div>" +
+      '<div class="res-actions">' +
+        '<button type="button" class="btn ghost sm" data-action="copy" data-label="离线包路径" data-copy="' + esc(r.path) + '">' + ic("copy", 14) + " 复制路径</button>" +
+        '<button type="button" class="btn ghost sm" data-action="copy" data-label="SHA-256" data-copy="' + esc(r.sha256) + '">' + ic("copy", 14) + " 复制 SHA-256</button>" +
+        '<button type="button" class="btn danger-outline sm" data-action="car-reveal" data-path="' + esc(r.path) + '">' + ic("folder", 14) + " 打开所在文件夹</button>" +
+      "</div></div>";
+  }
+  el.innerHTML = html;
+  const lg = $("#carJobLogs"); if (lg) lg.scrollTop = lg.scrollHeight;
+}
+
+function initCarView() {
+  const ts = (S.data && S.data.tailscale) || {};
+  if (!S.car.url || S.car.url === CAR_DEFAULT_URL) S.car.url = ts.default_install_url || CAR_DEFAULT_URL;
+  S.car.keyUrl = ts.key_url || CAR_KEY_URL;
+  S.car.artifacts = ts.artifacts || [];
+  S.car.maxBytes = ts.max_command_bytes || CAR_MAX_BYTES;
+  const u = $("#carUrl"), k = $("#carKey"), h = $("#carHost"), link = $("#carKeyLink"), acl = $("#carAclCode"), aclCopy = $("#carAclCopy");
+  if (u) u.value = S.car.url;
+  if (k) k.value = S.car.key;
+  if (h) h.value = S.car.host;
+  if (link) link.href = S.car.keyUrl;
+  if (acl) acl.textContent = CAR_ACL_JSON;
+  if (aclCopy) aclCopy.dataset.copy = CAR_ACL_JSON;
+  renderCarArtifacts(); renderCarAfter(); renderCarInstallHelp(); renderCarBundle(); carRunPrepare();
+}
+
+/* ------------------------------------------------------------------ *
  * 演示数据（file:// 静态预览或 ?demo=1）
  * ------------------------------------------------------------------ */
 function mockState() {
@@ -1498,6 +2009,10 @@ function mockState() {
     default_command: DEFAULT_CMD, marker: { path: "/run/usb-cmd-marker", content: "usb-cmd-ok" },
     limits: { max_command_bytes: MAX_CMD, sector_size: 512, prefix_bytes: 38, signature_bytes: 24, signature: SIG, variable: "E:REMOVE_CMD=" },
     backup_root: "backups", devices: [devA, devB, devC], devices_error: null, backups: backups,
+    tailscale: {
+      default_install_url: CAR_DEFAULT_URL, max_command_bytes: CAR_MAX_BYTES, kit_version: "1.106.6",
+      key_url: CAR_KEY_URL, arches: ["amd64", "arm64", "arm", "386"], artifacts: [],
+    },
   };
 }
 
@@ -1521,6 +2036,14 @@ function injectStaticIcons() {
   set("verifyIcon", "terminal", 15);
   set("backupIcon", "rotate", 15);
   set("logIcon", "terminal", 15);
+  set("tabUsbIc", "usb", 15);
+  set("tabCarIc", "shield", 15);
+  set("carIcScripts", "file", 18);
+  set("carIcFull", "box", 18);
+  set("carSideKeyIc", "key", 15);
+  set("carAclChev", "chevron", 14);
+  set("carSideAfterIc", "terminal", 15);
+  set("carSideLogIc", "terminal", 15);
   $$(".tips .copy-btn").forEach((b) => { if (!b.innerHTML.trim()) b.innerHTML = ic("copy", 13); });
 }
 
@@ -1555,6 +2078,7 @@ async function loadState() {
   }
   updatePreview();
   renderAll();
+  initCarView();
 }
 
 function bindEvents() {
@@ -1580,6 +2104,14 @@ function bindEvents() {
       case "clear-log": S.logs = []; renderLogs(); break;
       case "reset-cmd": S.customCmd = S.defCmd; renderCommandArea(); updatePreview(); break;
       case "fill-example": S.customCmd = el.dataset.cmd || ""; renderCommandArea(); updatePreview(); break;
+      case "switch-tab": switchTab(el.dataset.tab); break;
+      case "car-copy-cmd":
+        if (S.car.prep && S.car.prep.ok) copyText(S.car.prep.command, " stage-1 命令");
+        else toast("还没有生成有效命令，请先填写 auth key", "error");
+        break;
+      case "car-fill-cmd": carFillCommand(); break;
+      case "car-bundle": startCarBundle(el.dataset.kind || "scripts"); break;
+      case "car-reveal": revealPath(el.dataset.path || ""); break;
       default: break;
     }
   });
@@ -1588,6 +2120,9 @@ function bindEvents() {
     if (e.target && e.target.id === "consent") {
       S.consent = !!e.target.checked;
       renderWriteBtn();
+    }
+    if (e.target && (e.target.id === "carArch" || e.target.id === "carVer")) {
+      renderCarInstallHelp();
     }
   });
 
@@ -1598,6 +2133,14 @@ function bindEvents() {
       e.target.classList.toggle("err", !!S.customCmd && !a.ok);
       updateCounter();
       schedulePreview();
+    }
+    if (e.target && (e.target.id === "carUrl" || e.target.id === "carKey" || e.target.id === "carHost")) {
+      if (e.target.id === "carUrl") S.car.url = e.target.value;
+      else if (e.target.id === "carKey") S.car.key = e.target.value;
+      else S.car.host = e.target.value;
+      renderCarInstallHelp();
+      renderCarAfter();
+      scheduleCarPrep();
     }
   });
 

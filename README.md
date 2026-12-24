@@ -31,6 +31,7 @@
 - **一键写入**：自动备份原始 `N-2` 扇区 → 写入负载 → 重新打开设备逐字节回读校验；经由系统授权弹窗（macOS `osascript` / Windows UAC / Linux `pkexec` / 已 root 则直接执行）完成，无需手动敲 `sudo` 或「以管理员身份运行」。
 - **一键恢复**：按备份记录把原始 512 字节写回，并核对原始 SHA-256。
 - **防误操作**：同一块 U 盘存在未恢复的写入记录时会拒绝再次写入，避免把负载当成原始扇区备份；可选一键卸载卷。
+- **车机 Tailscale 入口（GUI）**：顶部第二个标签页「车机 Tailscale 入口」= 填表生成 ≤474 字节的 stage-1 命令（实时校验 / 字节进度条 / 一键填入「自定义命令」）+ 一键打包离线包（仅脚本包或含官方静态二进制的完整包，带实时进度、SHA-256、包内文件、打开所在文件夹）+ 三种安装方式的命令自动带上表单里的 key / 主机名，全部点按钮完成。
 - **本地运行**：仅监听 `127.0.0.1`，零第三方依赖（Python 3 标准库），不联网、不上传数据。
 
 ## 平台支持
@@ -104,6 +105,14 @@ python3 app.py            # 写入时通过 pkexec 弹出 polkit 授权；没有
 
 `car/` 目录附带一套「Tailscale 入口」部署包：车机 root 后把 Tailscale 装进车机可写持久目录，以 userspace 模式运行 `tailscaled`（不依赖 `/dev/net/tun`、不改路由与 DNS），并通过 Tailscale SSH 获得 `ssh root@tesla-mcu` 的远程入口。
 
+**推荐直接用界面操作**：启动工具后点击顶部标签 **「车机 Tailscale 入口」**——
+
+1. 填入 Tailscale auth key（install.sh 地址与 hostname 已预填）→ 实时生成带字节进度条的 stage-1 命令，可「复制命令」或「**填入写入命令并去写入**」（自动切回 U 盘标签并设为自定义命令）；
+2. 点「打包脚本包」或「下载并打包完整离线包」→ 实时进度 / 日志，完成后显示保存路径、SHA-256 与包内文件，可打开所在文件夹；
+3. 「在车机上安装」里的三种方式命令自动带上你填的 key 与主机名，一键复制。
+
+没有图形环境时也可以用 shell 脚本（与界面输出一致）：
+
 ```sh
 # 车机已有 shell：直接跑（root）
 sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
@@ -130,6 +139,7 @@ tesla-usb-root/
 ├── helper.py                     # 特权辅助程序：只操作整盘 N-2 扇区（备份/写入/恢复/回读）；Windows 另有卸载卷子命令
 ├── ui/index.html                 # 单文件前端（内联 CSS/JS，无外部依赖）
 ├── car/                          # root 之后的 Tailscale 入口部署包（install.sh / prepare-command.sh / offline-bundle.sh / README.md）
+├── car_kit.py                    # 车机 Tailscale 入口的 GUI 后端：stage-1 命令生成、离线包构建（纯 Python，跨平台）
 ├── backups/                      # 运行时生成：每次操作一个目录（original_sector.bin、payload.bin、meta.json）
 └── tests/                        # 单元测试（负载格式、预检、Windows 输出解析、模拟磁盘写入/恢复/API 流程、car 脚本）
 ```

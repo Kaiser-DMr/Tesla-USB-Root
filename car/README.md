@@ -17,6 +17,19 @@ install.sh  ──►  可写持久目录（默认 /var/lib/tailscale-kit）
                      └─►  电脑/手机: ssh root@tesla-mcu
 ```
 
+## 图形界面（推荐，零命令行）
+
+启动本地工具（macOS 双击 `启动 Tesla USB Root.command` / Windows 双击 `启动 Tesla USB Root.bat` / `python3 app.py`），点击顶部标签 **「车机 Tailscale 入口」**：
+
+| 界面区域 | 能做什么 |
+| --- | --- |
+| ① 生成 U 盘一键命令 | 填 install.sh 地址、auth key、hostname → 实时校验 + 字节进度条（≤474）+ 命令预览；可「复制命令」或「**填入写入命令并去写入**」（自动切回 U 盘标签并设为自定义命令） |
+| ② 打包离线包 | 「打包脚本包」无需联网；「下载并打包完整离线包」可选架构 / Tailscale 版本，实时进度与日志，完成后显示保存路径、大小、SHA-256、包内文件，可复制路径 / 打开所在文件夹；下方列出 `car/dist/` 已有产物（点击在文件夹中显示） |
+| ③ 在车机上安装 | 三种方式的命令自动带上表单里的 key 与 hostname，一键复制 |
+| 右侧栏 | Tailscale 后台准备（生成 auth key 链接、`tag:car` ACL 示例可复制）、装好之后的 `ssh` / 诊断命令、运行日志 |
+
+界面里的功能由仓库根目录的 `car_kit.py`（纯 Python，跨平台）实现，与 `prepare-command.sh` / `offline-bundle.sh` 的 shell 版结果一致；没有图形环境或想写脚本时仍可直接用下面的 shell 命令。
+
 ## 文件说明
 
 | 文件 | 运行位置 | 作用 |
@@ -24,6 +37,7 @@ install.sh  ──►  可写持久目录（默认 /var/lib/tailscale-kit）
 | `install.sh` | 车机（root） | 自包含安装器：选目录、装二进制、启动 tailscaled、配自启、`tailscale up`；支持 `--from-dir` 离线安装、`--uninstall` |
 | `prepare-command.sh` | 电脑（Mac/Linux） | 生成 ≤474 字节的 stage-1 命令，粘贴到本仓库工具的「自定义命令」里，实现「插拔 U 盘装 Tailscale」 |
 | `offline-bundle.sh` | 电脑（Mac/Linux） | 打离线包：默认下载官方静态二进制并校验 SHA-256，连同 `install.sh`、`prepare-command.sh`、`README.md` 打成 `dist/tailscale-kit-offline-<版本>-<架构>.tar.gz`；`--scripts-only` 只打脚本包（约 20 KB，无需联网） |
+| `../car_kit.py` | 电脑（GUI 后端） | 图形界面调用的纯 Python 实现：stage-1 命令生成、离线包构建（与 shell 版结果一致，Windows 也可用） |
 
 ---
 

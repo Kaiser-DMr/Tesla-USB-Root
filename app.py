@@ -9,21 +9,26 @@ import re
 import subprocess
 import sys
 import threading
+import time
 import traceback
 import uuid
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
+import car_kit as kit
 import usb_core as core
 
 ROOT = Path(__file__).resolve().parent
 UI_INDEX = ROOT / "ui" / "index.html"
+KIT_DIR = ROOT / "car"
 OPS_LOCK = threading.Lock()
 VERBOSE = False
 BACKUP_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+BUNDLE_LOCK = threading.Lock()
+BUNDLE_JOBS: dict[str, dict] = {}
 
 
 # --------------------------------------------------------------------------- #
@@ -58,6 +63,7 @@ def build_state() -> dict:
         "devices": devices,
         "devices_error": error,
         "backups": core.load_backups(),
+        "tailscale": kit.info(KIT_DIR),
     }
 
 
@@ -297,11 +303,121 @@ def api_unmount(body: dict):
     return 400, {"ok": False, "error": "当前系统不支持自动卸载"}
 
 
+# --------------------------------------------------------------------------- #
+# 车机 Tailscale 入口（GUI 后端：stage-1 命令生成 / 离线包打包）
+# --------------------------------------------------------------------------- #
+def _bundle_job_public(job: dict) -> dict:
+    return {
+        "id": job["id"], "state": job["state"], "kind": job["kind"], "arch": job["arch"], "version": job["version"],
+        "stage": job["stage"], "percent": job["percent"], "logs": list(job["logs"][-40:]),
+        "result": job.get("result"), "error": job.get("error"),
+    }
+
+
+def api_tailscale_prepare(body: dict):
+    try:
+        result = kit.stage1_command(body.get("url"), body.get("key"), body.get("hostname") or "tesla-mcu")
+    except kit.KitError as exc:
+        return 400, {"ok": False, "error": str(exc)}
+    payload = {"ok": True}
+    payload.update(result)
+    return 200, payload
+
+
+def _run_bundle_job(job: dict) -> None:
+    def progress(stage, percent=None, line=None):
+        job["stage"] = stage
+        if percent is not None:
+            job["percent"] = max(0, min(100, int(percent)))
+        if line:
+            job["logs"].append(line)
+            if len(job["logs"]) > 80:
+                job["logs"] = job["logs"][-80:]
+
+    try:
+        result = kit.build_bundle(KIT_DIR, job["kind"], arch=job["arch"], version=job["version"], progress=progress)
+        job["result"] = result
+        job["state"] = "done"
+        job["stage"] = "完成"
+        job["percent"] = 100
+    except kit.KitError as exc:
+        job["state"] = "error"
+        job["error"] = str(exc)
+        job["logs"].append("错误：" + str(exc))
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc()
+        job["state"] = "error"
+        job["error"] = f"内部错误：{exc}"
+        job["logs"].append("错误：" + job["error"])
+    finally:
+        job["finished_at"] = time.time()
+
+
+def api_tailscale_bundle(body: dict):
+    try:
+        spec = kit.validate_bundle_request(body.get("kind"), body.get("arch"), body.get("version"))
+    except kit.KitError as exc:
+        return 400, {"ok": False, "error": str(exc)}
+    with BUNDLE_LOCK:
+        if any(j["state"] == "running" for j in BUNDLE_JOBS.values()):
+            return 409, {"ok": False, "error": "已有打包任务在进行，请稍候"}
+        if len(BUNDLE_JOBS) > 12:
+            finished = sorted((j for j in BUNDLE_JOBS.values() if j["state"] != "running"),
+                              key=lambda j: j.get("started_at", 0))
+            for old in finished[: max(0, len(BUNDLE_JOBS) - 8)]:
+                BUNDLE_JOBS.pop(old["id"], None)
+        job = {
+            "id": uuid.uuid4().hex[:10], "state": "running", "kind": spec["kind"], "arch": spec["arch"],
+            "version": spec["version"], "stage": "准备中", "percent": 0, "logs": [],
+            "result": None, "error": None, "started_at": time.time(), "finished_at": None,
+        }
+        BUNDLE_JOBS[job["id"]] = job
+    threading.Thread(target=_run_bundle_job, args=(job,), daemon=True).start()
+    return 200, {"ok": True, "job": _bundle_job_public(job)}
+
+
+def api_tailscale_job_status(job_id: str) -> dict:
+    job = BUNDLE_JOBS.get(str(job_id or ""))
+    if not job:
+        return {"ok": False, "error": "任务不存在或已过期"}
+    return {"ok": True, "job": _bundle_job_public(job)}
+
+
+def api_tailscale_reveal(body: dict):
+    dist = (KIT_DIR / "dist").resolve()
+    try:
+        dist.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        return 500, {"ok": False, "error": f"无法创建目录：{exc}"}
+    target = body.get("path")
+    if target:
+        candidate = Path(str(target)).resolve()
+        if candidate != dist and dist not in candidate.parents:
+            return 400, {"ok": False, "error": "只允许打开 car/dist 目录内的文件"}
+        target_path = candidate if candidate.is_dir() else candidate.parent
+    else:
+        target_path = dist
+    try:
+        sysname = platform.system()
+        if sysname == "Darwin":
+            subprocess.Popen(["open", str(target_path)])
+        elif sysname == "Windows":
+            subprocess.Popen(["explorer", str(target_path)])
+        else:
+            subprocess.Popen(["xdg-open", str(target_path)])
+    except OSError as exc:
+        return 500, {"ok": False, "error": f"无法打开文件夹：{exc}"}
+    return 200, {"ok": True, "path": str(target_path), "message": "已打开文件夹"}
+
+
 ROUTES = {
     "/api/preview": api_preview,
     "/api/write": api_write,
     "/api/restore": api_restore,
     "/api/unmount": api_unmount,
+    "/api/tailscale/prepare": api_tailscale_prepare,
+    "/api/tailscale/bundle": api_tailscale_bundle,
+    "/api/tailscale/reveal": api_tailscale_reveal,
 }
 
 
@@ -354,6 +470,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, {"ok": True, "devices": devices, "devices_error": error})
             elif path == "/api/backups":
                 self._json(200, {"ok": True, "backups": core.load_backups()})
+            elif path == "/api/tailscale/bundle/status":
+                query = parse_qs(urlparse(self.path).query)
+                job_id = (query.get("id") or [""])[0]
+                self._json(200, api_tailscale_job_status(job_id))
             elif path == "/favicon.ico":
                 self._send(204, b"", "image/x-icon")
             else:
