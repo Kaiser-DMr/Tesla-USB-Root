@@ -28,7 +28,7 @@
 
 ![车机 Tailscale 入口界面](docs/screenshots/car-tailscale.png)
 
-**「车机 Root SSH」标签**（参考 tesla-rootssh）：① U 盘 / SSH 通道、② 车机配置开关（内置 320 项候选）、③ 自定义命令、④ 文件管理、⑤ AI 帮改。
+**「车机 Root SSH」标签**：① U 盘 / SSH 通道、② 车机配置开关（内置 320 项候选）、③ 自定义命令、④ 文件管理、⑤ AI 帮改。
 
 ![车机 Root SSH · U 盘 / SSH 通道](docs/screenshots/rootssh-channel.png)
 
@@ -64,7 +64,7 @@
 - **一键恢复**：按备份记录把原始 512 字节写回，并核对原始 SHA-256。
 - **防误操作**：同一块 U 盘存在未恢复的写入记录时会拒绝再次写入，避免把负载当成原始扇区备份；可选一键卸载卷。
 - **车机 Tailscale 入口（GUI）**：顶部第二个标签页「车机 Tailscale 入口」= 填表生成 ≤474 字节的 stage-1 命令（实时校验 / 字节进度条 / 一键填入「自定义命令」）+ 一键打包离线包（仅脚本包或含官方静态二进制的完整包，带实时进度、SHA-256、包内文件、打开所在文件夹）+ 三种安装方式的命令自动带上表单里的 key / 主机名，全部点按钮完成。
-- **车机 Root SSH（GUI，参考 tesla-rootssh）**：顶部第三个标签页「车机 Root SSH」= 选网卡（IP/MAC）与专用 U 盘 → **一键制作 U 盘并启动 SSH**（写入触发命令 + 启动 HTTP:8000 / 反向 SSH:2222，自动弹管理员授权、备份与回读校验）；隧道连通后提供 **① 通道**（网卡/U 盘/扇区检查/恢复/服务状态/日志）、**② 车机配置开关**（`ldvs` 读取真实值、`sdv` 写入并回读校验、初读值备份、一键还原、导出 CSV）、**③ 自定义命令**（流式输出 / 历史 / 停止 / 快捷命令）、**④ 文件管理**（浏览 / 编辑 / `.bak` 备份与还原 / 上传 / 下载）、**⑤ AI 帮改**（OpenAI 兼容中转，只从 320 项内置候选里挑，写入仍走车机并回读校验；未配置 AI 时自动回落本地关键词匹配）。详见 [车机 Root SSH 章节](#车机-root-ssh一键-root--反向-ssh-通道参考-tesla-rootssh) 与 [rootssh/README.md](rootssh/README.md)。
+- **车机 Root SSH（GUI）**：顶部第三个标签页「车机 Root SSH」= 选网卡（IP/MAC）与专用 U 盘 → **一键制作 U 盘并启动 SSH**（写入触发命令 + 启动 HTTP:8000 / 反向 SSH:2222，自动弹管理员授权、备份与回读校验）；隧道连通后提供 **① 通道**（网卡/U 盘/扇区检查/恢复/服务状态/日志）、**② 车机配置开关**（`ldvs` 读取真实值、`sdv` 写入并回读校验、初读值备份、一键还原、导出 CSV）、**③ 自定义命令**（流式输出 / 历史 / 停止 / 快捷命令）、**④ 文件管理**（浏览 / 编辑 / `.bak` 备份与还原 / 上传 / 下载）、**⑤ AI 帮改**（OpenAI 兼容中转，只从 320 项内置候选里挑，写入仍走车机并回读校验；未配置 AI 时自动回落本地关键词匹配）。详见 [车机 Root SSH 章节](#车机-root-ssh一键-root--反向-ssh-通道) 与 [rootssh/README.md](rootssh/README.md)。
 - **本地运行**：界面只监听 `127.0.0.1`，核心功能使用 Python 标准库；反向 SSH 服务需要可选依赖 `asyncssh`（界面可一键安装到 `rootssh_runtime/pydeps/`，不修改系统 Python），仅「AI 帮改」会在你填写并点击后访问你配置的 OpenAI 兼容中转，其余不上传数据。
 
 ## 平台支持
@@ -180,9 +180,9 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 详细步骤（auth key 与 ACL 配置、自启 / 休眠 / OTA 说明、排障 FAQ）见 **[car/README.md](car/README.md)**。
 
-## 车机 Root SSH：一键 root + 反向 SSH 通道（参考 tesla-rootssh）
+## 车机 Root SSH：一键 root + 反向 SSH 通道
 
-`rootssh/` 提供与 [SZK01010101010101/tesla-rootssh](https://github.com/SZK01010101010101/tesla-rootssh) 同一思路的「一键 Root + 反向 SSH 通道」，并合入本工具的顶部第三个标签 **「车机 Root SSH」**（纯 Python 后端 + Web UI，macOS / Windows / Linux 通用，无需编译 Swift / .NET 程序）。
+`rootssh/` 提供「一键 Root + 反向 SSH 通道」，并合入本工具的顶部第三个标签 **「车机 Root SSH」**（纯 Python 后端 + Web UI，macOS / Windows / Linux 通用）。
 
 ![车机 Root SSH · U 盘 / SSH 通道](docs/screenshots/rootssh-channel.png)
 

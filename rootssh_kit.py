@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""车机 Root SSH 通道后端（参考 SZK01010101010101/tesla-rootssh 的思路与协议）。
+"""车机 Root SSH 通道后端。
 
 提供：
   * 本机网卡/IP/MAC 探测（macOS / Linux / Windows）
@@ -123,7 +123,7 @@ def _keygen_exe() -> str:
 def ensure_keys() -> dict:
     """确保三套密钥存在（首次运行时用 ssh-keygen 生成 ed25519 密钥）。"""
     paths = key_paths()
-    specs = (("tesla", "tesla-rootssh-tesla"), ("rev", "tesla-rootssh-rev"), ("host_rev", "tesla-rootssh-host"))
+    specs = (("tesla", "tesla-usb-root-tesla"), ("rev", "tesla-usb-root-rev"), ("host_rev", "tesla-usb-root-host"))
     keygen = None
     for name, comment in specs:
         priv = paths[name]

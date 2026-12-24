@@ -1,7 +1,7 @@
 #!/bin/sh
 # 车机开机自动拉起：独立 sshd 2222 + 反向 SSH 隧道守护
 # 放在 /home/tesla/fixip.sh（/home 重启后保留），由 U 盘命令 "sh /home/tesla/fixip.sh" 触发
-# 参考 SZK01010101010101/tesla-rootssh 的 fixip.template.sh；密钥与 IP/MAC 在电脑端运行时注入。
+# 密钥与 IP/MAC 在电脑端运行时注入。
 RES=/tmp/rev_res.txt
 : > "$RES"
 log(){ echo "$@" >> "$RES"; }

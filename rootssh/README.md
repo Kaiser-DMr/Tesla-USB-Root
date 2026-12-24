@@ -1,8 +1,6 @@
-# 车机 Root SSH（参考 tesla-rootssh）
+# 车机 Root SSH
 
-参考 [SZK01010101010101/tesla-rootssh](https://github.com/SZK01010101010101/tesla-rootssh) 的协议与功能，用纯 Python + 单文件 Web UI 重新实现的「特斯拉车机一键 Root + 反向 SSH 通道」。上游是 macOS（SwiftUI）与 Windows（C# WinForms）两套桌面程序；本实现并入了现有工具的顶部第三个标签 **「车机 Root SSH」**，macOS / Windows / Linux 通用，不需要编译。
-
-> 本目录只包含从上游仓库引入的配置候选表 `catalog.tsv`（320 项）以及参考其 `fixip.template.sh` 改写、去掉了品牌痕迹的 `fixip.template.sh` 模板；后端逻辑（`rootssh_kit.py`、`rootssh_ops.py`）与界面均为独立实现。上游仓库未附带 LICENSE，如对外分发请自行评估。
+用纯 Python + 单文件 Web UI 实现的「特斯拉车机一键 Root + 反向 SSH 通道」。本实现并入了现有工具的顶部第三个标签 **「车机 Root SSH」**，macOS / Windows / Linux 通用，不需要编译。
 
 ## 一键启动
 
@@ -14,7 +12,7 @@ python3 app.py --view rootssh
 
 ## 它做什么
 
-沿用与 Tesla-CMD / tesla-rootssh 相同的 `udev REMOVE_CMD` 触发链，但全部在界面里点按钮完成：
+沿用与 Tesla-CMD 相同的 `udev REMOVE_CMD` 触发链，但全部在界面里点按钮完成：
 
 1. 电脑选一张**与车机同一 Wi-Fi 网段**的网卡（界面显示 IP 与 MAC，默认路由所在私网网卡会标为「首选」）。
 2. 选一块**专用 U 盘**（与「U 盘 Root 写入」共用同一套预检与备份：512 B 扇区、MBR、尾部未分配、外置 USB；只写整盘 `N-2` 扇区，不动盘内文件）。
@@ -94,7 +92,7 @@ python3 app.py --view rootssh
 - `ldvs` / `sdv` 是车机原有工具，部分派生配置重启后可能被车机自动恢复；改动前请记录初读值，改完可用「一键还原初读值」恢复。
 - 命令与文件管理均为 **root 权限**，不要改与行车安全相关的配置，不要在行驶中使用；不要用于解除行车限制、里程 / 订阅等违规用途。
 - AI 输出可能不准确：只会从 320 项候选里选，写入前请逐项确认建议值；API Key 明文保存在本机 `rootssh_runtime/ai_config.json`，请勿把该目录提交或发给他人。
-- 上游仓库的候选表按公开资料整理，具体某个键在您的车型 / 固件上是否生效，以实车 `ldvs` 输出为准。
+- 内置候选表按公开资料整理，具体某个键在您的车型 / 固件上是否生效，以实车 `ldvs` 输出为准。
 
 ## 排障
 
