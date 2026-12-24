@@ -71,22 +71,21 @@
 
 ## 一键启动（双击）
 
-| 想做什么 | macOS 双击 | Windows 双击 | 打开后 |
-| --- | --- | --- | --- |
-| U 盘 Root 写入 | `启动 Tesla USB Root.command` | `启动 Tesla USB Root.bat` | 默认进入「U 盘 Root 写入」标签 |
-| 车机 Tailscale 入口 | `启动 车机 Tailscale 入口.command` | `启动 车机 Tailscale 入口.bat` | **直接进入**「车机 Tailscale 入口」标签（地址带 `?view=car`） |
-| 车机 Root SSH 通道 | `启动 车机 Root SSH.command` | `启动 车机 Root SSH.bat` | **直接进入**「车机 Root SSH」标签（地址带 `?view=rootssh`） |
+| 系统 | 双击这个文件 | 打开后 |
+| --- | --- | --- |
+| macOS | `启动 Tesla USB Root.command` | 默认进入「U 盘 Root 写入」标签；顶部可切换「车机 Tailscale 入口」「车机 Root SSH」 |
+| Windows | `启动 Tesla USB Root.bat` | 同上 |
 
 - 双击即可：启动本地服务（仅监听 `127.0.0.1`，**不需要**管理员权限）并自动用默认浏览器打开界面；关闭终端窗口或按 `Ctrl+C` 即停止服务。
 - macOS 首次双击若被系统拦截：右键 → 打开（或在终端 `chmod +x` 后运行）。Windows 上双击 `.bat` 即可；启动脚本本身不需要管理员身份，只有真正写入 U 盘时才弹 UAC。
-- 不想双击时等价命令：`python3 app.py`（U 盘标签）、`python3 app.py --view car`（车机 Tailscale 标签）或 `python3 app.py --view rootssh`（车机 Root SSH 标签，对应 `http://127.0.0.1:8686/?view=rootssh`，也支持 `#rootssh`）。在界面里切换标签会同步地址栏，刷新或收藏都会停在当前标签。
-- 多个启动器可以同时打开：端口被占用时会自动顺延（8686 → 8687 → …），互不影响。
+- 命令行可直接指定打开哪个标签：`python3 app.py`（U 盘标签）、`python3 app.py --view car`（车机 Tailscale 标签）或 `python3 app.py --view rootssh`（车机 Root SSH 标签，对应 `http://127.0.0.1:8686/?view=rootssh`，也支持 `#rootssh`）。在界面里切换标签会同步地址栏，刷新或收藏都会停在当前标签。
+- 重复双击也可以同时打开多个实例：端口被占用时会自动顺延（8686 → 8687 → …），互不影响。
 
 ## 快速开始
 
 ### Windows
 
-双击 **`启动 Tesla USB Root.bat`**（或在终端执行 `py -3 app.py` / `python app.py`）。脚本会启动本地服务并自动用默认浏览器打开界面；启动本身**不需要**管理员权限。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.bat`**；只想用车机 Root SSH 通道时，直接双击 **`启动 车机 Root SSH.bat`**。
+双击 **`启动 Tesla USB Root.bat`**（或在终端执行 `py -3 app.py` / `python app.py`）。脚本会启动本地服务并自动用默认浏览器打开界面；启动本身**不需要**管理员权限。需要直接打开车机相关标签时，可在终端用 `py -3 app.py --view car` 或 `--view rootssh`。
 
 1. 插入 U 盘，在「① 选择 U 盘」中选中它，确认四枚预检标记全部为绿色（页面会显示 `\\.\PhysicalDriveN` 与盘符，如 `E:\`）。
 2. 选择「固定标记测试」或输入自定义命令，检查负载预览。若提示卷已挂载，可点「卸载卷」——会弹出 UAC 授权并临时移除该磁盘的盘符（**重新插拔后恢复**），不会改动任何分区数据；不卸载直接写入未分配扇区通常也可以。
@@ -99,7 +98,7 @@
 
 ### macOS（推荐）
 
-双击 **`启动 Tesla USB Root.command`**（首次可能需在「系统设置 → 隐私与安全性」允许；或在终端 `chmod +x` 后运行）。脚本会启动本地服务并自动用默认浏览器打开界面。只想用车机 Tailscale 入口时，直接双击 **`启动 车机 Tailscale 入口.command`**；只想用车机 Root SSH 通道时，直接双击 **`启动 车机 Root SSH.command`**。
+双击 **`启动 Tesla USB Root.command`**（首次可能需在「系统设置 → 隐私与安全性」允许；或在终端 `chmod +x` 后运行）。脚本会启动本地服务并自动用默认浏览器打开界面，顶部可切换三个标签。
 
 或在终端：
 
@@ -147,7 +146,7 @@ python3 app.py            # 写入时通过 pkexec 弹出 polkit 授权；没有
 
 ### 一键启动（推荐）
 
-双击 **`启动 车机 Tailscale 入口.command`**（macOS）或 **`启动 车机 Tailscale 入口.bat`**（Windows）；也可以双击主启动器后点顶部标签「车机 Tailscale 入口」，或命令行运行 `python3 app.py --view car`。浏览器会**直接打开「车机 Tailscale 入口」标签页**（`http://127.0.0.1:8686/?view=car`），无需手动切标签。
+双击 `启动 Tesla USB Root.command`（macOS）/ `启动 Tesla USB Root.bat`（Windows）启动工具后，点顶部标签 **「车机 Tailscale 入口」**；也可以命令行运行 `python3 app.py --view car`，浏览器会**直接打开「车机 Tailscale 入口」标签页**（`http://127.0.0.1:8686/?view=car`）。
 
 ### 界面里能做什么
 
@@ -185,7 +184,7 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 ### 一键启动
 
-双击 **`启动 车机 Root SSH.command`**（macOS）或 **`启动 车机 Root SSH.bat`**（Windows），或运行 `python3 app.py --view rootssh`；浏览器直接打开 `http://127.0.0.1:8686/?view=rootssh`。
+双击 `启动 Tesla USB Root.command`（macOS）/ `启动 Tesla USB Root.bat`（Windows）启动工具后，点顶部标签 **「车机 Root SSH」**；也可以命令行运行 `python3 app.py --view rootssh`，浏览器直接打开 `http://127.0.0.1:8686/?view=rootssh`。
 
 ### 流程（界面上点完）
 
@@ -230,12 +229,8 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 ```text
 tesla-usb-root/
-├── 启动 Tesla USB Root.command      # macOS 双击启动器（打开 U 盘 Root 写入标签）
-├── 启动 Tesla USB Root.bat          # Windows 双击启动器（打开 U 盘 Root 写入标签）
-├── 启动 车机 Tailscale 入口.command  # macOS 双击启动器（直接打开车机 Tailscale 入口标签）
-├── 启动 车机 Tailscale 入口.bat      # Windows 双击启动器（直接打开车机 Tailscale 入口标签）
-├── 启动 车机 Root SSH.command        # macOS 双击启动器（直接打开车机 Root SSH 标签）
-├── 启动 车机 Root SSH.bat            # Windows 双击启动器（直接打开车机 Root SSH 标签）
+├── 启动 Tesla USB Root.command      # macOS 唯一双击启动器（默认 U 盘标签，顶部切换车机 Tailscale / Root SSH）
+├── 启动 Tesla USB Root.bat          # Windows 唯一双击启动器（同上）
 ├── app.py                        # 本地 HTTP 服务 + JSON API（仅 127.0.0.1；--view usb|car|rootssh 指定默认标签）
 ├── usb_core.py                   # 负载构造、三平台设备枚举与预检、备份索引、提权调用（osascript / UAC / pkexec）
 ├── helper.py                     # 特权辅助程序：只操作整盘 N-2 扇区（备份/写入/恢复/回读/检查）；Windows 另有卸载卷子命令

@@ -19,9 +19,9 @@ install.sh  ──►  可写持久目录（默认 /var/lib/tailscale-kit）
 
 ## 图形界面（推荐，零命令行）
 
-**直接双击一键启动**：macOS 双击项目根目录的 **`启动 车机 Tailscale 入口.command`**，Windows 双击 **`启动 车机 Tailscale 入口.bat`**——会启动本地服务并自动打开浏览器，**直接进入「车机 Tailscale 入口」标签页**（地址形如 `http://127.0.0.1:8686/?view=car`）。
+项目根目录只保留一组双击启动器：**`启动 Tesla USB Root.command`**（macOS）与 **`启动 Tesla USB Root.bat`**（Windows）——双击启动本地服务并自动打开浏览器，默认进入「U 盘 Root 写入」标签，点顶部标签 **「车机 Tailscale 入口」** 即可。
 
-也可以先双击 `启动 Tesla USB Root.command` / `.bat` 或运行 `python3 app.py`，再点击顶部标签 **「车机 Tailscale 入口」**；命令行指定标签用 `python3 app.py --view car`。
+命令行指定标签用 `python3 app.py --view car`（直接打开 `http://127.0.0.1:8686/?view=car`）。
 
 ![车机 Tailscale 入口界面（演示模式）](../docs/screenshots/car-tailscale.png)
 
@@ -42,7 +42,7 @@ install.sh  ──►  可写持久目录（默认 /var/lib/tailscale-kit）
 | `prepare-command.sh` | 电脑（Mac/Linux） | 生成 ≤474 字节的 stage-1 命令，粘贴到本仓库工具的「自定义命令」里，实现「插拔 U 盘装 Tailscale」 |
 | `offline-bundle.sh` | 电脑（Mac/Linux） | 打离线包：默认下载官方静态二进制并校验 SHA-256，连同 `install.sh`、`prepare-command.sh`、`README.md` 打成 `dist/tailscale-kit-offline-<版本>-<架构>.tar.gz`；`--scripts-only` 只打脚本包（约 20 KB，无需联网） |
 | `../car_kit.py` | 电脑（GUI 后端） | 图形界面调用的纯 Python 实现：stage-1 命令生成、离线包构建（与 shell 版结果一致，Windows 也可用） |
-| `../启动 车机 Tailscale 入口.command` / `.bat` | 电脑（macOS / Windows） | 双击一键启动并直接打开「车机 Tailscale 入口」标签页，等价于运行 `python3 app.py --view car` |
+| `../启动 Tesla USB Root.command` / `.bat` | 电脑（macOS / Windows） | 双击启动本地界面（默认 U 盘标签，点顶部「车机 Tailscale 入口」切换）；直接打开本标签可运行 `python3 app.py --view car` |
 
 ---
 

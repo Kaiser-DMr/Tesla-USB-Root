@@ -14,14 +14,21 @@ sys.path.insert(0, str(ROOT))
 
 import app as webapp  # noqa: E402
 
+# 根目录只保留一组双击启动器；「车机 Tailscale 入口」「车机 Root SSH」通过页面顶部标签或 --view car|rootssh 打开。
 LAUNCHERS = {
     "usb": ("启动 Tesla USB Root.command", "启动 Tesla USB Root.bat"),
-    "car": ("启动 车机 Tailscale 入口.command", "启动 车机 Tailscale 入口.bat"),
-    "rootssh": ("启动 车机 Root SSH.command", "启动 车机 Root SSH.bat"),
 }
 
 
 class LauncherTests(unittest.TestCase):
+    def test_only_one_launcher_pair_exists(self):
+        found = sorted(p.name for p in ROOT.iterdir() if p.is_file() and p.name.startswith("启动 "))
+        self.assertEqual(
+            sorted(name for pair in LAUNCHERS.values() for name in pair),
+            found,
+            "根目录不应再出现额外启动器（车机标签用页面顶部切换或 --view car / --view rootssh）",
+        )
+
     def test_launchers_exist_and_are_executable(self):
         for names in LAUNCHERS.values():
             for name in names:
@@ -121,7 +128,7 @@ class LauncherTests(unittest.TestCase):
                 target = (readme.parent / ref).resolve()
                 self.assertTrue(target.exists(), f"{readme.name} 引用的本地路径不存在：{ref}")
         rootssh_text = (ROOT / "rootssh" / "README.md").read_text(encoding="utf-8")
-        for needle in ("启动 车机 Root SSH.command", "启动 车机 Root SSH.bat", "--view rootssh", "asyncssh", "fixip.sh"):
+        for needle in ("启动 Tesla USB Root.command", "启动 Tesla USB Root.bat", "--view rootssh", "asyncssh", "fixip.sh"):
             self.assertIn(needle, rootssh_text)
 
 

@@ -6,7 +6,7 @@
 
 ## 一键启动
 
-双击 **`启动 车机 Root SSH.command`**（macOS）或 **`启动 车机 Root SSH.bat`**（Windows），会直接打开「车机 Root SSH」标签（`http://127.0.0.1:8686/?view=rootssh`）。也可以双击主启动器后手动切换标签，或命令行：
+双击 **`启动 Tesla USB Root.command`**（macOS）或 **`启动 Tesla USB Root.bat`**（Windows）启动工具后，点顶部标签 **「车机 Root SSH」**（`http://127.0.0.1:8686/?view=rootssh`）。也可以命令行：
 
 ```bash
 python3 app.py --view rootssh

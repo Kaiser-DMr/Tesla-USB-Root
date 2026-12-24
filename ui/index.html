@@ -4281,7 +4281,7 @@ function showFatal(msg) {
   document.body.innerHTML = '<div class="bg-glow"></div><div class="fatal"><div class="fatal-card">' +
     '<div class="fatal-ic">' + ic("alert", 22) + "</div><h2>无法连接本地服务</h2>" +
     "<p>" + esc(msg || "请确认 app.py 正在运行") + "</p>" +
-    "<p>请在项目目录运行 <code>python3 app.py</code>，或双击启动器（macOS：<code>启动 Tesla USB Root.command</code> / <code>启动 车机 Tailscale 入口.command</code> / <code>启动 车机 Root SSH.command</code>；Windows：对应的 <code>.bat</code> 启动器）后刷新本页。</p>" +
+    "<p>请在项目目录运行 <code>python3 app.py</code>，或双击启动器（macOS：<code>启动 Tesla USB Root.command</code>；Windows：<code>启动 Tesla USB Root.bat</code>）后刷新本页。</p>" +
     "<p>也可以直接运行 <code>python3 app.py --view car</code>（Tailscale 入口）或 <code>python3 app.py --view rootssh</code>（Root SSH 通道），或打开 <code>http://127.0.0.1:8686/?view=rootssh</code>。</p>" +
     '<button class="btn primary" onclick="location.reload()">重试</button></div></div>';
 }
