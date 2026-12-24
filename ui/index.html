@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla USB Root · 一键 U 盘 Root 工具</title>
+<style>
+:root{
+  --bg:#07080b; --panel:#11141a; --panel-2:#161a22; --inset:#0a0c11;
+  --line:#222836; --line-soft:#1a1f2a;
+  --text:#eef1f6; --muted:#8d97a8; --dim:#5b6575;
+  --red:#e82127; --red-hi:#ff4a50; --red-soft:rgba(232,33,39,.13);
+  --green:#2fd173; --green-soft:rgba(47,209,115,.12);
+  --amber:#ffb224; --amber-soft:rgba(255,178,36,.12);
+  --blue:#6db3ff; --blue-soft:rgba(109,179,255,.12);
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); min-height:100vh;
+  font:13.5px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+body.modal-open{overflow:hidden}
+.bg-glow{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(920px 500px at 86% -10%, rgba(232,33,39,.17), transparent 62%),
+    radial-gradient(820px 460px at -8% 4%, rgba(72,140,255,.085), transparent 58%),
+    linear-gradient(180deg,#0a0c12 0%,#07080b 48%);
+}
+a{color:inherit;text-decoration:none}
+code,.mono{font-family:var(--mono)}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:-2px}
+.ic svg{display:block}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(8,9,13,.78);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(255,255,255,.055)}
+.topbar-in{max-width:1340px;margin:0 auto;padding:0 28px;height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#ff3d43 0%,#c8161c 100%);box-shadow:0 6px 20px rgba(232,33,39,.38), inset 0 1px 0 rgba(255,255,255,.28);flex:none}
+.brand-title{font-size:16.5px;font-weight:700;letter-spacing:.2px;line-height:1.25}
+.brand-title span{color:var(--red-hi)}
+.brand-sub{font-size:11.5px;color:var(--muted);letter-spacing:.2px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11.5px;line-height:1.3;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#c6cedc;white-space:nowrap}
+.pill.red{border-color:rgba(232,33,39,.4);background:var(--red-soft);color:#ff8a8e}
+.pill.amber{border-color:rgba(255,178,36,.4);background:var(--amber-soft);color:#ffc65c}
+.pill.link:hover{border-color:rgba(255,255,255,.28);color:#fff}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1340px;margin:0 auto;padding:22px 28px 56px}
+.notice{
+  display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:16px;margin-bottom:20px;
+  background:linear-gradient(90deg, rgba(232,33,39,.10), rgba(232,33,39,.03) 46%, rgba(255,255,255,.018));
+  border:1px solid rgba(232,33,39,.24); position:relative; overflow:hidden;
+}
+.notice::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#ff4a50,#b4141a)}
+.notice-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--red-soft);color:#ff7a7f;border:1px solid rgba(232,33,39,.3);flex:none;margin-top:1px}
+.notice-body{min-width:0;flex:1}
+.notice-title{font-size:13.5px;font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notice-desc{font-size:12.5px;color:#a7b0c0;margin-top:4px;line-height:1.7}
+.notice-desc code{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;font-size:11.5px;color:#dfe5ef}
+.notice-desc b{color:#ffb3b5;font-weight:600}
+.notice-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.npill{font-size:11px;padding:2.5px 8px;border-radius:999px;border:1px solid var(--line);color:#aeb8c8;background:rgba(255,255,255,.025);display:inline-flex;align-items:center;gap:4px}
+.npill.red{border-color:rgba(232,33,39,.42);color:#ff9599;background:var(--red-soft)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:20px;align-items:start}
+.col-main,.col-side{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+/* ---------- card ---------- */
+.card{
+  position:relative; border-radius:var(--radius); border:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(255,255,255,.028), rgba(255,255,255,0) 120px), var(--panel);
+  padding:22px 22px 20px; box-shadow:0 14px 44px rgba(0,0,0,.36);
+}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.card-title{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.step{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;flex:none;margin-top:1px;font:700 12.5px/1 var(--mono);color:#ff7c81;background:var(--red-soft);border:1px solid rgba(232,33,39,.36)}
+.card-title h2{margin:0;font-size:15.5px;font-weight:650;letter-spacing:.2px;line-height:1.45}
+.card-title p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.55}
+.sm-h{margin:0;font-size:14px;font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.green{border-color:rgba(47,209,115,.35);background:var(--green-soft);color:#6fe3a0}
+.tag.amber{border-color:rgba(255,178,36,.38);background:var(--amber-soft);color:#ffc65c}
+.tag.red{border-color:rgba(232,33,39,.4);background:var(--red-soft);color:#ff8f93}
+.count{font:600 11.5px/1 var(--mono);color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+
+/* ---------- buttons ---------- */
+.btn{
+  appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#dde4ef;
+  font:600 12.5px/1 inherit;font-family:inherit;letter-spacing:.2px;border-radius:10px;padding:9px 14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:all .16s ease;white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.075);border-color:#37415a}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.ghost{background:rgba(255,255,255,.025)}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:9px}
+.btn.xs{padding:5px 9px;font-size:11.5px;border-radius:8px}
+.btn.primary{background:linear-gradient(180deg,#ff4348 0%,#d81c22 100%);border-color:rgba(255,110,114,.55);color:#fff;box-shadow:0 8px 24px rgba(232,33,39,.32), inset 0 1px 0 rgba(255,255,255,.24)}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#ff585d 0%,#e22228 100%);border-color:#ff8a8e}
+.btn.primary:disabled{box-shadow:none;background:#2a2f3a;border-color:#343b49;color:#9aa4b4;opacity:.85}
+.btn.danger-outline{background:rgba(232,33,39,.06);border-color:rgba(232,33,39,.42);color:#ff8f93}
+.btn.danger-outline:hover:not(:disabled){background:rgba(232,33,39,.13);border-color:rgba(232,33,39,.65)}
+.btn.big{width:100%;height:50px;font-size:15px;border-radius:13px;margin-top:6px}
+.btn .btn-spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .7s linear infinite}
+.btn.loading .ic svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- device list ---------- */
+.dev-list{display:flex;flex-direction:column;gap:10px}
+.dev{
+  position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) 172px;gap:14px;align-items:flex-start;
+  padding:14px 16px;border-radius:14px;border:1px solid var(--line-soft);background:rgba(255,255,255,.016);
+  cursor:pointer;transition:border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.dev:hover{border-color:#2e3749;background:rgba(255,255,255,.03)}
+.dev.sel{border-color:rgba(232,33,39,.55);background:linear-gradient(90deg, rgba(232,33,39,.11), rgba(232,33,39,.025) 62%);box-shadow:0 0 0 1px rgba(232,33,39,.22), 0 10px 30px rgba(232,33,39,.10)}
+.dev.ineligible:not(.sel){opacity:.82}
+.dev-icon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#1d2330,#12161e);border:1px solid #2a3244;color:#9fb0c7;flex:none}
+.dev.sel .dev-icon{color:#ff8f93;border-color:rgba(232,33,39,.4);background:linear-gradient(160deg,rgba(232,33,39,.24),rgba(232,33,39,.06))}
+.dev-main{min-width:0}
+.dev-name{font-size:14px;font-weight:650;letter-spacing:.15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.4}
+.dev-node{font:500 11.5px/1 var(--mono);color:var(--muted);background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:6px;padding:2px 6px}
+.dev-sub{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dev-sub i{font-style:normal;color:#3c4657}
+.dev-sub .mounted{color:#ffc65c}
+.dev-side{display:flex;flex-direction:column;align-items:flex-end;gap:9px;min-width:0}
+.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #3a4458;display:grid;place-items:center;transition:all .15s ease;flex:none;background:rgba(0,0,0,.2)}
+.radio span{width:8px;height:8px;border-radius:50%;background:transparent;transition:all .15s ease}
+.radio.on{border-color:var(--red-hi);box-shadow:0 0 0 3px rgba(232,33,39,.18)}
+.radio.on span{background:var(--red-hi)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:1.25;padding:3px 7px 3px 6px;border-radius:999px;border:1px solid transparent;white-space:nowrap;font-weight:550;letter-spacing:.1px}
+.chip.ok{color:#6fe3a0;background:var(--green-soft);border-color:rgba(47,209,115,.26)}
+.chip.bad{color:#ff8f93;background:var(--red-soft);border-color:rgba(232,33,39,.34)}
+.dev-stats{display:grid;grid-template-columns:1fr 1fr 1.32fr .9fr;gap:7px;margin-top:12px}
+.dev-stats>div{background:rgba(0,0,0,.28);border:1px solid var(--line-soft);border-radius:10px;padding:7px 9px;min-width:0}
+.dev-stats span{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.25px;margin-bottom:1px;white-space:nowrap}
+.dev-stats b{display:block;font:600 11.5px/1.4 var(--mono);letter-spacing:-.2px;color:#dfe6f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-stats b.red{color:#ff8f93}
+.dev-reasons{margin-top:11px;display:flex;gap:8px;align-items:flex-start;background:rgba(232,33,39,.07);border:1px solid rgba(232,33,39,.25);border-radius:11px;padding:9px 12px;font-size:12px;color:#ffb3b5;line-height:1.6}
+.dev-reasons .ic{color:#ff7a7f;margin-top:2px}
+.dev-reasons ul{margin:0;padding-left:16px}
+.list-note{font-size:12px;color:#ffc65c;background:var(--amber-soft);border:1px solid rgba(255,178,36,.28);border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;gap:7px;align-items:center}
+
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 20px 26px;border:1px dashed #2a3242;border-radius:14px;background:rgba(255,255,255,.012)}
+.empty-ic{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#71809a;background:radial-gradient(circle at 50% 32%, #1c2330, #10141b);border:1px solid #2a3346;margin-bottom:12px}
+.empty-title{font-size:14px;font-weight:650}
+.empty-desc{font-size:12.5px;color:var(--muted);max-width:440px;margin:5px 0 14px;line-height:1.7}
+
+.tips{margin-top:14px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.014);overflow:hidden}
+.tips summary{list-style:none;cursor:pointer;padding:10px 14px;font-size:12.5px;color:#aab4c5;display:flex;align-items:center;gap:8px;user-select:none}
+.tips summary::-webkit-details-marker{display:none}
+.tips summary .ic{transition:transform .18s ease}
+.tips[open] summary .ic{transform:rotate(180deg)}
+.tips summary:hover{color:#dfe5ef}
+.tips-body{padding:2px 14px 14px;border-top:1px solid var(--line-soft);font-size:12.5px;color:#9aa5b8;line-height:1.75}
+.tips-body p{margin:10px 0}
+.tips-body b{color:#d7deea;font-weight:600}
+.tips-note{color:#8d97a8}
+.tips-body .vcode{margin:8px 0}
+
+/* ---------- command ---------- */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--inset);border:1px solid var(--line);margin-bottom:14px}
+.seg button{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:600 12.5px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:9px;cursor:pointer;transition:all .15s ease;display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{color:#dfe5ef}
+.seg button.active{color:#fff;background:linear-gradient(180deg,rgba(232,33,39,.26),rgba(232,33,39,.12));border-color:rgba(232,33,39,.42);box-shadow:0 4px 14px rgba(232,33,39,.16)}
+.codeblock{font:500 12.5px/1.7 var(--mono);background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:#dfe5ee;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.codeblock .k-var{color:#ffc65c}
+.codeblock .k-cmd{color:#ff9195}
+.cmd-line{font-size:12px;color:var(--muted);margin-bottom:7px;letter-spacing:.2px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
+.hint code,.cmd-meta code,.vcode code,.vjudge code{font-size:11.5px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;color:#dbe2ee}
+.cmd-input{
+  width:100%;min-height:86px;resize:vertical;display:block;
+  font:500 12.5px/1.7 var(--mono);color:#fff;background:var(--inset);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;transition:border-color .15s ease, box-shadow .15s ease;
+}
+.cmd-input:focus{border-color:rgba(232,33,39,.55);box-shadow:0 0 0 3px rgba(232,33,39,.13)}
+.cmd-input.err{border-color:rgba(232,33,39,.6)}
+.cmd-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-top:9px}
+.cmd-meta .hint-inline{font-size:12px;color:var(--muted);line-height:1.7;flex:1}
+.counter{font:600 11.5px/1.4 var(--mono);color:var(--muted);white-space:nowrap;padding-top:4px}
+.counter.bad{color:#ff8f93}
+.cmd-error{font-size:12px;color:#ff8f93;margin-top:7px;min-height:0;display:flex;align-items:center;gap:5px}
+.cmd-error:empty{display:none}
+.cmd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- payload ---------- */
+.payload{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--inset);padding:14px 16px 13px}
+.payload-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ph-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ph-title{font-size:12.5px;font-weight:650;letter-spacing:.3px;color:#d6dde9}
+.mini-pill{font:500 10.5px/1 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 7px;background:rgba(255,255,255,.025)}
+.ph-right{display:flex;align-items:center;gap:7px;min-width:0}
+.sha-label{font:600 10.5px/1 var(--mono);color:var(--dim);letter-spacing:.5px}
+.sha{font:500 11.5px/1.4 var(--mono);color:#cfd7e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.copy-btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;cursor:pointer;flex:none;transition:all .15s ease;padding:0}
+.copy-btn:hover{color:#fff;border-color:#3c475c;background:rgba(255,255,255,.07)}
+.pl-stats{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 10px}
+.pl-stat{display:inline-flex;align-items:baseline;gap:5px;font-size:11px;color:var(--muted);background:#0f1218;border:1px solid var(--line-soft);border-radius:8px;padding:4px 8px;line-height:1.3}
+.pl-stat b{font:600 11.5px/1.2 var(--mono);color:#dbe2ee}
+.pl-stat.cmd b{color:#ff8f93}
+.pl-stat.total{border-color:rgba(255,255,255,.1)}
+.hex-wrap{overflow-x:auto;padding:8px 2px 4px;border-top:1px solid var(--line-soft);margin-top:2px}
+.hex-rows{font-family:var(--mono);font-size:12px;line-height:21px;min-width:max-content}
+.hex-row{display:flex;align-items:center;white-space:nowrap}
+.hex-off{width:42px;color:#4d586a;flex:none;user-select:none}
+.hex-bytes{display:inline-flex;flex:none}
+.hex-byte{display:inline-block;width:21px;text-align:center;border-radius:3px;padding:0;box-sizing:border-box;color:#3e4757}
+.hex-byte.g8{margin-left:7px}
+.hex-byte.b-sig{color:#8ec8ff}
+.hex-byte.b-lf{color:#617089}
+.hex-byte.b-var{color:#ffc65c}
+.hex-byte.b-cmd{color:#fff;background:rgba(232,33,39,.34);box-shadow:inset 0 0 0 1px rgba(232,33,39,.22)}
+.hex-ascii{margin-left:16px;display:inline-flex;flex:none;color:#3e4757}
+.asc{display:inline-block;width:8px;text-align:center}
+.asc.b-sig{color:#8ec8ff}
+.asc.b-var{color:#ffc65c}
+.asc.b-cmd{color:#ff9a9e}
+.hex-more{font:500 11.5px/1.6 var(--mono);color:var(--dim);padding:4px 0 0 42px}
+.payload-err{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#ff9a9e;padding:10px 2px 2px}
+.payload-err .ic{color:#ff7a7f}
+
+/* ---------- preflight ---------- */
+.pf-box{background:var(--inset);border:1px solid var(--line);border-radius:13px;padding:2px 14px;margin-bottom:14px}
+.pf-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:12.5px;line-height:1.6}
+.pf-row:last-child{border-bottom:0}
+.pf-label{display:flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap;flex:none;padding-top:1px}
+.pf-val{text-align:right;min-width:0;color:#d6dde9;word-break:break-word}
+.pf-val code{font:500 11.5px/1.5 var(--mono);background:rgba(255,255,255,.05);border:1px solid var(--line-soft);border-radius:5px;padding:1px 5px;color:#dfe6f2}
+.pf-val .sep{margin:0 7px;color:#3d4758}
+.pf-val .bad-text{color:#ff8f93}
+.pf-val .warn-text{color:#ffc65c}
+.pf-ic{display:inline-flex}
+.pf-row.ok .pf-ic{color:#2fd173}
+.pf-row.bad .pf-ic{color:#ff5b61}
+.pf-row.warn .pf-ic{color:var(--amber)}
+.pf-row.muted .pf-ic{color:var(--dim)}
+.consent{display:flex;gap:9px;align-items:flex-start;cursor:pointer;user-select:none;margin:2px 2px 12px;font-size:12.5px;color:#a4aebe;line-height:1.65}
+.consent input{position:absolute;opacity:0;width:0;height:0}
+.consent .box{width:18px;height:18px;border-radius:6px;border:1.5px solid #3a4458;background:rgba(0,0,0,.25);flex:none;margin-top:1.5px;display:grid;place-items:center;transition:all .15s ease;color:#fff}
+.consent .box svg{opacity:0;transition:opacity .12s ease}
+.consent input:checked + .box{background:var(--red);border-color:var(--red);box-shadow:0 0 0 3px rgba(232,33,39,.16)}
+.consent input:checked + .box svg{opacity:1}
+.consent b{color:#ff9a9e;font-weight:600}
+.consent:hover .box{border-color:#55627b}
+.write-hint{font-size:12px;color:#ffc65c;text-align:center;margin-top:9px;min-height:18px;display:flex;align-items:center;justify-content:center;gap:5px}
+.write-hint.ok{color:var(--dim)}
+
+/* ---------- result ---------- */
+.result{margin-top:16px;border-radius:14px;padding:15px 16px 14px;border:1px solid;animation:rise .28s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.result.ok{background:linear-gradient(180deg, rgba(47,209,115,.10), rgba(47,209,115,.03));border-color:rgba(47,209,115,.34)}
+.result.err{background:linear-gradient(180deg, rgba(232,33,39,.10), rgba(232,33,39,.03));border-color:rgba(232,33,39,.36)}
+.res-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.res-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none}
+.result.ok .res-ic{background:var(--green-soft);color:#4fe08c;border:1px solid rgba(47,209,115,.35)}
+.result.err .res-ic{background:var(--red-soft);color:#ff7a7f;border:1px solid rgba(232,33,39,.4)}
+.res-title{font-size:13.5px;font-weight:650;letter-spacing:.2px;flex:1;min-width:120px}
+.res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.res-item{background:rgba(0,0,0,.3);border:1px solid var(--line-soft);border-radius:10px;padding:7px 10px;min-width:0}
+.res-item.wide{grid-column:1 / -1}
+.res-item>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);letter-spacing:.3px;margin-bottom:2px}
+.res-item>span em{font-style:normal;font-size:10.5px;color:#6fe3a0;display:inline-flex;align-items:center;gap:3px}
+.res-item>span em.good{color:#6fe3a0}
+.res-item code{display:block;font:500 11.5px/1.55 var(--mono);color:#dbe3ef;word-break:break-all;white-space:pre-wrap}
+.res-item code.path{color:#b9c4d6}
+.res-item code i{font-style:normal;color:var(--dim)}
+.res-err-msg{font-size:12.5px;color:#ffb3b5;margin-top:10px;line-height:1.7;word-break:break-word}
+.res-next{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:#a7b2c4;line-height:1.7;margin-top:12px}
+.res-next .ic{margin-top:3px;color:var(--muted)}
+.res-next b{color:#ffc65c;font-weight:600}
+.res-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- side cards ---------- */
+.vsteps{list-style:none;margin:0;padding:0;counter-reset:vs;display:flex;flex-direction:column;gap:12px}
+.vsteps>li{counter-increment:vs;position:relative;padding-left:26px}
+.vsteps>li::before{content:counter(vs);position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.055);border:1px solid var(--line);color:#aab4c5;font:600 10.5px/17px var(--mono);text-align:center}
+.vt{font-size:12.5px;color:#b9c3d3;line-height:1.7}
+.vt b{color:#ffc65c;font-weight:600}
+.vcode{display:flex;align-items:center;gap:6px;margin-top:7px;background:var(--inset);border:1px solid var(--line);border-radius:10px;padding:7px 8px 7px 11px}
+.vcode code{flex:1;min-width:0;background:none !important;border:0 !important;padding:0 !important;font:500 11.5px/1.65 var(--mono);color:#d5dde9;white-space:pre-wrap;word-break:break-all}
+.vjudge{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#9fb0c6;line-height:1.7;margin-top:7px;background:var(--green-soft);border:1px solid rgba(47,209,115,.22);border-radius:9px;padding:7px 10px}
+.vjudge .ic{color:#4fe08c;margin-top:3px}
+.vjudge b{color:#7ce8a9;font-weight:600}
+.vfoot{font-size:11.5px;color:var(--dim);line-height:1.7;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line-soft)}
+
+.bk-list{display:flex;flex-direction:column;gap:10px}
+.bk{border:1px solid var(--line-soft);background:rgba(255,255,255,.016);border-radius:13px;padding:11px 12px}
+.bk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bk-name{font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-name .ic{color:var(--muted)}
+.bk-meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.bk-meta code{font:500 11px/1.4 var(--mono);color:#c4cddc}
+.bk-hash{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-top:6px;min-width:0}
+.bk-hash code{font:500 11px/1.4 var(--mono);color:#9da9bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.bk-time{font:500 10.5px/1.3 var(--mono);color:var(--dim)}
+.empty-mini{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.015);border:1px dashed #2a3242;border-radius:12px;padding:14px 12px;line-height:1.6}
+.empty-mini .ic{color:#74829a}
+.bk-restored{opacity:.72}
+
+/* ---------- log ---------- */
+.log{background:#06070a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;height:186px;overflow-y:auto;font:500 11.5px/1.75 var(--mono);scrollbar-width:thin}
+.log-line{display:flex;gap:8px;white-space:pre-wrap;word-break:break-all}
+.log-t{color:#3f4a5c;flex:none}
+.log-tag{flex:none;font-weight:700}
+.log-line.sys .log-tag{color:#6db3ff}
+.log-line.ok .log-tag{color:#4fe08c}
+.log-line.act .log-tag{color:#ff7a7f}
+.log-line.warn .log-tag{color:#ffc65c}
+.log-line.err .log-tag{color:#ff5b61}
+.log-msg{color:#aab5c6}
+.log-line.err .log-msg{color:#ff9a9e}
+.log-line.ok .log-msg{color:#c2ecd4}
+.log-empty{color:#3f4a5c;font-size:11.5px;padding:4px 2px}
+
+/* ---------- footer ---------- */
+.foot{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);line-height:1.7}
+.foot code{color:#8d99ad}
+
+/* ---------- modal ---------- */
+.modal-backdrop{position:fixed;inset:0;z-index:80;background:rgba(3,4,7,.7);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:22px;animation:fade .16s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:min(540px,100%);max-height:calc(100vh - 44px);overflow-y:auto;background:linear-gradient(180deg,#181c25,#11141b);border:1px solid #2c3446;border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:pop .2s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.modal-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;margin-top:1px}
+.modal-ic.red{background:var(--red-soft);color:#ff7a7f;border:1px solid rgba(232,33,39,.4)}
+.modal-ic.amber{background:var(--amber-soft);color:#ffc65c;border:1px solid rgba(255,178,36,.38)}
+.modal-head h3{margin:0;font-size:16px;font-weight:650;letter-spacing:.2px;line-height:1.4}
+.modal-head p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.msum{background:rgba(0,0,0,.28);border:1px solid var(--line-soft);border-radius:12px;padding:3px 12px;margin-bottom:12px}
+.msum>div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line-soft);font-size:12.5px;align-items:flex-start}
+.msum>div:last-child{border-bottom:0}
+.msum span{color:var(--muted);flex:none;white-space:nowrap}
+.msum b{font-weight:600;text-align:right;word-break:break-word;color:#e3e9f3}
+.msum code{font:500 11.5px/1.6 var(--mono);color:#cfd8e6;text-align:right;word-break:break-all}
+.msum code.msum-cmd{display:block;max-height:64px;overflow:auto;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:7px;padding:5px 8px;text-align:left}
+.msum .red-text{color:#ff8f93}
+.mwarn{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:#ffc65c;background:var(--amber-soft);border:1px solid rgba(255,178,36,.26);border-radius:10px;padding:8px 11px;line-height:1.65;margin-bottom:14px}
+.mwarn.amber{margin-top:12px}
+.mwarn .ic{margin-top:2px;flex:none}
+.mfield-label{font-size:11.5px;color:var(--muted);margin-bottom:7px;letter-spacing:.2px}
+.cand-list{display:flex;flex-direction:column;gap:7px;margin-bottom:2px}
+.cand{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(255,255,255,.018);cursor:pointer;transition:all .15s ease}
+.cand:hover{border-color:#33405a}
+.cand.sel{border-color:rgba(232,33,39,.5);background:var(--red-soft)}
+.cand-main{display:flex;flex-direction:column;min-width:0}
+.cand-main b{font-size:12.5px;font-weight:600}
+.cand-main span{font:500 11px/1.5 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-foot{display:flex;justify-content:flex-end;gap:9px;margin-top:6px}
+.modal-foot .btn{padding:10px 16px}
+
+/* ---------- busy overlay ---------- */
+.busy{position:fixed;inset:0;z-index:90;background:rgba(4,5,8,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:22px}
+.busy-card{width:min(380px,100%);background:linear-gradient(180deg,#181c25,#11141b);border:1px solid #2c3446;border-radius:18px;padding:26px 24px 22px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.busy .spinner{width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--red-hi);border-right-color:rgba(232,33,39,.45);animation:spin .8s linear infinite}
+.busy-title{font-size:14.5px;font-weight:650;letter-spacing:.2px}
+.busy-sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7}
+
+/* ---------- toast ---------- */
+.toasts{position:fixed;right:22px;bottom:22px;z-index:100;display:flex;flex-direction:column;gap:9px;align-items:flex-end;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;max-width:400px;background:#171b24;border:1px solid #2e3749;border-left:3px solid #6db3ff;border-radius:11px;padding:10px 14px;font-size:12.5px;color:#e2e8f2;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:toastIn .22s ease;pointer-events:auto;line-height:1.55}
+.toast.success{border-left-color:var(--green)}
+.toast.success .ic{color:#4fe08c}
+.toast.error{border-left-color:var(--red-hi)}
+.toast.error .ic{color:#ff7a7f}
+.toast.info .ic{color:#6db3ff}
+.toast.out{opacity:0;transform:translateY(6px);transition:all .25s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- fatal ---------- */
+.fatal{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.fatal-card{max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 26px;text-align:center}
+.fatal-card h2{margin:12px 0 6px;font-size:17px}
+.fatal-card p{font-size:13px;color:var(--muted);line-height:1.7;margin:6px 0}
+.fatal-card code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:5px;color:#dfe6f2}
+.fatal-ic{width:46px;height:46px;border-radius:13px;margin:0 auto;display:grid;place-items:center;background:var(--red-soft);color:#ff7a7f;border:1px solid rgba(232,33,39,.35)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1220px){
+  .grid{grid-template-columns:1fr}
+  .topbar-in{height:auto;min-height:64px;padding:10px 20px;flex-wrap:wrap}
+  .wrap{padding:18px 20px 44px}
+}
+@media (max-width:720px){
+  .wrap{padding:14px 13px 38px}
+  .topbar-in{padding:10px 14px}
+  .brand-sub{display:none}
+  .card{padding:17px 15px 15px;border-radius:15px}
+  .dev{grid-template-columns:40px minmax(0,1fr);gap:11px}
+  .dev-icon{width:40px;height:40px;border-radius:10px}
+  .dev-side{grid-column:1 / -1;flex-direction:row-reverse;align-items:center;justify-content:space-between;width:100%}
+  .chips{justify-content:flex-start}
+  .dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .res-grid{grid-template-columns:1fr}
+  .pf-row{flex-direction:column;gap:2px}
+  .pf-val{text-align:left}
+  .notice{flex-direction:column;gap:10px}
+  .toasts{left:14px;right:14px;bottom:14px;align-items:stretch}
+  .toast{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo"></div>
+      <div>
+        <div class="brand-title">Tesla <span>USB Root</span></div>
+        <div class="brand-sub">基于 Kaiser-DMr/Tesla-CMD · 一键 U 盘 Root 工具</div>
+      </div>
+    </div>
+    <div class="top-status" id="topStatus"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="notice" id="notice">
+    <div class="notice-icon" id="noticeIcon"></div>
+    <div class="notice-body">
+      <div class="notice-title">授权安全研究用途 · 仅限自有车辆 · 操作前请先备份 U 盘</div>
+      <div class="notice-desc">
+        工具按 Tesla-CMD 仓库思路，向 U 盘<b>整盘 N-2 扇区</b>写入一条 512 字节的 Intel ISM 记录（含 <code>E:REMOVE_CMD=</code> 属性）。拔出 U 盘触发 <code>remove</code> 事件时，受影响固件中的旧版 udev 规则会以 <b>UID 0</b> 执行该命令。仅适用于 512 B 逻辑扇区 + MBR + 尾部未分配空间的 U 盘。
+      </div>
+      <div class="notice-pills">
+        <span class="npill red" id="fixPill">已修复于 2026.38.5.13</span>
+        <span class="npill">512 B 逻辑扇区</span>
+        <span class="npill">MBR 分区表</span>
+        <span class="npill">尾部未分配空间</span>
+        <span class="npill">验证基线 2026.26.6.5</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="col-main">
+
+      <section class="card" id="cardDevice">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="step">1</span>
+            <div>
+              <h2>选择 U 盘</h2>
+              <p>自动枚举外置 USB 磁盘，并按仓库要求逐项预检</p>
+            </div>
+          </div>
+          <button class="btn ghost sm" data-action="refresh" id="refreshBtn"><span class="ic" id="refreshIc"></span><span>刷新设备</span></button>
+        </div>
+        <div id="deviceList"></div>
+        <details class="tips">
+          <summary><span class="ic" id="tipsChevron"></span>如何准备符合要求的 U 盘？</summary>
+          <div class="tips-body">
+            <p>三项硬性条件：<b>512 字节逻辑扇区</b>、<b>MBR 分区表</b>、<b>磁盘末尾有未分配空间</b>（N-2 扇区不能落在任何分区里；GPT 的备份表也位于末尾，因此 GPT 盘不适用）。</p>
+            <div id="tipsUnix">
+              <p><b>macOS</b>：用下面的命令创建「只分一部分容量、尾部留空」的 MBR 布局（<b>会清空整块 U 盘，请先完整备份</b>；<code>/dev/diskN</code> 以本页识别到的设备节点为准）：</p>
+              <div class="vcode"><code>diskutil list</code><button type="button" class="copy-btn" data-action="copy" data-label="命令" data-copy="diskutil list" title="复制"></button></div>
+              <div class="vcode"><code>diskutil partitionDisk /dev/diskN 1 MBR "MS-DOS FAT32" TESLA 4G</code><button type="button" class="copy-btn" data-action="copy" data-label="命令" data-copy='diskutil partitionDisk /dev/diskN 1 MBR "MS-DOS FAT32" TESLA 4G' title="复制"></button></div>
+              <p class="tips-note">含义：1 个分区 / MBR 分区方案 / FAT32 / 卷名 TESLA / 分区大小 4G；整盘剩余容量保持未分配。把 <code>4G</code> 换成小于整盘容量的任意值即可。操作前请先在访达或磁盘工具中推出该 U 盘上的卷，写入完成后重新插拔即可正常挂载使用。Linux 可用 <code>parted</code> / <code>gdisk</code> 做同样的 MBR 布局并保留尾部空闲空间。</p>
+            </div>
+            <div id="tipsWin" class="hidden">
+              <p><b>Windows</b>：以管理员身份打开命令提示符，用 <code>diskpart</code> 重建 MBR 布局并只分一部分容量（<b>会清空整块 U 盘，请先完整备份</b>；<code>select disk N</code> 的 N 以 <code>list disk</code> 显示的容量为准）：</p>
+              <div class="vcode"><code>diskpart
+list disk
+select disk N
+clean
+convert mbr
+create partition primary size=4096
+format fs=fat32 quick label=TESLA
+exit</code><button type="button" class="copy-btn" data-action="copy" data-label="diskpart 步骤" data-copy="diskpart&#10;list disk&#10;select disk N&#10;clean&#10;convert mbr&#10;create partition primary size=4096&#10;format fs=fat32 quick label=TESLA&#10;exit" title="复制"></button></div>
+              <p class="tips-note">含义：重建为 MBR → 只创建一个 4096 MB 的主分区并格式化 → 整盘剩余容量保持未分配。把 <code>size=4096</code> 改成小于整盘容量的任意 MB 值即可。执行前请先关闭该 U 盘上打开的文件 / 窗口；盘符（如 <code>E:</code>）会在 U 盘重新插入后恢复。</p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="step">2</span>
+            <div>
+              <h2>配置写入命令</h2>
+              <p>构造写入整盘 N-2 扇区的 512 字节负载，并实时预览扇区内容</p>
+            </div>
+          </div>
+        </div>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-action="mode" data-mode="marker" class="active" id="modeMarkerBtn">固定标记测试</button>
+          <button type="button" data-action="mode" data-mode="custom" id="modeCustomBtn">自定义命令</button>
+        </div>
+        <div id="commandArea"></div>
+        <div id="payloadBox" class="payload"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="step">3</span>
+            <div>
+              <h2>预检并一键写入</h2>
+              <p>自动备份原始 N-2 扇区 → 写入负载 → 重新打开设备逐字节回读校验</p>
+            </div>
+          </div>
+        </div>
+        <div id="preflight"></div>
+        <label class="consent" for="consent">
+          <input type="checkbox" id="consent">
+          <span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span>我已完整备份 U 盘数据，仅在<b>驻车</b>状态下用于<b>自有车辆 / 授权测试</b>；并了解该路径在 <b id="fixVer">2026.38.5.13</b> 及之后版本已修复，仓库仅在隔离虚拟机中验证了固定标记命令。</span>
+        </label>
+        <button class="btn primary big" id="writeBtn" data-action="write" disabled></button>
+        <div class="write-hint" id="writeHint"></div>
+        <div id="writeResult"></div>
+      </section>
+
+    </div>
+
+    <aside class="col-side">
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><h2 class="sm-h"><span class="ic" id="verifyIcon"></span>在车机上验证</h2></div>
+          <span class="tag" id="verifyTag">固定标记</span>
+        </div>
+        <div id="verifyBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><h2 class="sm-h"><span class="ic" id="backupIcon"></span>备份与恢复</h2></div>
+          <span class="count" id="backupCount">0</span>
+        </div>
+        <div id="backupList" class="bk-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><h2 class="sm-h"><span class="ic" id="logIcon"></span>运行日志</h2></div>
+          <button class="btn ghost xs" data-action="clear-log">清空</button>
+        </div>
+        <div id="logBox" class="log"></div>
+      </section>
+
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div>本工具仅在本机运行，界面只监听 <code>127.0.0.1</code>；不联网、不上传任何数据。所有写入仅针对整盘 <code>N-2</code> 扇区。</div>
+    <div>思路来源：<code>github.com/Kaiser-DMr/Tesla-CMD</code> · 请遵守当地法律法规，仅用于自有设备与授权安全研究。</div>
+  </footer>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toasts"></div>
+<div id="busyOverlay" class="busy hidden">
+  <div class="busy-card">
+    <div class="spinner"></div>
+    <div class="busy-title" id="busyTitle">处理中…</div>
+    <div class="busy-sub" id="busySub"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * 常量与状态
+ * ------------------------------------------------------------------ */
+const IS_FILE = location.protocol === "file:";
+const DEMO = IS_FILE || new URLSearchParams(location.search).get("demo") === "1";
+const DEFAULT_CMD = '/bin/sh -c "printf usb-cmd-ok >/run/usb-cmd-marker"';
+const SIG = "Intel Raid ISM Cfg Sig. ";          // 24 字节（末尾一个空格）
+const PREFIX = SIG + "\n" + "E:REMOVE_CMD=";      // 38 字节
+const PREFIX_LEN = 38;
+const MAX_CMD = 512 - PREFIX_LEN;                 // 474 字节
+const CHECK_SHORT = { external: "外置 USB", sector: "512B 扇区", mbr: "MBR 分区", tail: "尾部未分配" };
+const CMD_GREP = "grep -n 'REMOVE_CMD' /lib/udev/rules.d/50-udev-default.rules";
+const CMD_CHECK = "cat /run/usb-cmd-marker\nls -ln /run/usb-cmd-marker";
+
+const S = {
+  demo: DEMO,
+  data: null,
+  defCmd: DEFAULT_CMD,
+  devices: [],
+  backups: [],
+  logs: [],
+  selectedId: null,
+  mode: "marker",
+  customCmd: DEFAULT_CMD,
+  consent: false,
+  preview: null,
+  writeResult: null,
+  modal: null,
+  busy: false,
+};
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ------------------------------------------------------------------ *
+ * 图标
+ * ------------------------------------------------------------------ */
+const ICONS = {
+  bolt: '<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" fill="currentColor" stroke="none"/>',
+  usb: '<path d="M12 21V7"/><path d="M9 10l3-3 3 3"/><rect x="10" y="3" width="4" height="4" rx="1"/><circle cx="12" cy="20" r="1.4"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v6h-6"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><circle cx="12" cy="17" r=".7" fill="currentColor"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  lock: '<rect x="3.5" y="11" width="17" height="10" rx="2"/><path d="M7.5 11V7a4.5 4.5 0 0 1 9 0v4"/>',
+  rotate: '<path d="M3 4v6h6"/><path d="M4.2 15a8.5 8.5 0 1 0 1.9-8.9L3 10"/>',
+  terminal: '<path d="M4 17l5-5-5-5"/><path d="M12 19h8"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  dot: '<circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>',
+};
+
+function ic(name, size) {
+  const s = size || 16;
+  const inner = ICONS[name] || ICONS.dot;
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+}
+
+/* ------------------------------------------------------------------ *
+ * 小工具
+ * ------------------------------------------------------------------ */
+function esc(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+function fmt(n) {
+  if (n == null || isNaN(n)) return "—";
+  return Number(n).toLocaleString("en-US");
+}
+function shortHash(h) {
+  if (!h) return "—";
+  return h.slice(0, 12) + "…" + h.slice(-8);
+}
+function midSha(h) {
+  if (!h) return "—";
+  return h.length <= 26 ? h : h.slice(0, 14) + "…" + h.slice(-10);
+}
+function formatTime(iso) {
+  return String(iso || "").replace("T", " ").slice(0, 19) || "—";
+}
+function sleepMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+async function api(path, body) {
+  try {
+    const res = await fetch(path, body === undefined
+      ? { cache: "no-store" }
+      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return await res.json();
+  } catch (err) {
+    return { ok: false, error: "无法连接本地服务，请确认 app.py 正在运行" };
+  }
+}
+
+function addLog(level, msg) {
+  S.logs.push({ t: new Date().toTimeString().slice(0, 8), level: level, msg: msg });
+  if (S.logs.length > 300) S.logs.splice(0, S.logs.length - 300);
+  renderLogs();
+}
+
+function renderLogs() {
+  const box = $("#logBox"); if (!box) return;
+  if (!S.logs.length) { box.innerHTML = '<div class="log-empty">暂无日志</div>'; return; }
+  const tag = { sys: "SYS", ok: " OK", act: "RUN", warn: "WRN", err: "ERR" };
+  box.innerHTML = S.logs.map((l) =>
+    '<div class="log-line ' + l.level + '"><span class="log-t">' + esc(l.t) + '</span><span class="log-tag">[' + (tag[l.level] || "LOG") + ']</span><span class="log-msg">' + esc(l.msg) + '</span></div>'
+  ).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function toast(msg, type) {
+  const root = $("#toastRoot"); if (!root) return;
+  const t = type || "info";
+  const el = document.createElement("div");
+  el.className = "toast " + t;
+  el.innerHTML = ic(t === "success" ? "checkCircle" : t === "error" ? "alert" : "info", 15) + "<span>" + esc(msg) + "</span>";
+  root.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 3800);
+}
+
+function elevationMethod() {
+  return (S.data && S.data.elevation && S.data.elevation.method) || "";
+}
+
+function elevationPrompt() {
+  const m = elevationMethod();
+  if (m === "uac") return "确认后会弹出 Windows UAC（用户账户控制）窗口，请点击「是」。";
+  if (m === "osascript") return "确认后会弹出 macOS 管理员授权窗口，请输入管理员密码。";
+  if (m === "pkexec") return "确认后会弹出系统 polkit 授权窗口并验证身份。";
+  if (m === "root") return "当前已具备管理员权限，确认后直接执行。";
+  return "确认后需要管理员授权。";
+}
+
+function authHint(tail) {
+  const m = elevationMethod();
+  if (m === "uac") return "如弹出 Windows UAC 窗口，请点击「是」；" + tail;
+  if (m === "root" || m === "demo") return tail;
+  return "如弹出系统授权窗口，请输入管理员密码；" + tail;
+}
+
+function showBusy(title, sub) {
+  const o = $("#busyOverlay"); if (!o) return;
+  $("#busyTitle").textContent = title;
+  $("#busySub").textContent = sub || "";
+  o.classList.remove("hidden");
+}
+function hideBusy() { const o = $("#busyOverlay"); if (o) o.classList.add("hidden"); }
+
+async function copyText(text, label) {
+  const value = String(text == null ? "" : text);
+  try {
+    await navigator.clipboard.writeText(value);
+    toast("已复制" + (label || "内容"), "success");
+  } catch (err) {
+    const ta = document.createElement("textarea");
+    ta.value = value; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("已复制" + (label || "内容"), "success"); }
+    catch (e2) { toast("复制失败，请手动选择文本", "error"); }
+    ta.remove();
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 命令分析与负载预览（本地即时计算，SHA-256 由服务端确认）
+ * ------------------------------------------------------------------ */
+function analyzeCommand(cmd) {
+  if (typeof cmd !== "string" || cmd.length === 0) return { ok: false, error: "命令不能为空", len: 0 };
+  let bytes = 0;
+  for (const ch of cmd) {
+    const c = ch.codePointAt(0);
+    if (c === 10 || c === 13) return { ok: false, error: "命令不能包含换行符或回车", len: bytes };
+    if (c < 32 || c > 126) return { ok: false, error: "仅支持可打印 ASCII 字符（发现 U+" + c.toString(16).toUpperCase().padStart(4, "0") + "）", len: bytes };
+    bytes += 1;
+  }
+  if (bytes > MAX_CMD) return { ok: false, error: "命令过长：" + bytes + " 字节，最多 " + MAX_CMD + " 字节（超出 " + (bytes - MAX_CMD) + " 字节）", len: bytes };
+  return { ok: true, error: "", len: bytes };
+}
+
+function effectiveCommand() {
+  return S.mode === "marker" ? S.defCmd : S.customCmd;
+}
+
+function demoHash(str) {
+  let h1 = 0x811c9dc5 >>> 0, h2 = 0x9e3779b9 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ ((c + i * 31) & 255), 0x85ebca6b) >>> 0;
+  }
+  let out = "";
+  for (let i = 0; i < 4; i++) {
+    h1 = (Math.imul(h1 ^ (h2 >>> (i * 3)), 0x01000193) + i) >>> 0;
+    h2 = (Math.imul(h2 ^ (h1 >>> (i * 2)), 0xc2b2ae35) ^ (i * 2654435761)) >>> 0;
+    out += h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+  }
+  return out.slice(0, 64);
+}
+
+let previewSeq = 0;
+let previewTimer = null;
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(updatePreview, 200);
+}
+
+function updatePreview() {
+  const cmd = effectiveCommand();
+  const a = analyzeCommand(cmd);
+  const vt = $("#verifyTag");
+  if (vt) vt.textContent = S.mode === "marker" ? "固定标记" : "自定义命令";
+  if (!a.ok) {
+    S.preview = { ok: false, error: a.error, cmd: cmd, layout: null, sha: "" };
+    renderPayload(); renderPreflight(); renderWriteBtn();
+    return;
+  }
+  const layout = {
+    signature_bytes: 24, lf_bytes: 1, variable_bytes: 13,
+    command_bytes: a.len, padding_bytes: 512 - PREFIX_LEN - a.len,
+    total_bytes: 512, command_offset: PREFIX_LEN,
+  };
+  S.preview = { ok: true, error: "", cmd: cmd, layout: layout, sha: S.demo ? demoHash("payload|" + cmd) : "" };
+  const seq = ++previewSeq;
+  renderPayload(); renderPreflight(); renderWriteBtn();
+  if (!S.demo) {
+    api("/api/preview", { command: cmd }).then((res) => {
+      if (seq !== previewSeq || !S.preview || !S.preview.ok) return;
+      if (res && res.ok) { S.preview.sha = res.sha256; renderPayloadSha(); }
+    });
+  }
+}
+
+function renderPayloadSha() {
+  const pv = S.preview; if (!pv || !pv.ok) return;
+  const shaEl = $("#payloadSha");
+  if (shaEl) { shaEl.textContent = pv.sha ? midSha(pv.sha) : "计算中…"; shaEl.title = pv.sha || ""; }
+  const btn = $("#payloadCopyBtn"); if (btn && pv.sha) btn.dataset.copy = pv.sha;
+}
+
+function hexdumpHtml(cmd, cmdLen) {
+  const bytes = new Uint8Array(512);
+  const enc = new TextEncoder();
+  bytes.set(enc.encode(PREFIX), 0);
+  bytes.set(enc.encode(cmd), PREFIX_LEN);
+  const show = Math.min(512, Math.ceil((PREFIX_LEN + cmdLen + 1) / 16) * 16 + 16);
+  let out = "";
+  for (let off = 0; off < show; off += 16) {
+    let cells = "", asc = "";
+    for (let i = 0; i < 16; i++) {
+      const idx = off + i;
+      if (idx >= 512) break;
+      const b = bytes[idx];
+      let cls = "b-zero";
+      if (idx < 24) cls = "b-sig";
+      else if (idx === 24) cls = "b-lf";
+      else if (idx < PREFIX_LEN) cls = "b-var";
+      else if (idx < PREFIX_LEN + cmdLen) cls = "b-cmd";
+      const gap = i === 8 ? " g8" : "";
+      cells += '<span class="hex-byte ' + cls + gap + '">' + b.toString(16).padStart(2, "0") + "</span>";
+      const printable = b >= 32 && b <= 126;
+      asc += '<span class="asc ' + cls + '">' + (printable ? esc(String.fromCharCode(b)) : "·") + "</span>";
+    }
+    out += '<div class="hex-row"><span class="hex-off">' + off.toString(16).padStart(4, "0") + '</span><span class="hex-bytes">' + cells + '</span><span class="hex-ascii">' + asc + "</span></div>";
+  }
+  if (show < 512) {
+    out += '<div class="hex-more">… 其余 ' + (512 - show) + " 字节为 0x00 零填充（整扇区共 512 字节）</div>";
+  }
+  return out;
+}
+
+function renderPayload() {
+  const el = $("#payloadBox"); if (!el) return;
+  const pv = S.preview;
+  if (!pv || !pv.ok) {
+    el.innerHTML = '<div class="payload-head"><div class="ph-left"><span class="ph-title">负载扇区预览</span><span class="mini-pill">512 字节</span><span class="mini-pill">整盘 N-2</span></div></div>'
+      + '<div class="payload-err">' + ic("alert", 15) + "<span>" + esc((pv && pv.error) || "等待有效命令…") + "</span></div>";
+    return;
+  }
+  const L = pv.layout;
+  const sha = pv.sha || "";
+  el.innerHTML =
+    '<div class="payload-head">' +
+      '<div class="ph-left"><span class="ph-title">负载扇区预览</span><span class="mini-pill">512 字节</span><span class="mini-pill">Intel ISM</span></div>' +
+      '<div class="ph-right"><span class="sha-label">SHA-256</span><code class="sha" id="payloadSha" title="' + esc(sha) + '">' + esc(sha ? midSha(sha) : "计算中…") + "</code>" +
+        '<button type="button" class="copy-btn" id="payloadCopyBtn" data-action="copy" data-label="负载 SHA-256" data-copy="' + esc(sha) + '" title="复制 SHA-256">' + ic("copy", 13) + "</button></div>" +
+    "</div>" +
+    '<div class="pl-stats">' +
+      '<span class="pl-stat" title="Intel Raid ISM Cfg Sig. （末尾带一个空格）"><span>签名</span><b>' + L.signature_bytes + ' B</b></span>' +
+      '<span class="pl-stat"><span>换行</span><b>' + L.lf_bytes + ' B</b></span>' +
+      '<span class="pl-stat"><span>变量</span><b>E:REMOVE_CMD=</b></span>' +
+      '<span class="pl-stat cmd"><span>命令</span><b>' + L.command_bytes + ' B</b></span>' +
+      '<span class="pl-stat"><span>零填充</span><b>' + L.padding_bytes + ' B</b></span>' +
+      '<span class="pl-stat total"><span>合计</span><b>512 B</b></span>' +
+    "</div>" +
+    '<div class="hex-wrap"><div class="hex-rows">' + hexdumpHtml(pv.cmd, L.command_bytes) + "</div></div>";
+}
+
+/* ------------------------------------------------------------------ *
+ * 设备
+ * ------------------------------------------------------------------ */
+async function refreshDevices(manual) {
+  if (S.demo) {
+    if (manual) {
+      await sleep(420);
+      addLog("sys", "已刷新设备列表（演示模式）");
+      renderDevices(); renderPreflight(); renderWriteBtn();
+      toast("设备列表已刷新", "info");
+    }
+    return;
+  }
+  const res = await api("/api/devices");
+  if (!res || !res.ok) {
+    if (manual) toast((res && res.error) || "刷新失败", "error");
+    return;
+  }
+  S.devices = res.devices || [];
+  if (S.data) S.data.devices_error = res.devices_error || null;
+  if (!S.devices.some((d) => d.id === S.selectedId)) {
+    const first = S.devices.find((d) => d.eligible) || S.devices[0];
+    S.selectedId = first ? first.id : null;
+  }
+  renderDevices(); renderPreflight(); renderWriteBtn(); renderWriteResult();
+  if (manual) {
+    addLog("sys", "已刷新设备列表：发现 " + S.devices.length + " 个外置 USB 设备");
+    toast(S.devices.length ? "设备列表已刷新，共 " + S.devices.length + " 个外置设备" : "未检测到外置 USB 设备", "info");
+  }
+}
+
+async function refreshBackups() {
+  if (S.demo) return;
+  const res = await api("/api/backups");
+  if (res && res.ok) S.backups = res.backups || [];
+}
+
+function getSelected() {
+  return S.devices.find((d) => d.id === S.selectedId) || null;
+}
+
+function findActiveFor(dev) {
+  if (!dev) return null;
+  return S.backups.find((b) => b.status === "written" && b.device && b.device.total_sectors === dev.total_sectors
+    && b.sector === dev.target_sector && (b.device.name || "") === (dev.name || "")) || null;
+}
+
+function devCardHtml(d) {
+  const sel = d.id === S.selectedId;
+  const chips = d.checks.map((c) =>
+    '<span class="chip ' + (c.ok ? "ok" : "bad") + '" title="' + esc(c.label + "：" + c.detail) + '">' + (c.ok ? ic("check", 11) : ic("x", 11))
+    + "<span>" + esc(CHECK_SHORT[c.key] || c.label) + "</span></span>"
+  ).join("");
+  let detail = "";
+  if (sel && d.eligible) {
+    detail = '<div class="dev-stats">' +
+      "<div><span>整盘扇区数 N</span><b>" + fmt(d.total_sectors) + "</b></div>" +
+      '<div><span>目标扇区 N-2</span><b class="red">' + fmt(d.target_sector) + "</b></div>" +
+      "<div><span>字节偏移</span><b>" + fmt(d.target_offset) + "</b></div>" +
+      "<div><span>末尾未分配</span><b>" + esc(d.free_tail_human) + "</b></div>" +
+      "</div>";
+  } else if (sel && !d.eligible) {
+    detail = '<div class="dev-reasons">' + ic("alert", 14) + "<div><b>不满足写入条件</b><ul>"
+      + d.reasons.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul></div></div>";
+  }
+  const mountedTxt = d.mounted ? '<i>·</i><span class="mounted">已挂载' + (d.mount_points && d.mount_points.length ? " " + esc(d.mount_points[0]) : "") + "</span>" : "";
+  return '<div class="dev ' + (sel ? "sel " : "") + (d.eligible ? "" : "ineligible") + '" data-action="select-device" data-id="' + esc(d.id) + '" role="button" tabindex="0" aria-pressed="' + sel + '">' +
+    '<div class="dev-icon">' + ic("usb", 22) + "</div>" +
+    '<div class="dev-main">' +
+      '<div class="dev-name"><span>' + esc(d.name) + '</span><span class="dev-node">' + esc(d.node) + "</span></div>" +
+      '<div class="dev-sub">' + esc(d.size_human) + "<i>·</i>" + esc(d.scheme) + "<i>·</i>" + esc(d.bus) + mountedTxt + "</div>" +
+      detail +
+    "</div>" +
+    '<div class="dev-side"><span class="radio ' + (sel ? "on" : "") + '"><span></span></span><div class="chips">' + chips + "</div></div>" +
+  "</div>";
+}
+
+function renderDevices() {
+  const el = $("#deviceList"); if (!el) return;
+  const err = S.data && S.data.devices_error;
+  if (err && !S.devices.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ic">' + ic("alert", 28) + '</div><div class="empty-title">无法枚举 USB 设备</div><div class="empty-desc">' + esc(err) + '</div><button type="button" class="btn ghost sm" data-action="refresh">' + ic("refresh", 14) + " 重试</button></div>";
+    return;
+  }
+  if (!S.devices.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ic">' + ic("usb", 28) + '</div><div class="empty-title">未检测到外置 USB 设备</div><div class="empty-desc">插入用于测试的 U 盘后点击「刷新设备」。设备需要满足：512 字节逻辑扇区、MBR 分区表、磁盘末尾有未分配空间。</div><button type="button" class="btn ghost sm" data-action="refresh">' + ic("refresh", 14) + " 重新扫描</button></div>";
+    return;
+  }
+  let html = "";
+  if (!S.devices.some((d) => d.eligible)) {
+    html += '<div class="list-note">' + ic("alert", 14) + "<span>已发现 " + S.devices.length + " 个外置设备，但均未通过仓库预检，详见各卡片的红色标记。</span></div>";
+  }
+  html += '<div class="dev-list">' + S.devices.map(devCardHtml).join("") + "</div>";
+  el.innerHTML = html;
+}
+
+function selectDevice(id) {
+  if (S.busy) return;
+  if (S.selectedId !== id) S.writeResult = null;
+  S.selectedId = id;
+  renderDevices(); renderPreflight(); renderWriteBtn(); renderWriteResult();
+}
+
+/* ------------------------------------------------------------------ *
+ * 命令区域
+ * ------------------------------------------------------------------ */
+function updateCounter() {
+  const el = $("#cmdCounter"), errEl = $("#cmdError");
+  const cmd = S.customCmd || "";
+  const a = analyzeCommand(cmd);
+  if (el) {
+    el.textContent = (a.len || 0) + " / " + MAX_CMD + " 字节";
+    el.classList.toggle("bad", !!cmd && !a.ok);
+  }
+  if (errEl) errEl.innerHTML = cmd && !a.ok ? ic("alert", 13) + "<span>" + esc(a.error) + "</span>" : "";
+}
+
+function renderCommandArea() {
+  const el = $("#commandArea"); if (!el) return;
+  if (S.mode === "marker") {
+    el.innerHTML =
+      '<div class="cmd-line">仓库原样的固定标记命令（写入 <code>E:REMOVE_CMD</code> 属性值）</div>' +
+      '<div class="codeblock"><span class="k-var">E:REMOVE_CMD=</span><span class="k-cmd">' + esc(S.defCmd) + "</span></div>" +
+      '<div class="hint">拔盘触发 <code>remove</code> 事件后，旧版 udev 规则以 <b>UID 0</b> 执行该命令：在车机上创建 <code>/run/usb-cmd-marker</code>（内容 <code>usb-cmd-ok</code>）。它用于验证固件路径可执行命令，不直接提供交互式 root shell；受影响的固件版本需以实车规则核对为准。</div>';
+  } else {
+    el.innerHTML =
+      '<textarea id="cmdInput" class="cmd-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder=\'例：/bin/sh -c "id >/run/usb-root-id"\'>' + esc(S.customCmd) + "</textarea>" +
+      '<div class="cmd-meta"><div class="hint-inline">属性值由 udev <code>RUN+=</code> 执行，不做 shell 解析；重定向、管道等语法请用 <code>/bin/sh -c "..."</code> 包裹。仅支持可打印 ASCII，不能换行。</div><span class="counter" id="cmdCounter"></span></div>' +
+      '<div class="cmd-error" id="cmdError"></div>' +
+      '<div class="cmd-actions">' +
+        '<button type="button" class="btn ghost xs" data-action="reset-cmd">填入默认标记命令</button>' +
+        '<button type="button" class="btn ghost xs" data-action="fill-example" data-cmd=\'/bin/sh -c "id >/run/usb-root-id"\'>示例：写入 id 证明文件</button>' +
+      "</div>";
+    updateCounter();
+    const a = analyzeCommand(S.customCmd);
+    const ta = $("#cmdInput");
+    if (ta) ta.classList.toggle("err", !!S.customCmd && !a.ok);
+  }
+}
+
+function setMode(mode) {
+  if (mode !== "marker" && mode !== "custom") return;
+  if (S.mode === mode) return;
+  S.mode = mode;
+  $$("#modeSeg button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  renderCommandArea();
+  updatePreview();
+}
+
+/* ------------------------------------------------------------------ *
+ * 预检 / 写入按钮
+ * ------------------------------------------------------------------ */
+function pfRow(status, label, valueHtml) {
+  const iconName = status === "ok" ? "check" : status === "bad" ? "x" : status === "warn" ? "alert" : "dot";
+  return '<div class="pf-row ' + status + '"><div class="pf-label"><span class="pf-ic">' + ic(iconName, 13) + "</span>" + esc(label) + '</div><div class="pf-val">' + valueHtml + "</div></div>";
+}
+
+function renderPreflight() {
+  const el = $("#preflight"); if (!el || !S.data) return;
+  const dev = getSelected();
+  const pv = S.preview;
+  const rows = [];
+
+  rows.push(pfRow(dev ? (dev.eligible ? "ok" : "bad") : "muted", "目标设备",
+    dev ? "<b>" + esc(dev.name) + "</b> <code>" + esc(dev.node) + '</code> <span class="muted">· ' + esc(dev.size_human) + "</span>"
+        : '<span class="muted">尚未选择 U 盘</span>'));
+
+  if (dev && dev.eligible) {
+    rows.push(pfRow("ok", "写入位置", "<code>整盘扇区 N-2 = " + fmt(dev.target_sector) + '</code><span class="sep">·</span><span class="muted">偏移 <code>' + fmt(dev.target_offset) + "</code> B</span>"));
+  } else if (dev && !dev.eligible) {
+    rows.push(pfRow("bad", "写入位置", '<span class="bad-text">未通过预检：' + esc(dev.reasons.join("；")) + "</span>"));
+  } else {
+    rows.push(pfRow("muted", "写入位置", '<span class="muted">选择 U 盘后自动计算 N-2 扇区</span>'));
+  }
+
+  if (pv && pv.ok) {
+    rows.push(pfRow("ok", "负载摘要", "<code>" + pv.layout.total_bytes + ' B</code><span class="sep">·</span><span class="muted">命令 ' + pv.layout.command_bytes + " B + 零填充 " + pv.layout.padding_bytes + " B</span>"));
+  } else {
+    rows.push(pfRow("bad", "负载摘要", '<span class="bad-text">' + esc((pv && pv.error) || "无效命令") + "</span>"));
+  }
+
+  rows.push(pfRow("ok", "原始扇区备份",
+    dev && dev.eligible ? '<span class="muted">写入前自动备份到</span> <code>backups/&lt;操作ID&gt;/original_sector.bin</code>'
+                        : '<span class="muted">写入前自动备份原始 N-2 扇区</span>'));
+
+  const elev = S.data.elevation || {};
+  rows.push(pfRow(elev.can_write ? "ok" : "bad", "执行权限", '<span class="' + (elev.can_write ? "" : "bad-text") + '">' + esc(elev.label || "未知") + "</span>"));
+
+  if (dev && dev.mounted && dev.eligible) {
+    rows.push(pfRow("warn", "卷挂载", '<span class="warn-text">已挂载 ' + esc((dev.mount_points || []).join("、") || "卷") + '，建议先卸载</span> <button type="button" class="btn ghost xs" data-action="unmount" data-id="' + esc(dev.id) + '">' + ic("rotate", 12) + " 卸载卷</button>"));
+  } else if (dev) {
+    rows.push(pfRow("ok", "卷挂载", '<span class="muted">未挂载</span>'));
+  }
+
+  el.innerHTML = '<div class="pf-box">' + rows.join("") + "</div>";
+}
+
+function writeBlockReason() {
+  if (S.busy) return "正在处理中…";
+  if (!S.data) return "正在加载…";
+  const dev = getSelected();
+  if (!S.devices.length) return "请先插入并选择 U 盘";
+  if (!dev) return "请先选择 U 盘";
+  if (!dev.eligible) return "所选 U 盘未通过预检";
+  if (!S.preview || !S.preview.ok) return "命令无效：" + ((S.preview && S.preview.error) || "请检查命令");
+  if (!S.data.elevation || !S.data.elevation.can_write) return "当前环境无法提权，请用 sudo 重新启动";
+  if (findActiveFor(dev)) return "该 U 盘已写入，请先恢复原扇区";
+  if (!S.consent) return "请勾选确认项";
+  return null;
+}
+
+function renderWriteBtn() {
+  const btn = $("#writeBtn"), hint = $("#writeHint");
+  if (!btn || !S.data) return;
+  const reason = writeBlockReason();
+  btn.disabled = !!reason;
+  if (S.busy) {
+    btn.innerHTML = '<span class="btn-spinner"></span><span>正在处理…</span>';
+  } else if (reason === "该 U 盘已写入，请先恢复原扇区") {
+    btn.innerHTML = ic("rotate", 18) + "<span>该 U 盘已写入，请先恢复原扇区</span>";
+  } else {
+    btn.innerHTML = ic("lock", 18) + "<span>备份并一键写入 U 盘</span>";
+  }
+  if (hint) {
+    if (!reason) {
+      hint.className = "write-hint ok";
+      hint.innerHTML = ic("shield", 13) + "<span>已就绪：写入前自动备份原扇区，写入后逐字节回读校验</span>";
+    } else {
+      hint.className = "write-hint";
+      hint.innerHTML = ic("info", 13) + "<span>" + esc(reason) + "</span>";
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 写入结果 / 备份列表 / 验证卡片
+ * ------------------------------------------------------------------ */
+function renderWriteResult() {
+  const el = $("#writeResult"); if (!el) return;
+  const r = S.writeResult;
+  if (!r) { el.innerHTML = ""; return; }
+  if (r.ok) {
+    const m = r.meta || {};
+    const same = m.readback_sha256 && m.readback_sha256 === m.payload_sha256;
+    const bkPath = m.backup_file || m.original_file || ("backups/" + m.id + "/original_sector.bin");
+    el.innerHTML =
+      '<div class="result ok">' +
+        '<div class="res-head"><span class="res-ic">' + ic("checkCircle", 17) + '</span><div class="res-title">写入完成并已逐字节回读校验</div><span class="tag green">N-2 扇区已写入</span></div>' +
+        '<div class="res-grid">' +
+          '<div class="res-item"><span>目标扇区</span><code>' + fmt(m.sector) + " <i>(N-2)</i></code></div>" +
+          '<div class="res-item"><span>字节偏移</span><code>' + fmt(m.offset) + " B</code></div>" +
+          '<div class="res-item wide"><span>原始扇区 SHA-256 <em>' + ic("lock", 11) + " 已备份</em></span><code>" + esc(m.original_sha256 || "—") + "</code></div>" +
+          '<div class="res-item wide"><span>负载 SHA-256</span><code>' + esc(m.payload_sha256 || "—") + "</code></div>" +
+          '<div class="res-item wide"><span>回读 SHA-256 <em class="' + (same ? "good" : "") + '">' + (same ? ic("check", 11) + " 与负载一致" : "与负载不一致") + "</em></span><code>" + esc(m.readback_sha256 || "—") + "</code></div>" +
+          '<div class="res-item wide"><span>原始扇区备份</span><code class="path">' + esc(bkPath) + "</code></div>" +
+        "</div>" +
+        '<div class="res-next">' + ic("info", 14) + "<span>下一步：车辆<b>驻车</b> → 插入 U 盘等待 add 事件 → 拔出触发 remove 事件 → 在同一次启动中用 Service Shell 验证（见右侧步骤）。</span></div>" +
+        '<div class="res-actions">' +
+          '<button type="button" class="btn danger-outline sm" data-action="restore-quick" data-id="' + esc(m.id) + '">' + ic("rotate", 14) + " 立即恢复原扇区</button>" +
+          '<button type="button" class="btn ghost sm" data-action="copy" data-label="备份路径" data-copy="' + esc(bkPath) + '">' + ic("copy", 14) + " 复制备份路径</button>" +
+        "</div>" +
+      "</div>";
+  } else {
+    el.innerHTML =
+      '<div class="result err">' +
+        '<div class="res-head"><span class="res-ic">' + ic("x", 17) + '</span><div class="res-title">' + (r.canceled ? "已取消管理员授权" : "写入未完成") + '</div><span class="tag red">' + (r.canceled ? "未写入" : "失败") + "</span></div>" +
+        '<div class="res-err-msg">' + esc(r.error || "未知错误") + "</div>" +
+        '<div class="res-next">' + ic("info", 14) + "<span>" + (r.canceled ? (elevationMethod() === "uac" ? "你取消了 Windows UAC 授权窗口，U 盘没有被修改。可再次点击写入按钮重试。" : "你取消了系统授权弹窗，U 盘没有被修改。可再次点击写入按钮重试。") : "请检查 U 盘是否被系统占用、是否仍满足预检条件；日志与 backups 目录中保留了本次操作的诊断文件。") + "</span></div>" +
+      "</div>";
+  }
+}
+
+function renderBackups() {
+  const el = $("#backupList"); if (!el) return;
+  const cnt = $("#backupCount"); if (cnt) cnt.textContent = String(S.backups.length);
+  if (!S.backups.length) {
+    el.innerHTML = '<div class="empty-mini">' + ic("shield", 18) + "<span>暂无备份记录。首次写入前会自动备份原始 N-2 扇区，之后可随时一键恢复。</span></div>";
+    return;
+  }
+  el.innerHTML = S.backups.map((b) => {
+    const restored = b.status === "restored";
+    const canRestore = !restored && b.original_file_exists !== false;
+    return '<div class="bk ' + (restored ? "bk-restored" : "") + '">' +
+      '<div class="bk-top"><div class="bk-name">' + ic("usb", 14) + "<span>" + esc((b.device && b.device.name) || "未知设备") + '</span></div><span class="tag ' + (restored ? "amber" : "green") + '">' + (restored ? "已恢复" : "已写入") + "</span></div>" +
+      '<div class="bk-meta">扇区 <code>' + fmt(b.sector) + "</code> (N-2) · " + esc((b.device && b.device.size_human) || "") + " · " + esc(formatTime(b.created_at)) + "</div>" +
+      '<div class="bk-hash"><span>原始</span><code title="' + esc(b.original_sha256 || "") + '">' + esc(shortHash(b.original_sha256)) + "</code></div>" +
+      '<div class="bk-foot"><span class="bk-time">' + esc(b.id) + '</span><button type="button" class="btn ' + (canRestore ? "danger-outline" : "ghost") + ' sm" data-action="restore" data-id="' + esc(b.id) + '" ' + (canRestore ? "" : "disabled") + ">" + ic("rotate", 13) + " " + (restored ? "已恢复" : "恢复原扇区") + "</button></div>" +
+    "</div>";
+  }).join("");
+}
+
+function renderVerifyCard() {
+  const el = $("#verifyBox"); if (!el) return;
+  el.innerHTML =
+    '<ol class="vsteps">' +
+      "<li>" +
+        '<div class="vt">记录车辆完整软件版本与本次启动，核对同版固件规则含钩子，并确认 <code>/run/usb-cmd-marker</code> 不存在。</div>' +
+        '<div class="vcode"><code>' + esc(CMD_GREP) + '</code><button type="button" class="copy-btn" data-action="copy" data-label="命令" data-copy="' + esc(CMD_GREP) + '" title="复制">' + ic("copy", 13) + "</button></div>" +
+      "</li>" +
+      '<li><div class="vt">车辆<b>驻车</b>后插入 U 盘，等待几秒（add 事件），再拔出 U 盘触发 remove 事件。</div></li>' +
+      "<li>" +
+        '<div class="vt">同一次启动中，在 Service Shell 检查标记文件：</div>' +
+        '<div class="vcode"><code>' + esc(CMD_CHECK) + '</code><button type="button" class="copy-btn" data-action="copy" data-label="命令" data-copy="' + esc(CMD_CHECK) + '" title="复制">' + ic("copy", 13) + "</button></div>" +
+        '<div class="vjudge">' + ic("checkCircle", 14) + "<span>判据：内容为 <code>usb-cmd-ok</code>，属主为 <b>UID 0</b>。仅出现 U 盘图标、报错或弹窗不算执行证据。</span></div>" +
+      "</li>" +
+      '<li><div class="vt">验证完成后回到本页，在「备份与恢复」中点击<b>恢复原扇区</b>，核对原始 SHA-256。</div></li>' +
+    "</ol>" +
+    '<div class="vfoot">以上为固定标记命令的验证方法。自定义命令请按命令自身语义检查结果（例如检查写入 /run 下证明文件的属主是否为 UID 0）。</div>';
+}
+
+function renderTopStatus() {
+  const el = $("#topStatus"); const st = S.data; if (!el || !st) return;
+  let html = "";
+  if (S.demo) html += '<span class="pill amber">' + ic("info", 13) + " " + (IS_FILE ? "静态演示 · 未连接后端" : "演示模式 · 模拟数据") + "</span>";
+  html += '<span class="pill">' + ic("terminal", 13) + " " + esc(st.platform_label) + "</span>";
+  html += '<span class="pill">' + ic("shield", 13) + " " + esc(st.elevation.label) + "</span>";
+  html += '<span class="pill red">已修复 ' + esc(st.fixed_in) + "</span>";
+  html += '<a class="pill link" href="' + esc(st.app.repo) + '" target="_blank" rel="noreferrer">Tesla-CMD 原理 ' + ic("arrow", 12) + "</a>";
+  el.innerHTML = html;
+  const fixVer = $("#fixVer"); if (fixVer) fixVer.textContent = st.fixed_in;
+  const fixPill = $("#fixPill"); if (fixPill) fixPill.textContent = "已修复于 " + st.fixed_in;
+  const tipsUnix = $("#tipsUnix"), tipsWin = $("#tipsWin");
+  if (tipsUnix && tipsWin) {
+    const isWin = st.platform === "windows";
+    tipsUnix.classList.toggle("hidden", isWin);
+    tipsWin.classList.toggle("hidden", !isWin);
+  }
+}
+
+function renderAll() {
+  renderTopStatus();
+  renderDevices();
+  renderCommandArea();
+  renderPayload();
+  renderPreflight();
+  renderWriteBtn();
+  renderWriteResult();
+  renderBackups();
+  renderLogs();
+  renderVerifyCard();
+}
+
+/* ------------------------------------------------------------------ *
+ * 弹窗
+ * ------------------------------------------------------------------ */
+function restoreCandidates(bk) {
+  return S.devices.filter((d) => d.eligible && (S.demo || (d.total_sectors === bk.device.total_sectors && d.target_sector === bk.sector)));
+}
+
+function openWriteModal() {
+  if (writeBlockReason()) return;
+  S.modal = { type: "write" };
+  renderModal();
+}
+
+function openRestoreModal(backupId) {
+  const bk = S.backups.find((b) => b.id === backupId);
+  if (!bk) { toast("未找到对应的备份记录", "error"); return; }
+  if (bk.status !== "written") { toast("该备份已恢复，无需重复操作", "info"); return; }
+  const cands = restoreCandidates(bk);
+  S.modal = { type: "restore", backupId: backupId, deviceId: cands.length ? cands[0].id : null };
+  renderModal();
+}
+
+function closeModal() { S.modal = null; renderModal(); }
+
+function renderModal() {
+  const root = $("#modalRoot"); if (!root) return;
+  if (!S.modal) { root.innerHTML = ""; document.body.classList.remove("modal-open"); return; }
+  document.body.classList.add("modal-open");
+
+  if (S.modal.type === "write") {
+    const dev = getSelected();
+    const pv = S.preview;
+    if (!dev || !pv || !pv.ok) { closeModal(); return; }
+    root.innerHTML =
+      '<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">' +
+        '<div class="modal-head"><div class="modal-ic red">' + ic("alert", 20) + '</div><div><h3>确认写入这块 U 盘？</h3><p>写入会替换整盘 N-2 扇区的原始内容，写入前会自动备份原始扇区。</p></div></div>' +
+        '<div class="msum">' +
+          '<div><span>目标设备</span><b>' + esc(dev.name) + " <code>" + esc(dev.node) + "</code></b></div>" +
+          '<div><span>目标扇区</span><b class="red-text">N-2 = ' + fmt(dev.target_sector) + "</b></div>" +
+          "<div><span>字节偏移</span><b>" + fmt(dev.target_offset) + " B</b></div>" +
+          "<div><span>写入负载</span><b>512 字节 · 命令 " + pv.layout.command_bytes + " B</b></div>" +
+          '<div><span>命令</span><code class="msum-cmd">' + esc(effectiveCommand()) + "</code></div>" +
+        "</div>" +
+        '<div class="mwarn">' + ic("alert", 14) + "<span>请再次确认设备名称与容量无误；写入与回读期间不要拔出 U 盘。" + esc(elevationPrompt()) + "</span></div>" +
+        '<div class="modal-foot"><button type="button" class="btn ghost" data-action="modal-close">取消</button><button type="button" class="btn primary" data-action="write-confirm">' + ic("lock", 15) + " 确认写入</button></div>" +
+      "</div></div>";
+    return;
+  }
+
+  if (S.modal.type === "restore") {
+    const bk = S.backups.find((b) => b.id === S.modal.backupId);
+    if (!bk) { closeModal(); return; }
+    const cands = restoreCandidates(bk);
+    const listHtml = cands.length
+      ? cands.map((d) =>
+          '<label class="cand ' + (d.id === S.modal.deviceId ? "sel" : "") + '" data-action="pick-restore-device" data-id="' + esc(d.id) + '">' +
+            '<span class="radio ' + (d.id === S.modal.deviceId ? "on" : "") + '"><span></span></span>' +
+            '<div class="cand-main"><b>' + esc(d.name) + '</b><span>' + esc(d.node) + " · " + esc(d.size_human) + " · N=" + fmt(d.total_sectors) + "</span></div>" +
+          "</label>"
+        ).join("")
+      : '<div class="empty-mini">' + ic("usb", 20) + "<span>未找到与备份记录匹配的可用 U 盘。请插入原 U 盘并刷新设备列表。</span></div>";
+    root.innerHTML =
+      '<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">' +
+        '<div class="modal-head"><div class="modal-ic amber">' + ic("rotate", 20) + '</div><div><h3>恢复原始 N-2 扇区？</h3><p>把备份的 512 字节写回目标扇区，并核对原始 SHA-256。</p></div></div>' +
+        '<div class="msum">' +
+          "<div><span>备份记录</span><b>" + esc((bk.device && bk.device.name) || "未知设备") + ' <span class="muted">· ' + esc(formatTime(bk.created_at)) + "</span></b></div>" +
+          "<div><span>原始扇区 SHA-256</span><code>" + esc(bk.original_sha256 || "—") + "</code></div>" +
+        "</div>" +
+        '<div class="mfield-label">选择要恢复的目标 U 盘（整盘扇区数 N 必须与备份时一致）</div>' +
+        '<div class="cand-list">' + listHtml + "</div>" +
+        '<div class="mwarn amber">' + ic("alert", 14) + "<span>只会写回整盘 N-2 扇区，不会触碰任何分区数据。</span></div>" +
+        '<div class="modal-foot"><button type="button" class="btn ghost" data-action="modal-close">取消</button><button type="button" class="btn primary" data-action="restore-confirm"' + (!S.modal.deviceId || !cands.length ? " disabled" : "") + ">" + ic("rotate", 15) + " 确认恢复</button></div>" +
+      "</div></div>";
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 写入 / 恢复 / 卸载
+ * ------------------------------------------------------------------ */
+function demoWrite(payload) {
+  return new Promise((resolve) => {
+    const dev = getSelected();
+    setTimeout(() => {
+      const paySha = demoHash("payload|" + payload.command);
+      const origSha = demoHash("sector|" + dev.total_sectors + "|" + dev.target_sector);
+      const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, "");
+      const id = "20261224-" + stamp + "_" + dev.id + "_" + demoHash(payload.command + Date.now()).slice(0, 4);
+      const nowIso = new Date().toISOString().slice(0, 19);
+      resolve({
+        ok: true,
+        meta: {
+          id: id, status: "written", created_at: nowIso, finished_at: nowIso, mode: payload.mode, command: payload.command,
+          device: { id: dev.id, node: dev.raw_node, name: dev.name, size_human: dev.size_human, total_sectors: dev.total_sectors },
+          sector: dev.target_sector, offset: dev.target_offset,
+          payload_sha256: paySha, original_sha256: origSha, readback_sha256: paySha, readback_ok: true,
+          backup_file: "backups/" + id + "/original_sector.bin", original_file: "backups/" + id + "/original_sector.bin", original_file_exists: true,
+          restored_at: null, restore_sha256: null,
+        },
+      });
+    }, 950);
+  });
+}
+
+function demoRestore(bk, dev) {
+  return new Promise((resolve) => setTimeout(() => {
+    resolve({
+      ok: true,
+      meta: Object.assign({}, bk, {
+        status: "restored",
+        restored_at: new Date().toISOString().slice(0, 19),
+        restore_sha256: bk.original_sha256,
+        restore_device: { id: dev.id, name: dev.name, node: dev.raw_node },
+      }),
+    });
+  }, 800));
+}
+
+async function doWrite() {
+  const dev = getSelected();
+  if (!dev || !dev.eligible || !S.preview || !S.preview.ok || S.busy) return;
+  closeModal();
+  S.busy = true;
+  renderWriteBtn(); renderPreflight();
+  showBusy("正在请求管理员授权并写入…", authHint("写入完成后会自动重新打开设备逐字节回读校验。"));
+  addLog("act", "开始写入 " + dev.name + "（" + dev.node + "）→ 整盘扇区 " + fmt(dev.target_sector));
+  const payload = { device_id: dev.id, mode: S.mode, command: effectiveCommand() };
+  let res;
+  if (S.demo) res = await demoWrite(payload);
+  else res = await api("/api/write", payload);
+  S.busy = false;
+  hideBusy();
+
+  if (res && res.ok) {
+    S.writeResult = { ok: true, meta: res.meta };
+    S.consent = false;
+    const cb = $("#consent"); if (cb) cb.checked = false;
+    if (S.demo) { S.backups.unshift(res.meta); }
+    else { await refreshBackups(); await refreshDevices(false); }
+    addLog("ok", "写入完成并回读校验通过 · 原始扇区 SHA-256 " + shortHash(res.meta.original_sha256) + " · 备份 " + res.meta.id);
+    toast("写入完成，已逐字节回读校验", "success");
+  } else {
+    S.writeResult = { ok: false, error: (res && res.error) || "写入失败", canceled: !!(res && res.canceled) };
+    addLog("err", "写入失败：" + ((res && res.error) || "未知错误"));
+    toast(res && res.canceled ? "已取消管理员授权，U 盘未被修改" : "写入失败：" + ((res && res.error) || "未知错误"), "error");
+  }
+  renderAll();
+  if (res && res.ok) {
+    requestAnimationFrame(() => {
+      const el = $("#writeResult");
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+}
+
+async function doRestore() {
+  const m = S.modal;
+  if (!m || m.type !== "restore" || !m.deviceId || S.busy) return;
+  const bk = S.backups.find((b) => b.id === m.backupId);
+  const dev = S.devices.find((d) => d.id === m.deviceId);
+  if (!bk || !dev) return;
+  closeModal();
+  S.busy = true;
+  renderAll();
+  showBusy("正在恢复原始 N-2 扇区…", authHint("恢复后会核对原始扇区的 SHA-256。"));
+  addLog("act", "开始恢复 " + dev.name + "（" + dev.node + "）的 N-2 扇区 · 备份 " + bk.id);
+  let res;
+  if (S.demo) {
+    res = await demoRestore(bk, dev);
+    const idx = S.backups.findIndex((b) => b.id === bk.id);
+    if (idx >= 0) S.backups[idx] = res.meta;
+  } else {
+    res = await api("/api/restore", { backup_id: bk.id, device_id: dev.id });
+  }
+  S.busy = false;
+  hideBusy();
+
+  if (res && res.ok) {
+    if (!S.demo) { await refreshBackups(); await refreshDevices(false); }
+    if (S.writeResult && S.writeResult.meta && S.writeResult.meta.id === bk.id) S.writeResult = null;
+    addLog("ok", "原扇区已恢复并通过 SHA-256 校验 · " + shortHash(res.meta.restore_sha256 || bk.original_sha256));
+    toast("原扇区已恢复，SHA-256 校验通过", "success");
+  } else {
+    addLog("err", "恢复失败：" + ((res && res.error) || "未知错误"));
+    toast("恢复失败：" + ((res && res.error) || "未知错误"), "error");
+  }
+  renderAll();
+}
+
+async function doUnmount(btn) {
+  const dev = getSelected();
+  if (!dev || S.busy) return;
+  if (btn) btn.disabled = true;
+  addLog("act", "正在卸载 " + dev.name + " 上的卷…");
+  let res;
+  if (S.demo) {
+    await sleepMs(480);
+    dev.mounted = false; dev.mount_points = [];
+    res = { ok: true, message: "已卸载该磁盘上的所有卷（演示）" };
+  } else {
+    res = await api("/api/unmount", { device_id: dev.id });
+  }
+  if (res && res.ok) {
+    addLog("ok", res.message || "卸载完成");
+    toast(res.message || "卸载完成", "success");
+    if (!S.demo) await refreshDevices(false);
+    else { renderDevices(); renderPreflight(); renderWriteBtn(); }
+  } else {
+    addLog("err", res ? (res.error || "卸载失败") : "卸载失败");
+    toast((res && res.error) || "卸载失败", "error");
+    renderPreflight();
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 演示数据（file:// 静态预览或 ?demo=1）
+ * ------------------------------------------------------------------ */
+function mockState() {
+  const devA = {
+    id: "disk4", node: "/dev/disk4", raw_node: "/dev/rdisk4", name: "SanDisk Ultra USB 3.0", bus: "USB",
+    size_bytes: 32010928128, size_human: "32.0 GB", sector_size: 512, scheme: "MBR", scheme_raw: "FDisk_partition_scheme",
+    total_sectors: 62521344, target_sector: 62521342, target_offset: 62521342 * 512, last_used_sector: 62400000,
+    free_tail_sectors: 121342, free_tail_human: "62.1 MB", mounted: true, mount_points: ["/Volumes/TESLA"], eligible: true,
+    checks: [
+      { key: "external", label: "外置 USB 设备", ok: true, detail: "USB 总线" },
+      { key: "sector", label: "512 字节逻辑扇区", ok: true, detail: "512 B / 扇区" },
+      { key: "mbr", label: "MBR 分区表", ok: true, detail: "MBR (FDisk_partition_scheme)" },
+      { key: "tail", label: "尾部未分配空间", ok: true, detail: "N-2 位于未分配区 · 末尾空闲 62.1 MB" },
+    ],
+    reasons: [],
+  };
+  const gptSize = 2000398934016;
+  const devB = {
+    id: "disk5", node: "/dev/disk5", raw_node: "/dev/rdisk5", name: "WD Elements 25A3", bus: "USB",
+    size_bytes: gptSize, size_human: "2.0 TB", sector_size: 512, scheme: "GPT", scheme_raw: "GUID_partition_scheme",
+    total_sectors: 3906240128, target_sector: 3906240126, target_offset: 3906240126 * 512, last_used_sector: 3906228000,
+    free_tail_sectors: 12128, free_tail_human: "6.2 MB", mounted: false, mount_points: [], eligible: false,
+    checks: [
+      { key: "external", label: "外置 USB 设备", ok: true, detail: "USB 总线" },
+      { key: "sector", label: "512 字节逻辑扇区", ok: true, detail: "512 B / 扇区" },
+      { key: "mbr", label: "MBR 分区表", ok: false, detail: "当前为 GPT（GUID_partition_scheme）" },
+      { key: "tail", label: "尾部未分配空间", ok: true, detail: "N-2 位于未分配区 · 末尾空闲 6.2 MB" },
+    ],
+    reasons: ["MBR 分区表：当前为 GPT（GUID_partition_scheme）"],
+  };
+  const s4k = 15837691904;
+  const total4k = Math.floor(s4k / 4096);
+  const devC = {
+    id: "disk6", node: "/dev/disk6", raw_node: "/dev/rdisk6", name: "Generic MassStorageClass", bus: "USB",
+    size_bytes: s4k, size_human: "15.8 GB", sector_size: 4096, scheme: "MBR", scheme_raw: "FDisk_partition_scheme",
+    total_sectors: total4k, target_sector: total4k - 2, target_offset: (total4k - 2) * 4096, last_used_sector: 0,
+    free_tail_sectors: 0, free_tail_human: "0 B", mounted: false, mount_points: [], eligible: false,
+    checks: [
+      { key: "external", label: "外置 USB 设备", ok: true, detail: "USB 总线" },
+      { key: "sector", label: "512 字节逻辑扇区", ok: false, detail: "当前 4096 B，需要 512 B" },
+      { key: "mbr", label: "MBR 分区表", ok: true, detail: "MBR (FDisk_partition_scheme)" },
+      { key: "tail", label: "尾部未分配空间", ok: false, detail: "需先满足 512 字节扇区条件" },
+    ],
+    reasons: ["512 字节逻辑扇区：当前 4096 B，需要 512 B", "尾部未分配空间：需先满足 512 字节扇区条件"],
+  };
+  const orig = "3b7f1c9a0d4e2f6b8a1c3e5d7f9b0a2c4e6f8a0b2d4f6a8c0e2f4a6b8c0d2e4f";
+  const pay = demoHash("payload|" + DEFAULT_CMD);
+  const bkT = 30595022;
+  const backups = [{
+    id: "20261224-140812_disk7_3fa1", status: "written", created_at: "2026-12-24T14:08:12", finished_at: "2026-12-24T14:08:19",
+    mode: "marker", command: DEFAULT_CMD,
+    device: { id: "disk7", node: "/dev/rdisk7", name: "Kingston DataTraveler 3.0", size_human: "15.7 GB", total_sectors: 30595024 },
+    sector: bkT, offset: bkT * 512, payload_sha256: pay, original_sha256: orig, readback_sha256: pay, readback_ok: true,
+    backup_file: "backups/20261224-140812_disk7_3fa1/original_sector.bin",
+    original_file: "backups/20261224-140812_disk7_3fa1/original_sector.bin", original_file_exists: true,
+    restored_at: null, restore_sha256: null,
+  }];
+  return {
+    ok: true,
+    app: { name: "Tesla USB Root", version: "1.0.0", repo: "https://github.com/Kaiser-DMr/Tesla-CMD" },
+    platform: "darwin", platform_label: "macOS · 演示数据", running_as_root: false,
+    elevation: { can_write: true, method: "demo", label: "演示模式 · 模拟管理员授权" },
+    fixed_in: "2026.38.5.13", tested_in: "2026.26.6.5 / 2026.26.200.11 / 2026.26.300.12",
+    default_command: DEFAULT_CMD, marker: { path: "/run/usb-cmd-marker", content: "usb-cmd-ok" },
+    limits: { max_command_bytes: MAX_CMD, sector_size: 512, prefix_bytes: 38, signature_bytes: 24, signature: SIG, variable: "E:REMOVE_CMD=" },
+    backup_root: "backups", devices: [devA, devB, devC], devices_error: null, backups: backups,
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * 启动
+ * ------------------------------------------------------------------ */
+function showFatal(msg) {
+  document.body.innerHTML = '<div class="bg-glow"></div><div class="fatal"><div class="fatal-card">' +
+    '<div class="fatal-ic">' + ic("alert", 22) + "</div><h2>无法连接本地服务</h2>" +
+    "<p>" + esc(msg || "请确认 app.py 正在运行") + "</p>" +
+    "<p>请在项目目录运行 <code>python3 app.py</code>，或双击启动器（macOS：<code>启动 Tesla USB Root.command</code>；Windows：<code>启动 Tesla USB Root.bat</code>）后刷新本页。</p>" +
+    '<button class="btn primary" onclick="location.reload()">重试</button></div></div>';
+}
+
+function injectStaticIcons() {
+  const set = (id, name, size) => { const el = document.getElementById(id); if (el) el.innerHTML = ic(name, size); };
+  set("brandLogo", "bolt", 20);
+  set("noticeIcon", "shield", 18);
+  set("refreshIc", "refresh", 14);
+  set("tipsChevron", "chevron", 14);
+  set("verifyIcon", "terminal", 15);
+  set("backupIcon", "rotate", 15);
+  set("logIcon", "terminal", 15);
+  $$(".tips .copy-btn").forEach((b) => { if (!b.innerHTML.trim()) b.innerHTML = ic("copy", 13); });
+}
+
+async function handleRefresh() {
+  const btn = $("#refreshBtn");
+  if (btn) { btn.disabled = true; btn.classList.add("loading"); }
+  try { await refreshDevices(true); } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove("loading"); }
+  }
+}
+
+async function loadState() {
+  let st;
+  if (S.demo) st = mockState();
+  else st = await api("/api/state");
+  if (!st || !st.ok) { showFatal(st && st.error); return; }
+  S.data = st;
+  S.defCmd = st.default_command || DEFAULT_CMD;
+  if (S.customCmd === DEFAULT_CMD) S.customCmd = S.defCmd;
+  S.devices = st.devices || [];
+  S.backups = st.backups || [];
+  if (!S.devices.some((d) => d.id === S.selectedId)) {
+    const first = S.devices.find((d) => d.eligible) || S.devices[0];
+    S.selectedId = first ? first.id : null;
+  }
+  if (S.demo) {
+    addLog("warn", IS_FILE ? "静态预览模式：未连接本地后端，界面数据与操作均为模拟" : "演示模式：界面数据与操作均为模拟，不会触碰真实磁盘");
+    addLog("sys", "已加载模拟设备 " + S.devices.length + " 个，演示备份 " + S.backups.length + " 条");
+  } else {
+    addLog("sys", "已加载：发现 " + S.devices.length + " 个外置 USB 设备" + (st.devices_error ? "（" + st.devices_error + "）" : "")
+      + "，" + S.backups.filter((b) => b.status === "written").length + " 条待恢复备份");
+  }
+  updatePreview();
+  renderAll();
+}
+
+function bindEvents() {
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains("modal-backdrop")) { closeModal(); return; }
+    const el = e.target.closest ? e.target.closest("[data-action]") : null;
+    if (!el) return;
+    const action = el.dataset.action;
+    switch (action) {
+      case "refresh": handleRefresh(); break;
+      case "select-device": selectDevice(el.dataset.id); break;
+      case "mode": setMode(el.dataset.mode); break;
+      case "copy": copyText(el.dataset.copy || "", el.dataset.label || "内容"); break;
+      case "write": openWriteModal(); break;
+      case "write-confirm": doWrite(); break;
+      case "restore": case "restore-quick": openRestoreModal(el.dataset.id); break;
+      case "pick-restore-device":
+        if (S.modal && S.modal.type === "restore") { S.modal.deviceId = el.dataset.id; renderModal(); }
+        break;
+      case "restore-confirm": doRestore(); break;
+      case "modal-close": closeModal(); break;
+      case "unmount": doUnmount(el); break;
+      case "clear-log": S.logs = []; renderLogs(); break;
+      case "reset-cmd": S.customCmd = S.defCmd; renderCommandArea(); updatePreview(); break;
+      case "fill-example": S.customCmd = el.dataset.cmd || ""; renderCommandArea(); updatePreview(); break;
+      default: break;
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.id === "consent") {
+      S.consent = !!e.target.checked;
+      renderWriteBtn();
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "cmdInput") {
+      S.customCmd = e.target.value;
+      const a = analyzeCommand(S.customCmd);
+      e.target.classList.toggle("err", !!S.customCmd && !a.ok);
+      updateCounter();
+      schedulePreview();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && S.modal) closeModal();
+  });
+}
+
+async function init() {
+  injectStaticIcons();
+  bindEvents();
+  await loadState();
+}
+
+init();
+</script>
+</body>
+</html>
