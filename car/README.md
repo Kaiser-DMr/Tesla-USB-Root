@@ -23,7 +23,7 @@ install.sh  ──►  可写持久目录（默认 /var/lib/tailscale-kit）
 | --- | --- | --- |
 | `install.sh` | 车机（root） | 自包含安装器：选目录、装二进制、启动 tailscaled、配自启、`tailscale up`；支持 `--from-dir` 离线安装、`--uninstall` |
 | `prepare-command.sh` | 电脑（Mac/Linux） | 生成 ≤474 字节的 stage-1 命令，粘贴到本仓库工具的「自定义命令」里，实现「插拔 U 盘装 Tailscale」 |
-| `offline-bundle.sh` | 电脑（Mac/Linux） | 下载官方静态二进制并校验 SHA-256，打成 `dist/tailscale-kit-offline-<版本>-<架构>.tar.gz` |
+| `offline-bundle.sh` | 电脑（Mac/Linux） | 打离线包：默认下载官方静态二进制并校验 SHA-256，连同 `install.sh`、`prepare-command.sh`、`README.md` 打成 `dist/tailscale-kit-offline-<版本>-<架构>.tar.gz`；`--scripts-only` 只打脚本包（约 20 KB，无需联网） |
 
 ---
 
@@ -91,8 +91,13 @@ TS_DIR=/你的/可写持久目录 sh install.sh --auth-key tskey-auth-xxxx
 ### 方式 C：离线包（车机下载慢 / 没有 `curl`、`wget` 时用）
 
 ```sh
-./car/offline-bundle.sh                     # 默认 amd64、版本 1.106.6；可加 --arch arm64 --version x.y.z
-# 产物：car/dist/tailscale-kit-offline-1.106.6-amd64.tar.gz（约 39 MB，内含 install.sh + 二进制）
+./car/offline-bundle.sh                     # 完整离线包：默认 amd64、版本 1.106.6；可加 --arch arm64 --version x.y.z
+# 产物：car/dist/tailscale-kit-offline-1.106.6-amd64.tar.gz（约 39 MB）
+#       包内：install.sh、prepare-command.sh、README.md、INSTALL.txt、binaries/{tailscale,tailscaled}
+
+./car/offline-bundle.sh --scripts-only      # 仅脚本包（约 20 KB，不联网、不含二进制）
+# 产物：car/dist/tailscale-kit-scripts-1.106.6.tar.gz
+#       包内：install.sh、prepare-command.sh、README.md、INSTALL.txt
 ```
 
 把 tar.gz 拷到 U 盘 / 车机后：
@@ -100,6 +105,12 @@ TS_DIR=/你的/可写持久目录 sh install.sh --auth-key tskey-auth-xxxx
 ```sh
 tar -xzf tailscale-kit-offline-1.106.6-amd64.tar.gz && cd tailscale-kit
 sh install.sh --from-dir ./binaries --auth-key tskey-auth-xxxx --hostname tesla-mcu
+```
+
+包里的 `prepare-command.sh` 可离线生成 stage-1 命令（不需要车机或 Tailscale 账号在线，只要知道 `install.sh` 的 HTTPS 地址即可）：
+
+```sh
+sh prepare-command.sh 'https://raw.githubusercontent.com/Kaiser-DMr/Tesla-USB-Root/main/car/install.sh' 'tskey-auth-xxxx' tesla-mcu | pbcopy
 ```
 
 > 离线包只省去「下载 Tailscale 二进制」；`tailscale up` 仍要求车机能连 `controlplane.tailscale.com`。

@@ -104,6 +104,8 @@ class OfflineBundleTests(unittest.TestCase):
         proc = run(["sh", str(OFFLINE), "--help"])
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("offline-bundle.sh", proc.stdout)
+        self.assertIn("--scripts-only", proc.stdout)
+        self.assertIn("prepare-command.sh", proc.stdout)
 
     def test_rejects_bad_arch_and_version(self):
         proc = run(["sh", str(OFFLINE), "--arch", "sparc"])
@@ -113,13 +115,46 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("版本号格式不对", proc.stderr)
 
-    def test_reuses_verified_cache_without_network(self):
-        """伪造一个校验和正确的缓存包，确认打包流程不需要网络也能产出 tar.gz。"""
+    def _make_car_dir(self, td: str) -> Path:
+        car = Path(td) / "car"
+        car.mkdir()
+        for name in ("install.sh", "prepare-command.sh", "README.md", "offline-bundle.sh"):
+            shutil.copy2(CAR / name, car / name)
+        return car
+
+    def test_scripts_only_bundle_without_network_or_binaries(self):
         with tempfile.TemporaryDirectory() as td:
-            car = Path(td) / "car"
-            car.mkdir()
-            shutil.copy2(INSTALL, car / "install.sh")
-            shutil.copy2(OFFLINE, car / "offline-bundle.sh")
+            car = self._make_car_dir(td)
+            proc = run(["sh", str(car / "offline-bundle.sh"), "--scripts-only", "--version", "9.9.9"])
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("脚本包", proc.stdout)
+            out = car / "dist" / "tailscale-kit-scripts-9.9.9.tar.gz"
+            self.assertTrue(out.exists(), proc.stdout)
+            self.assertLess(out.stat().st_size, 200 * 1024, "仅脚本包应很小")
+            # 不生成二进制缓存目录，说明没有联网下载
+            self.assertFalse((car / "dist" / ".cache").exists())
+            listing = run(["tar", "-tzf", str(out)]).stdout
+            for expected in ("tailscale-kit/install.sh", "tailscale-kit/prepare-command.sh",
+                             "tailscale-kit/README.md", "tailscale-kit/INSTALL.txt"):
+                self.assertIn(expected, listing)
+            self.assertNotIn("binaries", listing)
+            # 解包验证：两个脚本可直接执行语法检查
+            extract = Path(td) / "extract"
+            extract.mkdir()
+            run(["tar", "-xzf", str(out), "-C", str(extract)])
+            for name in ("install.sh", "prepare-command.sh"):
+                path = extract / "tailscale-kit" / name
+                self.assertTrue(path.exists(), name)
+                self.assertEqual(run(["sh", "-n", str(path)]).returncode, 0, name)
+            # 包里的 prepare-command.sh 可直接生成命令
+            gen = run(["sh", str(extract / "tailscale-kit" / "prepare-command.sh"), SAMPLE_URL, SAMPLE_KEY])
+            self.assertEqual(gen.returncode, 0, gen.stderr)
+            self.assertIn("TS_AUTHKEY='" + SAMPLE_KEY + "'", gen.stdout)
+
+    def test_full_bundle_includes_scripts_and_binaries_from_cache(self):
+        """伪造一个校验和正确的缓存包，确认完整离线包同时包含两个脚本与二进制。"""
+        with tempfile.TemporaryDirectory() as td:
+            car = self._make_car_dir(td)
             cache = car / "dist" / ".cache"
             cache.mkdir(parents=True)
             # 构造假的 tailscale_<ver>_<arch>.tgz（结构符合解包预期）并给出正确 sha256
@@ -135,10 +170,17 @@ class OfflineBundleTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             out = car / "dist" / "tailscale-kit-offline-9.9.9-amd64.tar.gz"
             self.assertTrue(out.exists(), proc.stdout)
-            listing = run(["tar", "-tzf", str(out)])
-            for expected in ("tailscale-kit/install.sh", "tailscale-kit/binaries/tailscale",
+            listing = run(["tar", "-tzf", str(out)]).stdout
+            for expected in ("tailscale-kit/install.sh", "tailscale-kit/prepare-command.sh",
+                             "tailscale-kit/README.md", "tailscale-kit/binaries/tailscale",
                              "tailscale-kit/binaries/tailscaled", "tailscale-kit/INSTALL.txt"):
-                self.assertIn(expected, listing.stdout)
+                self.assertIn(expected, listing)
+            extract = Path(td) / "extract"
+            extract.mkdir()
+            run(["tar", "-xzf", str(out), "-C", str(extract)])
+            install_txt = (extract / "tailscale-kit" / "INSTALL.txt").read_text(encoding="utf-8")
+            self.assertIn("prepare-command.sh", install_txt)
+            self.assertIn("--scripts-only", install_txt)
 
 
 class WindowsSupportFileTests(unittest.TestCase):

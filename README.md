@@ -112,8 +112,9 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 ./car/prepare-command.sh 'https://raw.githubusercontent.com/Kaiser-DMr/Tesla-USB-Root/main/car/install.sh' 'tskey-auth-xxxx' tesla-mcu | pbcopy
 # 粘贴到界面「自定义命令」→ 写入 U 盘 → 车机上插拔
 
-# 车机不能联网下载：在电脑上打离线包（含官方静态二进制 + SHA-256 校验）
+# 车机不能联网下载：在电脑上打离线包（含官方静态二进制 + install.sh + prepare-command.sh）
 ./car/offline-bundle.sh          # → car/dist/tailscale-kit-offline-1.106.6-amd64.tar.gz
+./car/offline-bundle.sh --scripts-only   # 仅脚本包（install.sh + prepare-command.sh，约 20 KB，无需联网）
 ```
 
 详细步骤（auth key 与 ACL 配置、自启 / 休眠 / OTA 说明、排障 FAQ）见 **[car/README.md](car/README.md)**。
