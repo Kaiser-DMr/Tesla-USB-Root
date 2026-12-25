@@ -57,6 +57,7 @@ class TriggerAndFixipTests(RootSSHKitTestBase):
         cmd = rsk.trigger_command(["192.168.0.22"])
         self.assertIn("/bin/sh -c 'for H in 192.168.0.22;", cmd)
         self.assertIn("http://$H:8123/fixip.sh", cmd)
+        self.assertIn("?t=" + rsk.fixip_token(), cmd)
         self.assertIn("sh /home/tesla/fixip.sh", cmd)
         self.assertLessEqual(len(cmd.encode("utf-8")), 474)
         ok, err = core.validate_command(cmd)
@@ -190,7 +191,12 @@ class HttpServiceTests(RootSSHKitTestBase):
         self.assertTrue(res["ok"], res)
         self.assertTrue(rsk.http_running())
         port = rsk.http_port()
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/fixip.sh", timeout=5) as resp:
+        # 没有 token 的请求拿不到 fixip.sh（同网段不知道 token）
+        with self.assertRaises(urllib.error.HTTPError) as no_token:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/fixip.sh", timeout=5)
+        self.assertEqual(no_token.exception.code, 404)
+        fixip_url = f"http://127.0.0.1:{port}/fixip.sh?t={rsk.fixip_token()}"
+        with urllib.request.urlopen(fixip_url, timeout=5) as resp:
             body = resp.read().decode("utf-8")
             self.assertEqual(resp.status, 200)
         self.assertIn("192.168.50.2", body)
@@ -203,14 +209,14 @@ class HttpServiceTests(RootSSHKitTestBase):
         # 重复 start 仅刷新文件
         res2 = rsk.http_start(["192.168.50.9"], "aa:bb:cc:dd:ee:ff")
         self.assertTrue(res2["ok"] and res2.get("already"))
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/fixip.sh", timeout=5) as resp:
+        with urllib.request.urlopen(fixip_url, timeout=5) as resp:
             self.assertIn("192.168.50.9", resp.read().decode("utf-8"))
         logs = "\n".join(rsk.recent_logs())
         self.assertIn("GET /fixip.sh", logs)
         self.assertTrue(rsk.http_stop()["ok"])
         self.assertFalse(rsk.http_running())
         with self.assertRaises(Exception):
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/fixip.sh", timeout=2)
+            urllib.request.urlopen(fixip_url, timeout=2)
 
 
 class StatusAndRevTests(RootSSHKitTestBase):

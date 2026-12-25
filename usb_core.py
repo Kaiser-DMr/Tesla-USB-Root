@@ -536,7 +536,7 @@ def load_backups(include_failed: bool = False) -> list[dict]:
             meta = json.loads(meta_file.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if not include_failed and meta.get("status") not in ("written", "restored"):
+        if not include_failed and meta.get("status") not in ("written", "restored", "needs_restore"):
             continue
         meta["id"] = meta.get("id") or meta_file.parent.name
         backup_name = meta.get("backup_file")
@@ -554,7 +554,7 @@ def load_backups(include_failed: bool = False) -> list[dict]:
 def find_active_backup(device: dict):
     """同一块 U 盘（同容量 + 同目标扇区 + 同型号名）是否已有未恢复的写入记录。"""
     for meta in load_backups():
-        if meta.get("status") != "written":
+        if meta.get("status") not in ("written", "needs_restore"):
             continue
         dev = meta.get("device") or {}
         if (dev.get("total_sectors") == device.get("total_sectors")

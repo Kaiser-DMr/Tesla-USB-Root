@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tesla-api-token" content="__TESLA_API_TOKEN__">
 <title>Tesla USB Root · 一键 U 盘 Root 工具</title>
 <style>
 :root{
@@ -1214,11 +1215,18 @@ function formatTime(iso) {
 }
 function sleepMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+const API_TOKEN = (() => {
+  const meta = document.querySelector('meta[name="tesla-api-token"]');
+  return meta && meta.content && meta.content !== "__TESLA_API_TOKEN__" ? meta.content : "";
+})();
+
 async function api(path, body) {
   try {
-    const res = await fetch(path, body === undefined
-      ? { cache: "no-store" }
-      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const headers = API_TOKEN ? { "X-Tesla-USB-Root-Token": API_TOKEN } : {};
+    const opts = body === undefined
+      ? { cache: "no-store", headers }
+      : { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const res = await fetch(path, opts);
     return await res.json();
   } catch (err) {
     return { ok: false, error: "无法连接本地服务，请确认 app.py 正在运行" };

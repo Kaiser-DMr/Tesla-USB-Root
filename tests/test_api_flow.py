@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -147,6 +148,46 @@ class ApiFlowTests(unittest.TestCase):
         # 原扇区仍未被恢复，镜像里仍是负载
         raw = self.img.read_bytes()
         self.assertNotEqual(hashlib.sha256(raw).hexdigest(), self.original_sha)
+
+    def test_failed_after_write_requires_restore_before_retry(self):
+        real_sha = hashlib.sha256(bytes(512)).hexdigest()
+
+        def fake_helper(args, timeout=300):
+            def arg(name):
+                return args[args.index(name) + 1]
+
+            backup = Path(arg("--backup-file"))
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            backup.write_bytes(bytes(512))
+            Path(arg("--result-file")).write_text(json.dumps({
+                "ok": False, "stage": "readback", "error": "回读内容与负载不一致，校验失败",
+                "original_sha256": real_sha, "readback_sha256": "0" * 64, "readback_ok": False,
+            }), encoding="utf-8")
+            return 1, "回读内容与负载不一致，校验失败"
+
+        with mock.patch.object(core, "run_privileged_helper", side_effect=fake_helper):
+            code, body = webapp.api_write({"device_id": "disk9", "command": core.DEFAULT_COMMAND, "mode": "marker"})
+        self.assertEqual(code, 500)
+        self.assertEqual(body["meta"]["status"], "needs_restore")
+        self.assertEqual(body["meta"]["original_sha256"], real_sha)
+        self.assertEqual(len(core.load_backups()), 1)
+        self.assertIsNotNone(core.find_active_backup(self.device))
+
+        # 不能再写：否则会把当前 N-2（负载）当原扇区备份
+        code2, body2 = webapp.api_write({"device_id": "disk9", "command": core.DEFAULT_COMMAND, "mode": "marker"})
+        self.assertEqual(code2, 409)
+        self.assertIn("未恢复", body2["error"])
+
+        def fake_restore(args, timeout=300):
+            Path(args[args.index("--result-file") + 1]).write_text(
+                json.dumps({"ok": True, "restored_sha256": real_sha}), encoding="utf-8")
+            return 0, ""
+
+        with mock.patch.object(core, "run_privileged_helper", side_effect=fake_restore):
+            code3, body3 = webapp.api_restore({"backup_id": body["meta"]["id"], "device_id": "disk9"})
+        self.assertEqual(code3, 200, body3)
+        self.assertTrue(body3["ok"])
+        self.assertEqual(body3["meta"]["status"], "restored")
 
 
 if __name__ == "__main__":

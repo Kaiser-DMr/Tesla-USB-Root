@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import platform
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -31,6 +33,8 @@ VERBOSE = False
 BACKUP_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 BUNDLE_LOCK = threading.Lock()
 BUNDLE_JOBS: dict[str, dict] = {}
+APP_TOKEN_HEADER = "X-Tesla-USB-Root-Token"
+API_TOKEN = secrets.token_urlsafe(24)
 
 
 # --------------------------------------------------------------------------- #
@@ -194,6 +198,12 @@ def api_write(body: dict):
         if not ok:
             meta["error"] = result.get("error") or message or "写入失败"
             meta["stage"] = result.get("stage")
+            if result.get("original_sha256") or backup_file.exists():
+                # helper 可能已经写了 N-2（回读失败/超时）：不能当「什么都没发生」而允许重试，
+                # 否则下一次写入会把当前 N-2（负载）当成 original_sector.bin 备份。
+                meta["status"] = "needs_restore"
+                if not meta.get("original_sha256") and backup_file.exists():
+                    meta["original_sha256"] = hashlib.sha256(backup_file.read_bytes()).hexdigest()
         _finish_op(op_dir, meta)
 
         if ok:
@@ -216,7 +226,7 @@ def api_restore(body: dict):
     meta = core.read_json_file(op_dir / "meta.json")
     if not meta:
         return 404, {"ok": False, "error": "未找到该备份记录"}
-    if meta.get("status") != "written":
+    if meta.get("status") not in ("written", "needs_restore"):
         return 400, {"ok": False, "error": f"该备份当前状态为「{meta.get('status')}」，无需恢复"}
     original_file = op_dir / "original_sector.bin"
     if not original_file.exists():
@@ -232,8 +242,10 @@ def api_restore(body: dict):
         return 404, {"ok": False, "error": "未找到所选设备，请刷新设备列表后重试"}
     if not device["eligible"]:
         return 400, {"ok": False, "error": "设备未通过预检：" + "；".join(device["reasons"])}
-    if device["total_sectors"] != meta_device.get("total_sectors") or device["target_sector"] != meta.get("sector"):
-        return 400, {"ok": False, "error": "所选设备与备份记录不匹配（整盘扇区数 / 目标扇区不一致）"}
+    if (device["total_sectors"] != meta_device.get("total_sectors")
+            or device["target_sector"] != meta.get("sector")
+            or (device.get("name") or "") != (meta_device.get("name") or "")):
+        return 400, {"ok": False, "error": "所选设备与备份记录不匹配（整盘扇区数 / 目标扇区 / 设备名不一致）"}
 
     if not OPS_LOCK.acquire(blocking=False):
         return 409, {"ok": False, "error": "已有写入或恢复操作正在进行，请稍候"}
@@ -267,32 +279,31 @@ def api_unmount(body: dict):
     device_id = body.get("device_id")
     if not isinstance(device_id, str) or not device_id:
         return 400, {"ok": False, "error": "缺少设备标识"}
-    if OPS_LOCK.locked():
+    # 整个操作持锁：不只是 locked() 看一眼（TOCTOU），Darwin 的 diskutil 卸载也要和写入互斥
+    if not OPS_LOCK.acquire(blocking=False):
         return 409, {"ok": False, "error": "已有写入或恢复操作正在进行，请稍候"}
     try:
-        devices = core.enumerate_devices()
-    except Exception as exc:  # noqa: BLE001
-        return 500, {"ok": False, "error": f"刷新设备失败：{exc}"}
-    device = next((d for d in devices if d["id"] == device_id), None)
-    if device is None:
-        return 404, {"ok": False, "error": "未找到该设备，请刷新设备列表"}
-    if platform.system() == "Darwin":
-        proc = subprocess.run(["diskutil", "unmountDisk", device["node"]], capture_output=True, text=True, timeout=40)
-        if proc.returncode == 0:
-            return 200, {"ok": True, "message": "已卸载该磁盘上的所有卷"}
-        message = (proc.stderr or proc.stdout or "").strip() or "卸载失败"
-        if not device["mounted"]:
-            return 200, {"ok": True, "message": "该磁盘当前没有已挂载的卷"}
-        return 500, {"ok": False, "error": f"卸载失败：{message}"}
-    if platform.system() == "Windows":
-        if not device["mounted"]:
-            return 200, {"ok": True, "message": "该磁盘当前没有已挂载的卷"}
-        disk_number = device["id"][4:] if device["id"].startswith("disk") else ""
-        if not disk_number.isdigit():
-            return 400, {"ok": False, "error": "无法识别磁盘编号"}
-        if not OPS_LOCK.acquire(blocking=False):
-            return 409, {"ok": False, "error": "已有写入或恢复操作正在进行，请稍候"}
         try:
+            devices = core.enumerate_devices()
+        except Exception as exc:  # noqa: BLE001
+            return 500, {"ok": False, "error": f"刷新设备失败：{exc}"}
+        device = next((d for d in devices if d["id"] == device_id), None)
+        if device is None:
+            return 404, {"ok": False, "error": "未找到该设备，请刷新设备列表"}
+        if platform.system() == "Darwin":
+            proc = subprocess.run(["diskutil", "unmountDisk", device["node"]], capture_output=True, text=True, timeout=40)
+            if proc.returncode == 0:
+                return 200, {"ok": True, "message": "已卸载该磁盘上的所有卷"}
+            message = (proc.stderr or proc.stdout or "").strip() or "卸载失败"
+            if not device["mounted"]:
+                return 200, {"ok": True, "message": "该磁盘当前没有已挂载的卷"}
+            return 500, {"ok": False, "error": f"卸载失败：{message}"}
+        if platform.system() == "Windows":
+            if not device["mounted"]:
+                return 200, {"ok": True, "message": "该磁盘当前没有已挂载的卷"}
+            disk_number = device["id"][4:] if device["id"].startswith("disk") else ""
+            if not disk_number.isdigit():
+                return 400, {"ok": False, "error": "无法识别磁盘编号"}
             result_file = core.BACKUP_ROOT / f".dismount_{uuid.uuid4().hex}.json"
             try:
                 core.BACKUP_ROOT.mkdir(parents=True, exist_ok=True)
@@ -309,13 +320,13 @@ def api_unmount(body: dict):
                 return 200, {"ok": True, "message": res.get("message") or "已卸载该磁盘上的卷"}
             return 500, {"ok": False, "error": res.get("error") or message or "卸载失败",
                          "canceled": "取消" in (message or "")}
-        finally:
-            OPS_LOCK.release()
-    if platform.system() == "Linux":
-        if not device["mounted"]:
-            return 200, {"ok": True, "message": "该磁盘当前没有已挂载的卷"}
-        return 400, {"ok": False, "error": "Linux 下请手动卸载该磁盘的挂载点（umount）后重试"}
-    return 400, {"ok": False, "error": "当前系统不支持自动卸载"}
+        if platform.system() == "Linux":
+            if not device["mounted"]:
+                return 200, {"ok": True, "message": "该磁盘当前没有已挂载的卷"}
+            return 400, {"ok": False, "error": "Linux 下请手动卸载该磁盘的挂载点（umount）后重试"}
+        return 400, {"ok": False, "error": "当前系统不支持自动卸载"}
+    finally:
+        OPS_LOCK.release()
 
 
 # --------------------------------------------------------------------------- #
@@ -455,7 +466,7 @@ def api_rootssh_start(body: dict):
     nic, ip, err = _rootssh_nic(body.get("nic_ip"))
     if err:
         return 400, {"ok": False, "error": err}
-    res = rsk.service_start([ip], nic.get("mac", ""))
+    res = rsk.service_start([ip], nic.get("mac", ""), bind_host=ip)
     if not res.get("ok"):
         return 500, res
     res["trigger"] = rsk.trigger_command([ip])
@@ -486,7 +497,7 @@ def api_rootssh_make_usb(body: dict):
         return 400, {"ok": False, "error": "触发命令不合法：" + cmd_err}
     payload, layout = core.build_payload(trigger)
 
-    started = rsk.service_start([ip], nic.get("mac", ""))
+    started = rsk.service_start([ip], nic.get("mac", ""), bind_host=ip)
     if not started.get("ok"):
         return 500, started
 
@@ -495,6 +506,11 @@ def api_rootssh_make_usb(body: dict):
         written = dict(written)
         written.setdefault("error", "写入 U 盘失败")
         written["services_started"] = True
+        try:
+            rsk.service_stop()
+            written["services_stopped"] = True
+        except Exception:  # noqa: BLE001
+            written["services_stopped"] = False
         written["trigger"] = trigger
         written["start"] = started
         return code if code >= 400 else 500, written
@@ -698,6 +714,25 @@ class Handler(BaseHTTPRequestHandler):
         if VERBOSE:
             sys.stderr.write("[http] " + (fmt % args) + "\n")
 
+    def _host_ok(self) -> bool:
+        """只接受经 127.0.0.1 / localhost 访问且同源的请求（防 DNS rebinding / 跨站）。"""
+        port = self.server.server_address[1]
+        allowed = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        host = (self.headers.get("Host") or "").strip().lower()
+        if host not in allowed:
+            return False
+        origin = (self.headers.get("Origin") or "").strip().lower()
+        if origin and origin not in {f"http://{h}" for h in allowed}:
+            return False
+        site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if site and site not in ("same-origin", "none"):
+            return False
+        return True
+
+    def _token_ok(self) -> bool:
+        given = self.headers.get(APP_TOKEN_HEADER) or ""
+        return secrets.compare_digest(given.encode("utf-8", "replace"), API_TOKEN.encode("utf-8"))
+
     def _send(self, code: int, body: bytes, content_type: str):
         self.send_response(code)
         self.send_header("Content-Type", content_type)
@@ -728,8 +763,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         path = urlparse(self.path).path
         try:
+            if not self._host_ok():
+                self._json(403, {"ok": False, "error": "Host 校验失败：只允许通过 127.0.0.1 / localhost 访问"})
+                return
             if path in ("/", "/index.html"):
-                self._send(200, UI_INDEX.read_bytes(), "text/html; charset=utf-8")
+                html = UI_INDEX.read_text(encoding="utf-8").replace("__TESLA_API_TOKEN__", API_TOKEN)
+                self._send(200, html.encode("utf-8"), "text/html; charset=utf-8")
+            elif path.startswith("/api/") and not self._token_ok():
+                self._json(403, {"ok": False, "error": "请求令牌无效，请刷新页面后重试"})
             elif path == "/api/state":
                 self._json(200, build_state())
             elif path == "/api/devices":
@@ -760,6 +801,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802
         path = urlparse(self.path).path
+        if not self._host_ok():
+            return self._json(403, {"ok": False, "error": "Host 校验失败：只允许通过 127.0.0.1 / localhost 访问"})
+        if not self._token_ok():
+            return self._json(403, {"ok": False, "error": "请求令牌无效，请刷新页面后重试"})
+        ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if ctype != "application/json":
+            return self._json(415, {"ok": False, "error": "Content-Type 必须为 application/json"})
         handler = ROUTES.get(path)
         if handler is None:
             return self._json(404, {"ok": False, "error": "not found"})

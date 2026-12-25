@@ -89,6 +89,8 @@ def stage1_command(url, key, hostname="tesla-mcu") -> dict:
         raise KitError("URL 必须以 https:// 或 http:// 开头")
     if URL_BAD_RE.search(url):
         raise KitError("URL 不能包含空格、引号、反斜杠、` 或 $（会被 udev / shell 解析弄坏）")
+    if not url.isascii():
+        raise KitError("URL 只能包含 ASCII 字符（中文域名请先用 punycode / URL 编码）")
     warnings = []
     if url.startswith("http://"):
         warnings.append("http:// 明文传输，建议使用 https://")
