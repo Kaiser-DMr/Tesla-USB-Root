@@ -11,7 +11,7 @@
 ## 下载（Releases）
 
 - **[Releases · 最新版本](https://github.com/Kaiser-DMr/Tesla-USB-Root/releases/latest)**
-- `Tesla-USB-Root-v1.0.0.zip` / `Tesla-USB-Root-v1.0.0.tar.gz`：完整工具包（源码、界面、启动器、`car/`、`rootssh/`、`docs/`、`tests/`）。解压后进入 `tesla-usb-root/`，双击 `启动 Tesla USB Root.command`（macOS）或 `启动 Tesla USB Root.bat`（Windows），或运行 `python3 app.py`。
+- `Tesla-USB-Root-v1.0.1.zip` / `Tesla-USB-Root-v1.0.1.tar.gz`：完整工具包（源码、界面、启动器、`car/`、`rootssh/`、`docs/`、`tests/`）。解压后进入 `tesla-usb-root/`，双击 `启动 Tesla USB Root.command`（macOS）或 `启动 Tesla USB Root.bat`（Windows），或运行 `python3 app.py`。
 - `tailscale-kit-offline-1.106.6-amd64.tar.gz`：可选，车机不能联网时用的 Tailscale 离线安装包（含官方 amd64 静态二进制与脚本）；`tailscale-kit-scripts-1.106.6.tar.gz` 为仅脚本包（约 15 KB）。
 - `SHA256SUMS.txt`：发布文件的 SHA-256 校验值，校验命令 `shasum -a 256 -c SHA256SUMS.txt`。
 - 也可以直接 `git clone` 本仓库或下载源码压缩包；本工具无第三方依赖（反向 SSH 的 `asyncssh` 可在界面一键安装到 `rootssh_runtime/pydeps`）。
@@ -175,7 +175,7 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 # 车机不能联网下载：在电脑上打离线包（含官方静态二进制 + install.sh + prepare-command.sh）
 ./car/offline-bundle.sh          # → car/dist/tailscale-kit-offline-1.106.6-amd64.tar.gz
-./car/offline-bundle.sh --scripts-only   # 仅脚本包（install.sh + prepare-command.sh，约 20 KB，无需联网）
+./car/offline-bundle.sh --scripts-only   # 仅脚本包（install.sh + prepare-command.sh，约 15 KB，无需联网）
 ```
 
 详细步骤（auth key 与 ACL 配置、自启 / 休眠 / OTA 说明、排障 FAQ）见 **[car/README.md](car/README.md)**。
@@ -198,7 +198,7 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 1. **选择电脑网络**：挑与车机同一 Wi-Fi 的网卡（显示 IP / MAC，默认路由所在私网网卡标为「首选」）。
 2. **选择专用 U 盘**：与「U 盘 Root 写入」共用预检与备份记录（512 B 扇区 / MBR / 尾部未分配 / 外置 USB）；只写整盘 `N-2` 扇区，不动盘内文件。
-3. **点「一键制作 U 盘并启动 SSH」**：生成车机脚本 `fixip.sh` → 启动本机 HTTP `:8000`（只分发 `/fixip.sh`）与反向 SSH `:2222`（需要可选依赖 `asyncssh`，仅 `rev` 用户 + 私钥，只允许转发 `127.0.0.1:2200/2201`）→ 通过现有安全通道把 `curl http://<电脑IP>:8000/fixip.sh && sh …` 触发命令写入 U 盘 `N-2` 扇区（自动备份原扇区、弹管理员授权、逐字节回读校验）。
+3. **点「一键制作 U 盘并启动 SSH」**：生成车机脚本 `fixip.sh` → 启动本机 HTTP `所选网卡 IP:8000`（只对带 `?t=<随机 token>` 的请求分发 `/fixip.sh`）与反向 SSH `:2222`（需要可选依赖 `asyncssh`，仅 `rev` 用户 + `id_rev` 公钥，只允许转发 `127.0.0.1:2200/2201`）→ 通过现有安全通道把 `curl http://<电脑IP>:8000/fixip.sh?t=<随机 token> && sh …` 触发命令写入 U 盘 `N-2` 扇区（自动备份原扇区、弹管理员授权、逐字节回读校验）。
 4. 驻车后把 U 盘插入车机 USB 口，等 3~5 秒再拔出：车机以 UID 0 拉取并执行 `fixip.sh`，启动只监听车机 `127.0.0.1:2222` 的独立 `sshd` 与 `revwatch.sh` 反向隧道守护（断线每 3 秒重试）。
 5. 状态栏显示「车机隧道 2200：已连通」后，点「进入 Root SSH」打开本机终端，或直接使用 ②~⑤ 页。
 
@@ -217,7 +217,7 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 | 项目 | 位置 | 说明 |
 | --- | --- | --- |
 | 界面 / API | 电脑 `127.0.0.1:8686`（被占用自动顺延） | 只监听本机回环 |
-| HTTP 分发 | 电脑 `0.0.0.0:8000` | 只响应 `GET /fixip.sh`（与 `GET /`）；可用 `ROOTSSH_HTTP_PORT` 修改 |
+| HTTP 分发 | 电脑 `所选网卡 IP:8000` | 只绑所选网卡 IP；只响应带 `?t=<随机 token>` 的 `GET /fixip.sh`；可用 `ROOTSSH_HTTP_PORT` 修改 |
 | 反向 SSH 服务 | 电脑 `0.0.0.0:2222` | 仅 `rev` 用户 + `id_rev` 公钥，白名单只允许请求 `127.0.0.1/::1` 的 `2200/2201` 转发；可用 `ROOTSSH_REV_PORT` 修改 |
 | 反向隧道 | 电脑 `127.0.0.1:2200`（备用 `2201`） | 转发到车机 `127.0.0.1:2222` |
 | 可选依赖 | `asyncssh` | 界面「安装 asyncssh」执行 `pip install --target rootssh_runtime/pydeps asyncssh`（约 18 MB，需要联网）；未安装时 HTTP 仍可用，但反向 SSH / 隧道不可用 |
@@ -225,7 +225,7 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 
 ### 安全设计与限制
 
-- 外部可达的只有 `:8000`（仅返回 `fixip.sh`）与 `:2222`（只接受 `rev` + `id_rev` 公钥，只允许 `127.0.0.1:2200/2201` 转发）；每次安装重新生成密钥；`fixip.sh` 只写 `/home/tesla/.ssh` 与 `/tmp`，不改系统分区。
+- 外部可达的只有`所选网卡 IP:8000` 上带随机 token 的 `fixip.sh` 与 `:2222`（只接受 `rev` + `id_rev` 公钥，只允许 `127.0.0.1:2200/2201` 转发）；每次安装重新生成密钥；`fixip.sh` 只写 `/home/tesla/.ssh` 与 `/tmp`，不改系统分区。
 - 写 U 盘仍走 `helper.py` 二次复核（512 B / MBR / 尾部未分配 / 不在分区内）、先备份后写入、回读 SHA-256；有未恢复记录时拒绝重复写入。
 - 配置写入只允许内置候选表中的键、值限可打印 ASCII 单行（≤ 128 字符），写入后立即回读比对；文件保存前先备份 `.bak`；AI 只能给候选与建议值，写入必须用户确认并回读校验。
 - **未在真车固件上验证**：目前是在 Debian 容器里用 `sshd` + 假 `ldvs`/`sdv` 跑通整条链路（`fixip.sh` → 反向隧道 → 配置 / 命令 / 文件 / AI 写入）。首次真车使用请驻车，先只读后写入。
@@ -258,13 +258,14 @@ tesla-usb-root/
 ## 安全设计
 
 - **服务端不信任前端**：`/api/write`、`/api/restore` 只接受设备标识与命令文本，写入前重新枚举设备并校验预检结果；扇区位置、负载内容均由服务端重新计算。
+- **本地 API 防跨站**：`/api/*` 只接受 `Host` 为 `127.0.0.1:<端口>` / `localhost:<端口>` 的同源请求（校验 `Origin` / `Sec-Fetch-Site`），并必须带页面注入的随机请求头 `X-Tesla-USB-Root-Token`（每次启动重新生成，只有 `GET /` 才拿得到）。
 - **特权步骤二次复核**：`helper.py` 以管理员权限运行时独立检查逻辑块大小、整盘扇区数、目标扇区是否恰为 `N-2`、扇区 0 是否为带 `0x55AA` 的 MBR、是否含 GPT 保护性分区（`0xEE`）、目标扇区是否落在任何 MBR 分区内。
 - **只写一个扇区**：`pread/pwrite`（Windows 为 `CreateFileW` + `FILE_FLAG_WRITE_THROUGH`）精确读写 `(N-2) * 512` 处的 512 字节，不触碰分区表、分区数据或 GPT 备份区。
 - **备份先行**：写入前先读原始 `N-2` 扇区并落盘（`0600` 权限 + 回读 SHA-256 校验），再执行写入；写入后重新打开设备回读比对。
-- **防重复覆盖**：同一设备（容量 + 目标扇区 + 型号名）存在 `written` 状态的备份时拒绝再次写入，必须先恢复。
+- **防重复覆盖**：同一设备（容量 + 目标扇区 + 型号名）存在 `written` / `needs_restore` 状态的备份时拒绝再次写入，必须先恢复。
 - **授权弹窗**：macOS 通过 `osascript ... with administrator privileges`；Windows 通过 `ShellExecuteExW(runas)` 触发 UAC；Linux 通过 `pkexec`；不保存任何密码。
 - **无法确认布局就不写**：分区偏移缺失 / 读取失败时预检直接失败（宁可拒绝），不会猜测尾部空间。
-- **Root SSH 通道**：本机 `HTTP:8000` 只分发 `/fixip.sh`；反向 SSH `2222` 只接受 `rev` 用户 + 本机生成的 `id_rev` 公钥，端口转发白名单仅 `127.0.0.1:2200/2201`；配置写入仅限内置候选表且写后回读；AI 只能给候选与建议值，写入必须用户确认；所有密钥、日志与 `ai_config.json` 只保存在 `rootssh_runtime/`（已 `.gitignore`）。
+- **Root SSH 通道**：本机 `HTTP:8000` 只绑所选网卡 IP 并只对带随机 token 的请求分发 `/fixip.sh`；反向 SSH `2222` 只接受 `rev` 用户 + 本机生成的 `id_rev` 公钥，端口转发白名单仅 `127.0.0.1:2200/2201`；配置写入仅限内置候选表且写后回读；AI 只能给候选与建议值，写入必须用户确认；所有密钥、日志与 `ai_config.json` 只保存在 `rootssh_runtime/`（已 `.gitignore`）。
 
 ## 运行测试
 

@@ -19,6 +19,7 @@ import json
 import os
 import platform
 import re
+import secrets
 import shlex
 import shutil
 import socket
@@ -32,6 +33,7 @@ from collections import deque
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent
 ASSET_DIR = ROOT / "rootssh"
@@ -457,14 +459,35 @@ def trigger_command(ips) -> str:
     values = normalize_ips(ips)
     if not values:
         raise KitError("没有可用的电脑 IP：请先选择与车机同一 Wi-Fi 的网卡")
+    token = fixip_token()
     cmd = (
         "/bin/sh -c 'for H in %s; do "
-        "curl -fsS -m 3 -o /home/tesla/fixip.sh http://$H:%d/fixip.sh && break; "
+        "curl -fsS -m 3 -o /home/tesla/fixip.sh http://$H:%d/fixip.sh?t=%s && break; "
         "done; chmod 755 /home/tesla/fixip.sh && sh /home/tesla/fixip.sh'"
-    ) % (" ".join(values), http_port())
+    ) % (" ".join(values), http_port(), token)
     if len(cmd) > 474:
         raise KitError(f"触发命令长度 {len(cmd)} 字节，超过 474 字节上限")
     return cmd
+
+
+def fixip_token() -> str:
+    """fixip.sh 分发链接的随机 token（写入 runtime 目录，0600；不给未授权同网段主机）。"""
+    path = runtime_dir() / "fixip_token"
+    try:
+        value = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        value = ""
+    if len(value) < 16:
+        value = secrets.token_urlsafe(16)
+        try:
+            path.write_text(value + "\n", encoding="utf-8")
+            try:
+                os.chmod(path, 0o600)
+            except OSError:
+                pass
+        except OSError:
+            pass
+    return value
 
 
 def _fixip_ips(selected_ip: str) -> list[str]:
@@ -559,8 +582,14 @@ class _FixipHandler(BaseHTTPRequestHandler):
                 pass
 
     def do_GET(self):  # noqa: N802
-        path = self.path.split("?", 1)[0]
+        parsed = urlparse(self.path)
+        path = parsed.path
         if path in ("/fixip.sh", "/"):
+            given = (parse_qs(parsed.query).get("t") or [""])[0]
+            if not given or not secrets.compare_digest(given.encode("utf-8", "replace"), fixip_token().encode("utf-8")):
+                self._respond(404, b"not found")
+                _service_log(f"GET /fixip.sh -> 404 (invalid token) from {self.client_address[0]}")
+                return
             target = runtime_dir() / "fixip.sh"
             if target.exists():
                 body = target.read_bytes()
@@ -588,7 +617,7 @@ def http_running() -> bool:
     return _http["server"] is not None and bool(_http["thread"] and _http["thread"].is_alive())
 
 
-def http_start(ips, mac: str = "") -> dict:
+def http_start(ips, mac: str = "", bind_host: str = "0.0.0.0") -> dict:
     """生成 fixip.sh 并启动 HTTP:8000（若已启动则只刷新 fixip.sh）。"""
     info = render_fixip(ips, mac)
     with _http_lock:
@@ -597,7 +626,7 @@ def http_start(ips, mac: str = "") -> dict:
             return {"ok": True, "already": True, "port": http_port(), "fixip": info}
         if not _http["server"]:
             try:
-                server = _FixipServer(("0.0.0.0", http_port()), _FixipHandler)
+                server = _FixipServer((bind_host, http_port()), _FixipHandler)
             except OSError as exc:
                 _http["error"] = f"HTTP 端口 {http_port()} 启动失败（可能被占用）：{exc}"
                 return {"ok": False, "error": _http["error"], "port": http_port()}
@@ -605,7 +634,7 @@ def http_start(ips, mac: str = "") -> dict:
                                       daemon=True, name="rootssh-http")
             _http.update(server=server, thread=thread, error=None, started_at=time.time())
             thread.start()
-            _service_log(f"READY http://0.0.0.0:{http_port()} (serving /fixip.sh)")
+            _service_log(f"READY http://{bind_host}:{http_port()} (serving /fixip.sh)")
         return {"ok": True, "port": http_port(), "fixip": info}
 
 
@@ -854,10 +883,12 @@ def rev_stop() -> dict:
     return {"ok": True}
 
 
-def service_start(ips, mac: str = "") -> dict:
+def service_start(ips, mac: str = "", bind_host: str = "0.0.0.0") -> dict:
     """启动 HTTP:8000 + 反向 SSH:2222（先生成 fixip.sh）。"""
     try:
-        http_res = http_start(ips, mac)
+        if not rev_running():
+            rotate_rev_key()
+        http_res = http_start(ips, mac, bind_host=bind_host)
     except KitError as exc:
         return {"ok": False, "error": str(exc)}
     if not http_res.get("ok"):
@@ -869,6 +900,17 @@ def service_start(ips, mac: str = "") -> dict:
         return rev_res
     return {"ok": True, "http": http_res, "rev": rev_res,
             "message": "SSH 通道服务已启动：HTTP %d / 反向 SSH %d" % (http_port(), rev_port())}
+
+
+def rotate_rev_key() -> None:
+    """每次启动服务换一把新的 id_rev（旧 fixip.sh 里的私钥作废）。"""
+    priv = key_paths()["rev"]
+    for path in (priv, Path(str(priv) + ".pub")):
+        try:
+            path.unlink()
+        except OSError:
+            pass
+    ensure_keys()
 
 
 def service_stop() -> dict:

@@ -72,6 +72,7 @@ class Stage1ParityTests(unittest.TestCase):
             ("ftp://x/install.sh", SAMPLE_KEY, "tesla-mcu", "https://"),
             ("https://x/a b.sh", SAMPLE_KEY, "tesla-mcu", "不能包含"),
             ("https://x/a'b.sh", SAMPLE_KEY, "tesla-mcu", "不能包含"),
+            ("https://例子.com/install.sh", SAMPLE_KEY, "tesla-mcu", "ASCII"),
             (SAMPLE_URL, "not-a-key", "tesla-mcu", "tskey-"),
             (SAMPLE_URL, SAMPLE_KEY, "bad host", "hostname"),
             (SAMPLE_URL, SAMPLE_KEY, "x" * 70, "hostname"),

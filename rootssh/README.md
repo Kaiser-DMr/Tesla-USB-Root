@@ -18,12 +18,12 @@ python3 app.py --view rootssh
 2. 选一块**专用 U 盘**（与「U 盘 Root 写入」共用同一套预检与备份：512 B 扇区、MBR、尾部未分配、外置 USB；只写整盘 `N-2` 扇区，不动盘内文件）。
 3. 点「**一键制作 U 盘并启动 SSH**」：
    - 生成 `fixip.sh`（内含本工具新生成的 `id_tesla` 公钥、`id_rev` 私钥、电脑 IP/MAC、端口）；
-   - 启动本机 HTTP 服务 `0.0.0.0:8000`（只分发 `/fixip.sh`）；
-   - 启动本机反向 SSH 服务 `0.0.0.0:2222`（`asyncssh`，只接受 `rev` 用户 + `id_rev` 私钥，只允许转发 `127.0.0.1:2200/2201`）；
+   - 启动本机 HTTP 服务 `所选网卡 IP:8000`（只对带 `?t=<随机 token>` 的请求分发 `/fixip.sh`）；
+   - 启动本机反向 SSH 服务 `0.0.0.0:2222`（`asyncssh`，只接受 `rev` 用户 + `id_rev` 公钥，只允许转发 `127.0.0.1:2200/2201`）；
    - 通过现有写入通道把触发命令写入 U 盘 `N-2` 扇区（自动备份原扇区、弹管理员授权、逐字节回读校验）。
 4. 把 U 盘插到车机 USB 口，等 3~5 秒再拔出：车机以 UID 0 执行的触发命令为
    ```sh
-   /bin/sh -c 'for H in <电脑IP>; do curl -fsS -m 3 -o /home/tesla/fixip.sh http://$H:8000/fixip.sh && break; done; chmod 755 /home/tesla/fixip.sh && sh /home/tesla/fixip.sh'
+   /bin/sh -c 'for H in <电脑IP>; do curl -fsS -m 3 -o /home/tesla/fixip.sh http://$H:8000/fixip.sh?t=<随机 token> && break; done; chmod 755 /home/tesla/fixip.sh && sh /home/tesla/fixip.sh'
    ```
    （约 200 字节，远低于 474 字节上限。）
 5. `fixip.sh` 在车机上：
@@ -49,7 +49,7 @@ python3 app.py --view rootssh
 | 项目 | 位置 | 说明 |
 | --- | --- | --- |
 | 界面 / API | 电脑 `127.0.0.1:8686`（被占用自动顺延） | 只监听本机回环 |
-| HTTP 分发 | 电脑 `0.0.0.0:8000` | 只响应 `GET /fixip.sh`（与 `GET /`），供车机下载；可用环境变量 `ROOTSSH_HTTP_PORT` 修改 |
+| HTTP 分发 | 电脑 `所选网卡 IP:8000` | 只绑所选网卡 IP；只对带 `?t=<随机 token>` 的 `GET /fixip.sh` 响应，供车机下载；可用环境变量 `ROOTSSH_HTTP_PORT` 修改 |
 | 反向 SSH 服务 | 电脑 `0.0.0.0:2222` | 仅 `rev` 用户 + `id_rev` 公钥；只允许请求 `127.0.0.1/::1` 的 `2200/2201` 端口转发；可用 `ROOTSSH_REV_PORT` 修改 |
 | 反向隧道 | 电脑 `127.0.0.1:2200`（备用 `2201`） | 转发到车机 `127.0.0.1:2222` |
 | 车机独立 sshd | 车机 `127.0.0.1:2222` | 只监听回环，公钥认证，`PermitRootLogin yes` |
@@ -76,7 +76,7 @@ python3 app.py --view rootssh
 
 ## 安全设计
 
-- 界面与 API 只监听 `127.0.0.1`；外部可达的只有 `:8000`（只返回 `fixip.sh`，不暴露文件系统）与 `:2222`（只接受 `rev` 用户 + `id_rev` 公钥，且端口转发白名单仅 `127.0.0.1:2200/2201`）。
+- 界面与 API 只监听 `127.0.0.1`，并校验 `Host`/`Origin` + 页面注入的随机 `X-Tesla-USB-Root-Token`；外部可达的只有`所选网卡 IP:8000` 上带随机 token 的 `fixip.sh` 与 `:2222`（只接受 `rev` 用户 + `id_rev` 公钥，且端口转发白名单仅 `127.0.0.1:2200/2201`）。
 - 每次安装都生成新的密钥；`fixip.sh` 运行时只写入 `/home/tesla/.ssh` 与 `/tmp`，不改系统分区。
 - 写 U 盘仍走与主工具相同的 `helper.py` 提权通道：服务端重新计算负载、二次校验 512 B 扇区 / MBR / 尾部未分配 / 不在分区内，先备份原 `N-2` 扇区再写，写完回读 SHA-256；同一 U 盘有未恢复记录时拒绝重复写入。
 - 配置写入只允许内置候选表中的键，值必须是合法可打印单行文本；写入后立即回读比对（布尔等价如 `1` 与 `true` 视为一致），不一致会明确报错并记入 CSV。
@@ -100,7 +100,7 @@ python3 app.py --view rootssh
 | --- | --- |
 | 服务状态显示「缺少 asyncssh」 | 点「安装 asyncssh」（需要联网，装到 `rootssh_runtime/pydeps`，不修改系统 Python）；或手动执行界面提示的 pip 命令后重启本工具 |
 | 一键制作提示「写入 U 盘失败」 | 看界面报错：授权被取消、U 盘未通过预检、U 盘有未恢复写入记录（先点「恢复 U 盘原扇区」）、或磁盘被占用 |
-| 隧道一直未连通 | ① 确认车机与电脑同网段、可互访：浏览器打开 `http://<电脑IP>:8000/fixip.sh` 应能下载；② 确认电脑防火墙允许 8000 / 2222 入站；③ 查看车机上 `/home/tesla/revwatch.log`（可通过 ④ 文件管理或重新获取 shell 查看）；④ 确认手机热点 / 路由器未开启 AP 隔离；⑤ 换 Wi-Fi 后需重新制作 U 盘 |
+| 隧道一直未连通 | ① 确认车机与电脑同网段、可互访：用界面触发命令里的 URL（带 `?t=` 随机 token）应能下载；② 确认电脑防火墙允许 8000 / 2222 入站；③ 查看车机上 `/home/tesla/revwatch.log`（可通过 ④ 文件管理或重新获取 shell 查看）；④ 确认手机热点 / 路由器未开启 AP 隔离；⑤ 换 Wi-Fi 后需重新制作 U 盘 |
 | 车机重启后隧道断开 | 重新插拔专用 U 盘触发一次（`/tmp` 下的 sshd 与 revwatch 随重启消失） |
 | 「进入 Root SSH」打不开终端 | 本机需有 `ssh` 客户端；也可以复制界面右侧的 SSH 命令手动执行 |
 | 配置列表为空 / 显示的是默认值 | 说明隧道未连通或车机无 `ldvs`，此时处于离线只读状态，不能写入；连上后点「重新读取」 |
@@ -112,7 +112,7 @@ python3 app.py --view rootssh
 所有接口均为 `POST`（除状态类），请求/响应为 JSON，仅监听 `127.0.0.1`：
 
 - 通道：`/api/rootssh/nics`、`/api/rootssh/start`、`/api/rootssh/stop`、`/api/rootssh/make-usb`、`/api/rootssh/inspect`、`/api/rootssh/restore`、`/api/rootssh/open-terminal`、`/api/rootssh/install-deps`；状态类 `GET /api/rootssh/status`、`GET /api/rootssh/config`（内置候选表）
-- 配置：`/api/rootssh/config/{dump,write,restore,restore-all,export,probe}`
+- 配置：`GET /api/rootssh/config` 读取；`/api/rootssh/config/{write,restore,restore-all,export,probe}`
 - 命令：`/api/rootssh/exec`、`/api/rootssh/exec/stop`、`GET /api/rootssh/exec/status?id=…`
 - 文件：`/api/rootssh/files/{list,read,save,restore,upload,download}`
 - AI：`/api/rootssh/ai/{config,test,match,write}`
