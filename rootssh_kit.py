@@ -886,6 +886,8 @@ def rev_stop() -> dict:
 def service_start(ips, mac: str = "", bind_host: str = "0.0.0.0") -> dict:
     """启动 HTTP:8000 + 反向 SSH:2222（先生成 fixip.sh）。"""
     try:
+        if not rev_running():
+            rotate_rev_key()
         http_res = http_start(ips, mac, bind_host=bind_host)
     except KitError as exc:
         return {"ok": False, "error": str(exc)}
@@ -898,6 +900,17 @@ def service_start(ips, mac: str = "", bind_host: str = "0.0.0.0") -> dict:
         return rev_res
     return {"ok": True, "http": http_res, "rev": rev_res,
             "message": "SSH 通道服务已启动：HTTP %d / 反向 SSH %d" % (http_port(), rev_port())}
+
+
+def rotate_rev_key() -> None:
+    """每次启动服务换一把新的 id_rev（旧 fixip.sh 里的私钥作废）。"""
+    priv = key_paths()["rev"]
+    for path in (priv, Path(str(priv) + ".pub")):
+        try:
+            path.unlink()
+        except OSError:
+            pass
+    ensure_keys()
 
 
 def service_stop() -> dict:

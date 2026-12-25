@@ -91,6 +91,15 @@ class TriggerAndFixipTests(RootSSHKitTestBase):
         for n, p in keys.items():
             self.assertEqual(p.read_bytes(), before[n], f"重复调用不应覆盖已有密钥 {n}")
 
+    def test_rotate_rev_key_changes_only_rev_key(self):
+        keys = rsk.ensure_keys()
+        before = {n: Path(str(p) + ".pub").read_text(encoding="utf-8") for n, p in keys.items()}
+        rsk.rotate_rev_key()
+        after = {n: Path(str(p) + ".pub").read_text(encoding="utf-8") for n, p in keys.items()}
+        self.assertNotEqual(before["rev"], after["rev"])
+        self.assertEqual(before["tesla"], after["tesla"])
+        self.assertEqual(before["host_rev"], after["host_rev"])
+
     def test_fixip_render_replaces_placeholders(self):
         info = rsk.render_fixip(["192.168.50.2", "10.0.0.5"], "AA:BB:CC:DD:EE:FF")
         text = Path(info["path"]).read_text(encoding="utf-8")

@@ -46,7 +46,7 @@ def build_state() -> dict:
         "ok": True,
         "app": {
             "name": "Tesla USB Root",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "repo": "https://github.com/Kaiser-DMr/Tesla-CMD",
         },
         "platform": platform.system().lower(),
