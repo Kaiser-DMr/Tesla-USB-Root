@@ -34,14 +34,19 @@ b0 01 c3 90 90  →  mov al, 1 ; ret ; nop ; nop
 - `QtCarServer` 的路径需要动态查找（通常 `/usr/tesla/UI/bin/QtCarServer`），它里面是「同一函数的 Server 副本」，
   也要一起改。
 
-## 本项目里可搭配的配置候选（`rootssh/catalog.tsv`）
+## 配套要开的配置开关：`FEATURE_CamViewerServiceEnabled`
 
-这些是配置开关（经 `ldvs`/`sdv` 读写），不是上述二进制补丁的替代；是否相关以实车为准：
+**这个开关也要开**：`FEATURE_CamViewerServiceEnabled`（功能开关 / 娱乐/媒体 → 摄像头实时查看服务）要设为 `true`。
+截图里车机当前值是「关 (false)」，初读值尚未读取车机；在「车机 Root SSH → ② 车机配置开关」里选中它，
+点「已打开 (true)」，经 `sdv` 写入后回读校验。
 
-- `FEATURE_CamViewerServiceEnabled` — 摄像头实时查看服务（默认 false）
+同屏还能看到的其它摄像头/哨兵相关候选（`rootssh/catalog.tsv`，仅参考，是否相关以实车为准）：
+
 - `FEATURE_webcamEnabled` — 车内摄像头（默认 true）
 - `FEATURE_SentryMode` — 哨兵模式（默认 true）
 - `FEATURE_cameraEnabled` — 摄像头（默认 true）
+
+说明：`hasWebcamLocale` 的二进制补丁与这个配置开关是两层，两层都要（按截图提示「这个东西也要开」）。
 
 ## 操作提醒（未验证，风险自担）
 
