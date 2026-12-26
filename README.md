@@ -245,6 +245,8 @@ sh car/install.sh --auth-key tskey-auth-xxxx --hostname tesla-mcu
 | VAPI 库 | `/usr/tesla/UI/lib/libQtCarVAPI.so.1.0.0` | `0x6ed0c0`（7262400） |
 | QtCarServer | 动态查找（通常 `/usr/tesla/UI/bin/QtCarServer`） | `0xb7f2e0`（12055264） |
 
+另外还要在「车机 Root SSH → ② 车机配置开关」里把 `FEATURE_CamViewerServiceEnabled`（摄像头实时查看服务）打开为 `true`（截图里车机当前值：关 false）。
+
 ## 目录结构
 
 ```text
