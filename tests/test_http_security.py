@@ -47,7 +47,8 @@ class HttpSecurityTests(unittest.TestCase):
         status, data = self._request("GET", "/")
         self.assertEqual(status, 200)
         html = data.decode("utf-8")
-        self.assertIn(self._token, html)
+        self.assertEqual(html.count(self._token), 1)  # 只注入一次（issue #3：全局 replace 会误伤 JS 比较）
+        self.assertIn('meta.content !== "__TESLA_API_" + "TOKEN__"', html)
         self.assertNotIn("__TESLA_API_TOKEN__", html)
 
     def test_get_api_requires_token(self):

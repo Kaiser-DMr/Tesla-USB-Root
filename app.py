@@ -46,7 +46,7 @@ def build_state() -> dict:
         "ok": True,
         "app": {
             "name": "Tesla USB Root",
-            "version": "1.0.1",
+            "version": "1.0.2",
             "repo": "https://github.com/Kaiser-DMr/Tesla-CMD",
         },
         "platform": platform.system().lower(),
@@ -767,7 +767,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(403, {"ok": False, "error": "Host 校验失败：只允许通过 127.0.0.1 / localhost 访问"})
                 return
             if path in ("/", "/index.html"):
-                html = UI_INDEX.read_text(encoding="utf-8").replace("__TESLA_API_TOKEN__", API_TOKEN)
+                html = UI_INDEX.read_text(encoding="utf-8")
+                # 只替换 meta 的 content 属性（恰好 1 处）：全局 replace 会把 JS 里的占位符比较
+                # 也换成真 token，导致 API_TOKEN 变成空字符串（issue #3）。
+                html = html.replace('content="__TESLA_API_TOKEN__"', f'content="{API_TOKEN}"', 1)
                 self._send(200, html.encode("utf-8"), "text/html; charset=utf-8")
             elif path.startswith("/api/") and not self._token_ok():
                 self._json(403, {"ok": False, "error": "请求令牌无效，请刷新页面后重试"})
